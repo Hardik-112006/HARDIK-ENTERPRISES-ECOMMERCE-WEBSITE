@@ -18,6 +18,14 @@ import {
   adminUpdateSettings,
   adminUpdateVariant,
 } from '../controllers/adminCatalogController.js';
+import {
+  adminExportEnquiriesCsv,
+  adminGetDashboard,
+  adminGetEnquiryById,
+  adminListCustomers,
+  adminListEnquiries,
+  adminUpdateEnquiryStatus,
+} from '../controllers/adminEnquiryController.js';
 
 const router = Router();
 
@@ -45,5 +53,13 @@ router.put('/categories/:id', requireAdmin, asyncHandler(adminUpdateCategory));
 // Settings
 router.get('/settings', requireAdmin, asyncHandler(adminGetSettings));
 router.put('/settings', requireAdmin, asyncHandler(adminUpdateSettings));
+
+// Dashboard, Enquiries, Customers & Reports
+router.get('/dashboard', requireAdmin, asyncHandler(adminGetDashboard));
+router.get('/enquiries', requireAdmin, asyncHandler(adminListEnquiries));
+router.get('/enquiries/:id', requireAdmin, asyncHandler(adminGetEnquiryById));
+router.patch('/enquiries/:id', requireAdmin, asyncHandler(adminUpdateEnquiryStatus));
+router.get('/customers', requireAdmin, asyncHandler(adminListCustomers));
+router.get('/reports/enquiries.csv', requireAdmin, asyncHandler(adminExportEnquiriesCsv));
 
 export default router;

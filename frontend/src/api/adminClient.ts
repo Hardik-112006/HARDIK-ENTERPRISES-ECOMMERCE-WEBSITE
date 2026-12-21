@@ -86,3 +86,38 @@ export async function adminUpdateSettings(payload: Partial<SiteSettings>): Promi
   const { data } = await apiClient.put<{ settings: SiteSettings }>('/admin/settings', payload);
   return data.settings;
 }
+
+export async function adminFetchDashboard() {
+  const { data } = await apiClient.get('/admin/dashboard');
+  return data;
+}
+
+export async function adminFetchEnquiries(params: { status?: string; q?: string; from?: string; to?: string } = {}) {
+  const { data } = await apiClient.get('/admin/enquiries', { params });
+  return data.enquiries;
+}
+
+export async function adminFetchEnquiryDetail(id: number) {
+  const { data } = await apiClient.get(`/admin/enquiries/${id}`);
+  return data.enquiry;
+}
+
+export async function adminUpdateEnquiryStatus(id: number, status: string) {
+  const { data } = await apiClient.patch(`/admin/enquiries/${id}`, { status });
+  return data.enquiry;
+}
+
+export async function adminFetchCustomers() {
+  const { data } = await apiClient.get('/admin/customers');
+  return data.customers;
+}
+
+export function getEnquiriesCsvUrl(params: { status?: string; from?: string; to?: string } = {}) {
+  const base = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+  const qs = new URLSearchParams();
+  if (params.status) qs.set('status', params.status);
+  if (params.from) qs.set('from', params.from);
+  if (params.to) qs.set('to', params.to);
+  const query = qs.toString();
+  return `${base}/admin/reports/enquiries.csv${query ? `?${query}` : ''}`;
+}

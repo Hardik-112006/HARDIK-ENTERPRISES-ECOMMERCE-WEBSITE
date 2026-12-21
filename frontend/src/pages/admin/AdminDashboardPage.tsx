@@ -20,13 +20,19 @@ import {
   adminDeactivateProduct,
   adminDeleteVariant,
   adminFetchCategories,
+  adminFetchCustomers,
+  adminFetchDashboard,
+  adminFetchEnquiries,
+  adminFetchEnquiryDetail,
   adminFetchProducts,
   adminFetchSettings,
   adminFetchVariants,
   adminUpdateCategory,
+  adminUpdateEnquiryStatus,
   adminUpdateProduct,
   adminUpdateSettings,
   adminUpdateVariant,
+  getEnquiriesCsvUrl,
 } from '../../api/adminClient';
 import type { Category, Product, ProductVariant, SiteSettings } from '../../types';
 
@@ -74,15 +80,28 @@ export const AdminDashboardPage: React.FC = () => {
   const [variants, setVariants] = useState<ProductVariant[]>([]);
   const [varForm, setVarForm] = useState({ size: 'M', colour: 'Teal', stock_quantity: 25, is_available: true });
 
+  // Enquiries, Customers & Reports
+  const [dashboardStats, setDashboardStats] = useState<any>(null);
+  const [enquiries, setEnquiries] = useState<any[]>([]);
+  const [selectedEnquiry, setSelectedEnquiry] = useState<any>(null);
+  const [customers, setCustomers] = useState<any[]>([]);
+  const [enqFilter, setEnqFilter] = useState({ status: '', q: '', from: '', to: '' });
+
   const loadCatalog = async () => {
     try {
-      const [prods, cats, sett] = await Promise.all([
+      const [prods, cats, sett, dash, enqs, custs] = await Promise.all([
         adminFetchProducts(),
         adminFetchCategories(),
         adminFetchSettings(),
+        adminFetchDashboard(),
+        adminFetchEnquiries(enqFilter),
+        adminFetchCustomers(),
       ]);
       setProducts(prods);
       setCategories(cats);
+      setDashboardStats(dash);
+      setEnquiries(enqs);
+      setCustomers(custs);
       if (cats.length > 0 && prodForm.category_id === 1) {
         setProdForm((p) => ({ ...p, category_id: cats[0].id }));
       }
@@ -246,23 +265,48 @@ export const AdminDashboardPage: React.FC = () => {
           )}
 
           {tab === 'overview' && (
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div className="medical-card p-5">
-                <p className="text-xs font-semibold uppercase text-[#647878]">Total Products</p>
-                <p className="mt-2 font-heading text-3xl font-bold text-[#243B3B]">{products.length}</p>
+            <div className="space-y-6">
+              <div className="grid gap-4 sm:grid-cols-4">
+                <div className="medical-card p-5">
+                  <p className="text-xs font-semibold uppercase text-[#647878]">Total Enquiries</p>
+                  <p className="mt-2 font-heading text-3xl font-bold text-[#243B3B]">
+                    {dashboardStats?.summary?.total_enquiries ?? 0}
+                  </p>
+                </div>
+                <div className="medical-card p-5">
+                  <p className="text-xs font-semibold uppercase text-[#647878]">New Enquiries</p>
+                  <p className="mt-2 font-heading text-3xl font-bold text-[#208080]">
+                    {dashboardStats?.summary?.new_enquiries ?? 0}
+                  </p>
+                </div>
+                <div className="medical-card p-5">
+                  <p className="text-xs font-semibold uppercase text-[#647878]">Total Products</p>
+                  <p className="mt-2 font-heading text-3xl font-bold text-[#243B3B]">{products.length}</p>
+                </div>
+                <div className="medical-card p-5">
+                  <p className="text-xs font-semibold uppercase text-[#647878]">Total Stock Units</p>
+                  <p className="mt-2 font-heading text-3xl font-bold text-[#243B3B]">
+                    {products.reduce((s, p) => s + (p.total_stock || 0), 0)}
+                  </p>
+                </div>
               </div>
-              <div className="medical-card p-5">
-                <p className="text-xs font-semibold uppercase text-[#647878]">Active Categories</p>
-                <p className="mt-2 font-heading text-3xl font-bold text-[#208080]">
-                  {categories.filter((c) => c.is_active).length}
-                </p>
-              </div>
-              <div className="medical-card p-5">
-                <p className="text-xs font-semibold uppercase text-[#647878]">Total Stock Units</p>
-                <p className="mt-2 font-heading text-3xl font-bold text-[#243B3B]">
-                  {products.reduce((s, p) => s + (p.total_stock || 0), 0)}
-                </p>
-              </div>
+
+              {dashboardStats?.recentEnquiries?.length > 0 && (
+                <div className="medical-card p-5">
+                  <h2 className="mb-3 font-heading text-base font-semibold text-[#243B3B]">Recent Enquiries</h2>
+                  <div className="divide-y divide-[#E8EEEE] text-sm">
+                    {dashboardStats.recentEnquiries.map((e: any) => (
+                      <div key={e.id} className="flex items-center justify-between py-2.5">
+                        <div>
+                          <span className="font-mono font-semibold text-[#208080]">{e.reference_code}</span>
+                          <span className="ml-3 text-[#243B3B]">{e.customer_name}</span>
+                        </div>
+                        <span className="font-semibold text-[#243B3B]">₹{Number(e.subtotal).toFixed(2)}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -583,6 +627,214 @@ export const AdminDashboardPage: React.FC = () => {
                   </div>
                 ))}
               </div>
+            </div>
+          )}
+
+          {tab === 'enquiries' && (
+            <div className="space-y-6">
+              <div className="medical-card flex flex-wrap gap-3 p-4">
+                <input
+                  type="search"
+                  placeholder="Search ref, customer, phone..."
+                  value={enqFilter.q}
+                  onChange={(e) => setEnqFilter({ ...enqFilter, q: e.target.value })}
+                  className="medical-input max-w-xs"
+                />
+                <select
+                  value={enqFilter.status}
+                  onChange={(e) => setEnqFilter({ ...enqFilter, status: e.target.value })}
+                  className="medical-input max-w-[180px]"
+                >
+                  <option value="">All Statuses</option>
+                  <option value="new">New</option>
+                  <option value="contacted">Contacted</option>
+                  <option value="quotation_sent">Quotation Sent</option>
+                  <option value="confirmed">Confirmed</option>
+                  <option value="completed">Completed</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+                <button
+                  type="button"
+                  onClick={async () => setEnquiries(await adminFetchEnquiries(enqFilter))}
+                  className="btn-primary px-4 py-2 text-xs"
+                >
+                  Apply Filter
+                </button>
+              </div>
+
+              <div className="medical-card overflow-x-auto p-5">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-[#E8EEEE] text-[#647878]">
+                      <th className="py-2.5 pr-4">Reference</th>
+                      <th className="py-2.5 pr-4">Customer</th>
+                      <th className="py-2.5 pr-4">Phone</th>
+                      <th className="py-2.5 pr-4">Qty</th>
+                      <th className="py-2.5 pr-4">Subtotal</th>
+                      <th className="py-2.5 pr-4">Status</th>
+                      <th className="py-2.5">Details</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E8EEEE]">
+                    {enquiries.map((e) => (
+                      <tr key={e.id}>
+                        <td className="py-3 pr-4 font-mono font-semibold text-[#208080]">{e.reference_code}</td>
+                        <td className="py-3 pr-4">
+                          <p className="font-semibold text-[#243B3B]">{e.customer_name}</p>
+                          {e.business_name && <p className="text-[11px] text-[#647878]">{e.business_name}</p>}
+                        </td>
+                        <td className="py-3 pr-4">{e.phone}</td>
+                        <td className="py-3 pr-4">{e.total_quantity}</td>
+                        <td className="py-3 pr-4 font-semibold">₹{Number(e.subtotal).toFixed(2)}</td>
+                        <td className="py-3 pr-4">
+                          <select
+                            value={e.status}
+                            onChange={async (ev) => {
+                              await adminUpdateEnquiryStatus(e.id, ev.target.value);
+                              notify(`Status updated for ${e.reference_code}`);
+                              loadCatalog();
+                            }}
+                            className="rounded-lg border border-[#E8EEEE] bg-white px-2 py-1 text-xs"
+                          >
+                            <option value="new">New</option>
+                            <option value="contacted">Contacted</option>
+                            <option value="quotation_sent">Quotation Sent</option>
+                            <option value="confirmed">Confirmed</option>
+                            <option value="completed">Completed</option>
+                            <option value="cancelled">Cancelled</option>
+                          </select>
+                        </td>
+                        <td className="py-3">
+                          <button
+                            type="button"
+                            onClick={async () => setSelectedEnquiry(await adminFetchEnquiryDetail(e.id))}
+                            className="font-semibold text-[#208080] hover:underline"
+                          >
+                            View
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {selectedEnquiry && (
+                <div className="medical-card p-6">
+                  <div className="mb-4 flex items-center justify-between">
+                    <h3 className="font-heading text-lg font-bold text-[#243B3B]">
+                      Enquiry {selectedEnquiry.reference_code}
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedEnquiry(null)}
+                      className="text-xs font-semibold text-[#647878] hover:text-[#243B3B]"
+                    >
+                      Close
+                    </button>
+                  </div>
+                  <p className="mb-3 text-xs text-[#647878]">
+                    Customer: {selectedEnquiry.customer_name} | Phone: {selectedEnquiry.phone} | City: {selectedEnquiry.city || 'N/A'}
+                  </p>
+                  {selectedEnquiry.customer_message && (
+                    <p className="mb-4 rounded-xl bg-[#F8FAFA] p-3 text-xs text-[#243B3B]">
+                      Message: {selectedEnquiry.customer_message}
+                    </p>
+                  )}
+                  <div className="divide-y divide-[#E8EEEE] text-xs">
+                    {selectedEnquiry.items?.map((item: any) => (
+                      <div key={item.id} className="flex justify-between py-2">
+                        <span>
+                          {item.product_name_snapshot} ({item.variant_snapshot}) &times; {item.quantity}
+                        </span>
+                        <span className="font-semibold">₹{Number(item.line_total).toFixed(2)}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {tab === 'customers' && (
+            <div className="medical-card overflow-x-auto p-5">
+              <h2 className="mb-4 font-heading text-lg font-semibold text-[#243B3B]">Customer Directory</h2>
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[#E8EEEE] text-[#647878]">
+                    <th className="py-2.5 pr-4">Name</th>
+                    <th className="py-2.5 pr-4">Hospital / Business</th>
+                    <th className="py-2.5 pr-4">Phone</th>
+                    <th className="py-2.5 pr-4">City</th>
+                    <th className="py-2.5 pr-4">Enquiries</th>
+                    <th className="py-2.5">Total Quoted</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E8EEEE]">
+                  {customers.map((c) => (
+                    <tr key={c.id}>
+                      <td className="py-3 pr-4 font-semibold text-[#243B3B]">{c.name}</td>
+                      <td className="py-3 pr-4">{c.business_name || '—'}</td>
+                      <td className="py-3 pr-4">{c.phone}</td>
+                      <td className="py-3 pr-4">{c.city || '—'}</td>
+                      <td className="py-3 pr-4">{c.enquiry_count}</td>
+                      <td className="py-3 font-semibold">₹{Number(c.total_quoted_value).toFixed(2)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {tab === 'reports' && (
+            <div className="medical-card space-y-4 p-6">
+              <h2 className="font-heading text-lg font-semibold text-[#243B3B]">Enquiry Reports &amp; CSV Export</h2>
+              <p className="text-sm text-[#647878]">
+                Filter enquiries by status or date range and download an Excel-compatible CSV report.
+              </p>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#243B3B]">Status</label>
+                  <select
+                    value={enqFilter.status}
+                    onChange={(e) => setEnqFilter({ ...enqFilter, status: e.target.value })}
+                    className="medical-input"
+                  >
+                    <option value="">All Statuses</option>
+                    <option value="new">New</option>
+                    <option value="contacted">Contacted</option>
+                    <option value="quotation_sent">Quotation Sent</option>
+                    <option value="confirmed">Confirmed</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#243B3B]">From Date</label>
+                  <input
+                    type="date"
+                    value={enqFilter.from}
+                    onChange={(e) => setEnqFilter({ ...enqFilter, from: e.target.value })}
+                    className="medical-input"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#243B3B]">To Date</label>
+                  <input
+                    type="date"
+                    value={enqFilter.to}
+                    onChange={(e) => setEnqFilter({ ...enqFilter, to: e.target.value })}
+                    className="medical-input"
+                  />
+                </div>
+              </div>
+              <a
+                href={getEnquiriesCsvUrl({ status: enqFilter.status, from: enqFilter.from, to: enqFilter.to })}
+                className="btn-primary inline-flex gap-2"
+              >
+                <FileSpreadsheet className="h-4 w-4" />
+                Download Enquiries CSV
+              </a>
             </div>
           )}
 
