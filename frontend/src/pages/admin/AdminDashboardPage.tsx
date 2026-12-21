@@ -1,0 +1,646 @@
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  Boxes,
+  ClipboardList,
+  FolderTree,
+  LayoutDashboard,
+  LogOut,
+  Package,
+  Plus,
+  Settings,
+  Users,
+  FileSpreadsheet,
+} from 'lucide-react';
+import { useAdminAuth } from '../../context/AdminAuthContext';
+import {
+  adminCreateCategory,
+  adminCreateProduct,
+  adminCreateVariant,
+  adminDeactivateProduct,
+  adminDeleteVariant,
+  adminFetchCategories,
+  adminFetchProducts,
+  adminFetchSettings,
+  adminFetchVariants,
+  adminUpdateCategory,
+  adminUpdateProduct,
+  adminUpdateSettings,
+  adminUpdateVariant,
+} from '../../api/adminClient';
+import type { Category, Product, ProductVariant, SiteSettings } from '../../types';
+
+export type AdminTab = 'overview' | 'products' | 'categories' | 'inventory' | 'enquiries' | 'customers' | 'reports' | 'settings';
+
+export const AdminDashboardPage: React.FC = () => {
+  const { admin, logout } = useAdminAuth();
+  const [tab, setTab] = useState<AdminTab>('overview');
+  const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [settings, setSettings] = useState<SiteSettings>({
+    company_name: 'Hardik Enterprises',
+    business_email: '',
+    whatsapp_number: '',
+    business_phone: '',
+    business_address: '',
+    gst_number: '',
+    gst_note: '',
+  });
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // Product form
+  const [editingProductId, setEditingProductId] = useState<number | null>(null);
+  const [prodForm, setProdForm] = useState({
+    category_id: 1,
+    name: '',
+    sku: '',
+    short_description: '',
+    description: '',
+    price: 0,
+    fabric_details: '',
+    wash_care: '',
+    min_order_quantity: 1,
+    is_featured: false,
+    is_active: true,
+  });
+
+  // Category form
+  const [catName, setCatName] = useState('');
+  const [catDesc, setCatDesc] = useState('');
+
+  // Variant management
+  const [selectedVariantProductId, setSelectedVariantProductId] = useState<number>(0);
+  const [variants, setVariants] = useState<ProductVariant[]>([]);
+  const [varForm, setVarForm] = useState({ size: 'M', colour: 'Teal', stock_quantity: 25, is_available: true });
+
+  const loadCatalog = async () => {
+    try {
+      const [prods, cats, sett] = await Promise.all([
+        adminFetchProducts(),
+        adminFetchCategories(),
+        adminFetchSettings(),
+      ]);
+      setProducts(prods);
+      setCategories(cats);
+      if (cats.length > 0 && prodForm.category_id === 1) {
+        setProdForm((p) => ({ ...p, category_id: cats[0].id }));
+      }
+      if (prods.length > 0 && selectedVariantProductId === 0) {
+        setSelectedVariantProductId(prods[0].id);
+      }
+      if (sett) setSettings(sett);
+    } catch {
+      setErrorMsg('Failed to load admin data.');
+    }
+  };
+
+  useEffect(() => {
+    loadCatalog();
+  }, []);
+
+  useEffect(() => {
+    if (selectedVariantProductId > 0) {
+      adminFetchVariants(selectedVariantProductId).then(setVariants).catch(() => setVariants([]));
+    }
+  }, [selectedVariantProductId]);
+
+  const notify = (msg: string) => {
+    setErrorMsg(null);
+    setStatusMsg(msg);
+    setTimeout(() => setStatusMsg(null), 4000);
+  };
+
+  const handleSaveProduct = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      if (editingProductId) {
+        await adminUpdateProduct(editingProductId, prodForm);
+        notify('Product updated and published.');
+      } else {
+        await adminCreateProduct(prodForm);
+        notify('New product created and published to shop.');
+      }
+      setEditingProductId(null);
+      setProdForm({
+        category_id: categories[0]?.id || 1,
+        name: '',
+        sku: '',
+        short_description: '',
+        description: '',
+        price: 0,
+        fabric_details: '',
+        wash_care: '',
+        min_order_quantity: 1,
+        is_featured: false,
+        is_active: true,
+      });
+      await loadCatalog();
+    } catch (err: any) {
+      setErrorMsg(err?.response?.data?.message || 'Failed to save product.');
+    }
+  };
+
+  const handleCreateCategory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await adminCreateCategory({ name: catName, description: catDesc, is_active: true });
+      setCatName('');
+      setCatDesc('');
+      notify('Category created.');
+      await loadCatalog();
+    } catch (err: any) {
+      setErrorMsg(err?.response?.data?.message || 'Failed to create category.');
+    }
+  };
+
+  const handleCreateVariant = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedVariantProductId) return;
+    try {
+      await adminCreateVariant(selectedVariantProductId, varForm);
+      notify('Variant added.');
+      const updated = await adminFetchVariants(selectedVariantProductId);
+      setVariants(updated);
+      await loadCatalog();
+    } catch (err: any) {
+      setErrorMsg(err?.response?.data?.message || 'Failed to add variant.');
+    }
+  };
+
+  const handleSaveSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const updated = await adminUpdateSettings(settings);
+      setSettings(updated);
+      notify('Website settings saved.');
+    } catch (err: any) {
+      setErrorMsg(err?.response?.data?.message || 'Failed to save settings.');
+    }
+  };
+
+  const navItems: Array<{ id: AdminTab; label: string; icon: React.ReactNode }> = [
+    { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="h-4 w-4" /> },
+    { id: 'products', label: 'Products', icon: <Package className="h-4 w-4" /> },
+    { id: 'categories', label: 'Categories', icon: <FolderTree className="h-4 w-4" /> },
+    { id: 'inventory', label: 'Variants & Stock', icon: <Boxes className="h-4 w-4" /> },
+    { id: 'enquiries', label: 'Enquiries', icon: <ClipboardList className="h-4 w-4" /> },
+    { id: 'customers', label: 'Customers', icon: <Users className="h-4 w-4" /> },
+    { id: 'reports', label: 'Reports & CSV', icon: <FileSpreadsheet className="h-4 w-4" /> },
+    { id: 'settings', label: 'Website Settings', icon: <Settings className="h-4 w-4" /> },
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#F8FAFA]">
+      <header className="border-b border-[#E8EEEE] bg-white px-6 py-4">
+        <div className="mx-auto flex max-w-7xl items-center justify-between">
+          <div>
+            <h1 className="font-heading text-xl font-bold text-[#243B3B]">
+              Hardik Enterprises Admin
+            </h1>
+            <p className="text-xs text-[#647878]">Signed in as {admin?.email} ({admin?.role})</p>
+          </div>
+          <div className="flex items-center gap-3">
+            <Link to="/" className="btn-secondary px-3.5 py-2 text-xs">
+              View Public Site
+            </Link>
+            <button onClick={logout} className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8EEEE] px-3.5 py-2 text-xs font-medium text-red-600 hover:bg-red-50">
+              <LogOut className="h-3.5 w-3.5" />
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-12 lg:px-8">
+        <aside className="lg:col-span-3">
+          <nav className="medical-card space-y-1 p-3">
+            {navItems.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setTab(item.id)}
+                className={`flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${
+                  tab === item.id
+                    ? 'bg-[#30B0C0] text-white'
+                    : 'text-[#243B3B] hover:bg-[#E0F0F0]/60'
+                }`}
+              >
+                {item.icon}
+                {item.label}
+              </button>
+            ))}
+          </nav>
+        </aside>
+
+        <main className="space-y-6 lg:col-span-9">
+          {statusMsg && (
+            <div className="rounded-xl border border-[#30B0C0]/40 bg-[#E0F0F0] px-4 py-3 text-sm font-medium text-[#208080]">
+              {statusMsg}
+            </div>
+          )}
+          {errorMsg && (
+            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              {errorMsg}
+            </div>
+          )}
+
+          {tab === 'overview' && (
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div className="medical-card p-5">
+                <p className="text-xs font-semibold uppercase text-[#647878]">Total Products</p>
+                <p className="mt-2 font-heading text-3xl font-bold text-[#243B3B]">{products.length}</p>
+              </div>
+              <div className="medical-card p-5">
+                <p className="text-xs font-semibold uppercase text-[#647878]">Active Categories</p>
+                <p className="mt-2 font-heading text-3xl font-bold text-[#208080]">
+                  {categories.filter((c) => c.is_active).length}
+                </p>
+              </div>
+              <div className="medical-card p-5">
+                <p className="text-xs font-semibold uppercase text-[#647878]">Total Stock Units</p>
+                <p className="mt-2 font-heading text-3xl font-bold text-[#243B3B]">
+                  {products.reduce((s, p) => s + (p.total_stock || 0), 0)}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {tab === 'products' && (
+            <div className="space-y-6">
+              <form onSubmit={handleSaveProduct} className="medical-card space-y-4 p-6">
+                <h2 className="font-heading text-lg font-semibold text-[#243B3B]">
+                  {editingProductId ? 'Edit Product' : 'Add New Product'}
+                </h2>
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-[#243B3B]">Category</label>
+                    <select
+                      value={prodForm.category_id}
+                      onChange={(e) => setProdForm({ ...prodForm, category_id: Number(e.target.value) })}
+                      className="medical-input"
+                    >
+                      {categories.map((c) => (
+                        <option key={c.id} value={c.id}>{c.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-[#243B3B]">Product Name *</label>
+                    <input
+                      type="text"
+                      required
+                      value={prodForm.name}
+                      onChange={(e) => setProdForm({ ...prodForm, name: e.target.value })}
+                      className="medical-input"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-[#243B3B]">SKU *</label>
+                    <input
+                      type="text"
+                      required
+                      value={prodForm.sku}
+                      onChange={(e) => setProdForm({ ...prodForm, sku: e.target.value })}
+                      className="medical-input"
+                    />
+                  </div>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-[#243B3B]">Price (INR) *</label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      required
+                      value={prodForm.price}
+                      onChange={(e) => setProdForm({ ...prodForm, price: Number(e.target.value) })}
+                      className="medical-input"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-[#243B3B]">Min Order Qty</label>
+                    <input
+                      type="number"
+                      min="1"
+                      value={prodForm.min_order_quantity}
+                      onChange={(e) => setProdForm({ ...prodForm, min_order_quantity: Number(e.target.value) || 1 })}
+                      className="medical-input"
+                    />
+                  </div>
+                  <div className="flex items-end gap-4 pb-2">
+                    <label className="flex items-center gap-2 text-xs font-medium text-[#243B3B]">
+                      <input
+                        type="checkbox"
+                        checked={prodForm.is_featured}
+                        onChange={(e) => setProdForm({ ...prodForm, is_featured: e.target.checked })}
+                      />
+                      Featured
+                    </label>
+                    <label className="flex items-center gap-2 text-xs font-medium text-[#243B3B]">
+                      <input
+                        type="checkbox"
+                        checked={prodForm.is_active}
+                        onChange={(e) => setProdForm({ ...prodForm, is_active: e.target.checked })}
+                      />
+                      Active
+                    </label>
+                  </div>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <input
+                    type="text"
+                    placeholder="Short description"
+                    value={prodForm.short_description}
+                    onChange={(e) => setProdForm({ ...prodForm, short_description: e.target.value })}
+                    className="medical-input"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Fabric details (e.g. 65/35 Poly-Cotton)"
+                    value={prodForm.fabric_details}
+                    onChange={(e) => setProdForm({ ...prodForm, fabric_details: e.target.value })}
+                    className="medical-input"
+                  />
+                </div>
+                <div className="flex gap-3">
+                  <button type="submit" className="btn-primary gap-1.5">
+                    <Plus className="h-4 w-4" />
+                    {editingProductId ? 'Update Product' : 'Create Product'}
+                  </button>
+                  {editingProductId && (
+                    <button
+                      type="button"
+                      onClick={() => setEditingProductId(null)}
+                      className="btn-secondary"
+                    >
+                      Cancel Edit
+                    </button>
+                  )}
+                </div>
+              </form>
+
+              <div className="medical-card overflow-x-auto p-5">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-[#E8EEEE] text-[#647878]">
+                      <th className="py-2.5 pr-4">SKU</th>
+                      <th className="py-2.5 pr-4">Product</th>
+                      <th className="py-2.5 pr-4">Category</th>
+                      <th className="py-2.5 pr-4">Price</th>
+                      <th className="py-2.5 pr-4">Stock</th>
+                      <th className="py-2.5 pr-4">Status</th>
+                      <th className="py-2.5">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E8EEEE]">
+                    {products.map((p) => (
+                      <tr key={p.id}>
+                        <td className="py-3 pr-4 font-mono">{p.sku}</td>
+                        <td className="py-3 pr-4 font-semibold text-[#243B3B]">{p.name}</td>
+                        <td className="py-3 pr-4">{p.category_name}</td>
+                        <td className="py-3 pr-4">₹{Number(p.price).toFixed(2)}</td>
+                        <td className="py-3 pr-4">{p.total_stock ?? 0}</td>
+                        <td className="py-3 pr-4">
+                          <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${p.is_active ? 'bg-[#E0F0F0] text-[#208080]' : 'bg-gray-100 text-gray-500'}`}>
+                            {p.is_active ? 'Active' : 'Inactive'}
+                          </span>
+                        </td>
+                        <td className="flex gap-2 py-3">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingProductId(p.id);
+                              setProdForm({
+                                category_id: p.category_id,
+                                name: p.name,
+                                sku: p.sku,
+                                short_description: p.short_description || '',
+                                description: p.description || '',
+                                price: Number(p.price),
+                                fabric_details: p.fabric_details || '',
+                                wash_care: p.wash_care || '',
+                                min_order_quantity: p.min_order_quantity || 1,
+                                is_featured: Boolean(p.is_featured),
+                                is_active: p.is_active,
+                              });
+                            }}
+                            className="font-semibold text-[#208080] hover:underline"
+                          >
+                            Edit
+                          </button>
+                          {p.is_active && (
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                await adminDeactivateProduct(p.id);
+                                notify('Product deactivated.');
+                                loadCatalog();
+                              }}
+                              className="font-semibold text-red-600 hover:underline"
+                            >
+                              Deactivate
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {tab === 'categories' && (
+            <div className="space-y-6">
+              <form onSubmit={handleCreateCategory} className="medical-card grid gap-4 p-6 sm:grid-cols-3">
+                <input
+                  type="text"
+                  required
+                  placeholder="Category Name"
+                  value={catName}
+                  onChange={(e) => setCatName(e.target.value)}
+                  className="medical-input"
+                />
+                <input
+                  type="text"
+                  placeholder="Description"
+                  value={catDesc}
+                  onChange={(e) => setCatDesc(e.target.value)}
+                  className="medical-input"
+                />
+                <button type="submit" className="btn-primary">Add Category</button>
+              </form>
+
+              <div className="medical-card divide-y divide-[#E8EEEE] p-5">
+                {categories.map((c) => (
+                  <div key={c.id} className="flex items-center justify-between py-3 text-sm">
+                    <div>
+                      <p className="font-semibold text-[#243B3B]">{c.name}</p>
+                      <p className="text-xs text-[#647878]">{c.description}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await adminUpdateCategory(c.id, { ...c, is_active: !c.is_active });
+                        notify('Category updated.');
+                        loadCatalog();
+                      }}
+                      className="btn-secondary px-3 py-1.5 text-xs"
+                    >
+                      {c.is_active ? 'Active (Click to Hide)' : 'Hidden (Click to Show)'}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {tab === 'inventory' && (
+            <div className="space-y-6">
+              <div className="medical-card p-6">
+                <label className="mb-2 block text-xs font-semibold uppercase text-[#243B3B]">
+                  Select Product to Manage Variants &amp; Stock
+                </label>
+                <select
+                  value={selectedVariantProductId}
+                  onChange={(e) => setSelectedVariantProductId(Number(e.target.value))}
+                  className="medical-input mb-5"
+                >
+                  {products.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name} ({p.sku})
+                    </option>
+                  ))}
+                </select>
+
+                <form onSubmit={handleCreateVariant} className="grid gap-3 sm:grid-cols-4">
+                  <input
+                    type="text"
+                    required
+                    placeholder="Size (e.g. L)"
+                    value={varForm.size}
+                    onChange={(e) => setVarForm({ ...varForm, size: e.target.value })}
+                    className="medical-input"
+                  />
+                  <input
+                    type="text"
+                    required
+                    placeholder="Colour (e.g. Teal)"
+                    value={varForm.colour}
+                    onChange={(e) => setVarForm({ ...varForm, colour: e.target.value })}
+                    className="medical-input"
+                  />
+                  <input
+                    type="number"
+                    min="0"
+                    required
+                    value={varForm.stock_quantity}
+                    onChange={(e) => setVarForm({ ...varForm, stock_quantity: Number(e.target.value) })}
+                    className="medical-input"
+                  />
+                  <button type="submit" className="btn-primary">Add Variant</button>
+                </form>
+              </div>
+
+              <div className="medical-card divide-y divide-[#E8EEEE] p-5">
+                {variants.map((v) => (
+                  <div key={v.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+                    <div>
+                      <span className="font-semibold text-[#243B3B]">{v.size} / {v.colour}</span>
+                      <span className="ml-3 text-xs text-[#647878]">Stock: {v.stock_quantity}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await adminUpdateVariant(v.id, {
+                            size: v.size,
+                            colour: v.colour,
+                            stock_quantity: v.stock_quantity + 10,
+                            is_available: true,
+                          });
+                          setVariants(await adminFetchVariants(selectedVariantProductId));
+                          notify('Stock +10 updated.');
+                        }}
+                        className="btn-secondary px-3 py-1 text-xs"
+                      >
+                        +10 Stock
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await adminDeleteVariant(v.id);
+                          setVariants(await adminFetchVariants(selectedVariantProductId));
+                          notify('Variant removed.');
+                        }}
+                        className="rounded-xl border border-red-200 px-3 py-1 text-xs text-red-600 hover:bg-red-50"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {tab === 'settings' && (
+            <form onSubmit={handleSaveSettings} className="medical-card space-y-4 p-6">
+              <h2 className="font-heading text-lg font-semibold text-[#243B3B]">Website &amp; Business Settings</h2>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#243B3B]">Company Name</label>
+                  <input
+                    type="text"
+                    value={settings.company_name || ''}
+                    onChange={(e) => setSettings({ ...settings, company_name: e.target.value })}
+                    className="medical-input"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#243B3B]">Business Email</label>
+                  <input
+                    type="email"
+                    value={settings.business_email || ''}
+                    onChange={(e) => setSettings({ ...settings, business_email: e.target.value })}
+                    className="medical-input"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#243B3B]">WhatsApp Number (with country code)</label>
+                  <input
+                    type="text"
+                    value={settings.whatsapp_number || ''}
+                    onChange={(e) => setSettings({ ...settings, whatsapp_number: e.target.value })}
+                    className="medical-input"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#243B3B]">Business Phone</label>
+                  <input
+                    type="text"
+                    value={settings.business_phone || ''}
+                    onChange={(e) => setSettings({ ...settings, business_phone: e.target.value })}
+                    className="medical-input"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-[#243B3B]">Business Address</label>
+                <textarea
+                  rows={2}
+                  value={settings.business_address || ''}
+                  onChange={(e) => setSettings({ ...settings, business_address: e.target.value })}
+                  className="medical-input"
+                />
+              </div>
+              <button type="submit" className="btn-primary">Save Settings</button>
+            </form>
+          )}
+        </main>
+      </div>
+    </div>
+  );
+};
