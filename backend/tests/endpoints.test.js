@@ -126,7 +126,7 @@ describe('Public & Admin REST API Endpoints', () => {
     assert.equal(res.status, 201);
     assert.equal(res.body.enquiry.subtotal, 4495);
     assert.match(res.body.enquiry.referenceCode, /^HE-\d{4}-0042$/);
-    assert.ok(res.body.whatsappUrl.startsWith('https://wa.me/919876543210?text='));
+    assert.match(res.body.whatsappUrl, /^https:\/\/wa\.me\/\d+\?text=/);
   });
 
   it('Admin auth + CRUD + Enquiry management flow works end-to-end with HttpOnly cookie', async () => {

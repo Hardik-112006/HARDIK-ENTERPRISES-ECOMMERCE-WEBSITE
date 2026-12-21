@@ -5,6 +5,10 @@ import { fileURLToPath } from 'url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
+const emailUser = process.env.EMAIL_USER || process.env.SMTP_USER || '';
+const emailPass = process.env.EMAIL_PASS || process.env.SMTP_PASS || '';
+const hasGmailCreds = Boolean(emailUser && emailPass && !process.env.SMTP_HOST);
+
 export const env = {
   port: Number(process.env.PORT || 5000),
   nodeEnv: process.env.NODE_ENV || 'development',
@@ -18,12 +22,14 @@ export const env = {
   jwtSecret: process.env.JWT_SECRET || (process.env.NODE_ENV === 'production' ? '' : 'dev-only-secret-change-in-production-32chars'),
   adminSeedEmail: process.env.ADMIN_SEED_EMAIL || 'admin@hardikenterprises.com',
   adminSeedPassword: process.env.ADMIN_SEED_PASSWORD || '',
-  smtpHost: process.env.SMTP_HOST || '',
-  smtpPort: Number(process.env.SMTP_PORT || 587),
-  smtpSecure: process.env.SMTP_SECURE === 'true',
-  smtpUser: process.env.SMTP_USER || '',
-  smtpPass: process.env.SMTP_PASS || '',
-  smtpFrom: process.env.SMTP_FROM || 'Hardik Enterprises <noreply@hardikenterprises.com>',
-  businessEmail: process.env.BUSINESS_EMAIL || 'info@hardikenterprises.com',
+  emailUser,
+  emailPass,
+  smtpHost: process.env.SMTP_HOST || (hasGmailCreds ? 'smtp.gmail.com' : ''),
+  smtpPort: Number(process.env.SMTP_PORT || (hasGmailCreds ? 465 : 587)),
+  smtpSecure: process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : hasGmailCreds,
+  smtpUser: emailUser,
+  smtpPass: emailPass,
+  smtpFrom: process.env.SMTP_FROM || (emailUser ? `"Hardik Enterprises" <${emailUser}>` : 'Hardik Enterprises <noreply@hardikenterprises.com>'),
+  businessEmail: process.env.BUSINESS_EMAIL || emailUser || 'info@hardikenterprises.com',
   whatsappNumber: process.env.WHATSAPP_NUMBER || '919876543210',
 };

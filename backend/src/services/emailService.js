@@ -24,6 +24,7 @@ export async function sendEnquiryNotificationEmail({
   subtotal,
   totalQuantity,
   enquiryType,
+  submittedAt,
 }) {
   const to = recipientEmail || env.businessEmail;
   const transporter = getTransporter();
@@ -32,7 +33,7 @@ export async function sendEnquiryNotificationEmail({
     return {
       sent: false,
       status: 'not_configured',
-      error: 'SMTP host or business recipient email is not configured.',
+      error: 'Email SMTP host/credentials or business recipient email is not configured.',
     };
   }
 
@@ -43,9 +44,13 @@ export async function sendEnquiryNotificationEmail({
     )
     .join('\n');
 
+  const submittedDateStr = submittedAt ? new Date(submittedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+
   const textBody = [
     `New ${enquiryType === 'bulk' ? 'Bulk ' : ''}Enquiry – Hardik Enterprises – ${referenceCode}`,
     ``,
+    `Enquiry ID: ${referenceCode}`,
+    `Submitted At: ${submittedDateStr}`,
     `Customer: ${customer.name}`,
     `Hospital / Business: ${customer.businessName || 'N/A'}`,
     `Phone: ${customer.phone}`,
@@ -56,7 +61,7 @@ export async function sendEnquiryNotificationEmail({
     itemsText,
     ``,
     `Total Quantity: ${totalQuantity} pieces`,
-    `Server Subtotal: INR ${Number(subtotal).toFixed(2)}`,
+    `Total Enquiry Amount: INR ${Number(subtotal).toFixed(2)}`,
     `Message: ${customer.customerMessage || 'None'}`,
     `Status: New`,
   ].join('\n');

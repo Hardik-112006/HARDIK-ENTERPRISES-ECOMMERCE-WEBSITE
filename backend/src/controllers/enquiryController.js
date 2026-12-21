@@ -1,4 +1,5 @@
 import { pool } from '../config/db.js';
+import { env } from '../config/env.js';
 import { validateEnquiryPayload } from '../validators/enquiryValidator.js';
 import { calculateLineTotal, calculateSubtotal } from '../services/pricingService.js';
 import { buildWhatsAppUrl } from '../services/whatsappService.js';
@@ -207,8 +208,18 @@ export async function createEnquiry(req, res) {
   );
   const siteSettings = settingsRes.rows[0] || {};
 
+  const effectiveWhatsapp =
+    env.whatsappNumber && env.whatsappNumber !== '919876543210'
+      ? env.whatsappNumber
+      : siteSettings.whatsapp_number || env.whatsappNumber;
+
+  const effectiveBusinessEmail =
+    env.businessEmail && env.businessEmail !== 'info@hardikenterprises.com'
+      ? env.businessEmail
+      : siteSettings.business_email || env.businessEmail;
+
   const whatsappUrl = buildWhatsAppUrl({
-    whatsappNumber: siteSettings.whatsapp_number,
+    whatsappNumber: effectiveWhatsapp,
     referenceCode: savedEnquiry.referenceCode,
     customerName: name,
     businessName,
@@ -219,13 +230,14 @@ export async function createEnquiry(req, res) {
   });
 
   const emailResult = await sendEnquiryNotificationEmail({
-    recipientEmail: siteSettings.business_email,
+    recipientEmail: effectiveBusinessEmail,
     referenceCode: savedEnquiry.referenceCode,
     customer: { name, businessName, phone, email, city, customerMessage },
     items: resolvedItems,
     subtotal: savedEnquiry.subtotal,
     totalQuantity: savedEnquiry.totalQuantity,
     enquiryType,
+    submittedAt: savedEnquiry.createdAt,
   });
 
   await pool.query(
