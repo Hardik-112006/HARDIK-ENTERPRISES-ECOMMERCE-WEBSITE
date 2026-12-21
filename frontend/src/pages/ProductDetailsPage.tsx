@@ -1,0 +1,350 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { Check, ChevronRight, Minus, PackageCheck, Plus, ShoppingBag } from 'lucide-react';
+import { fetchProductBySlug } from '../api/client';
+import { useCart } from '../context/CartContext';
+import type { Product, ProductVariant } from '../types';
+
+export const ProductDetailsPage: React.FC = () => {
+  const { slug } = useParams<{ slug: string }>();
+  const { addItem } = useCart();
+
+  const [product, setProduct] = useState<Product | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
+  const [quantity, setQuantity] = useState(1);
+  const [addedFeedback, setAddedFeedback] = useState(false);
+
+  useEffect(() => {
+    if (!slug) return;
+    let active = true;
+    async function load() {
+      try {
+        setLoading(true);
+        const data = await fetchProductBySlug(slug!);
+        if (!active) return;
+        setProduct(data);
+        const variants = data.variants || [];
+        const firstAvailable =
+          variants.find((v) => v.is_available && v.stock_quantity > 0) || variants[0] || null;
+        setSelectedVariant(firstAvailable);
+        setQuantity(Math.max(1, data.min_order_quantity || 1));
+        setError(null);
+      } catch {
+        if (!active) return;
+        setError('Product not found or currently unavailable.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    load();
+    return () => {
+      active = false;
+    };
+  }, [slug]);
+
+  const variants = product?.variants || [];
+  const uniqueSizes = useMemo(() => [...new Set(variants.map((v) => v.size))], [variants]);
+  const uniqueColours = useMemo(() => [...new Set(variants.map((v) => v.colour))], [variants]);
+
+  const handleSelectSize = (size: string) => {
+    if (!variants.length) return;
+    const match =
+      variants.find((v) => v.size === size && v.colour === selectedVariant?.colour) ||
+      variants.find((v) => v.size === size);
+    if (match) setSelectedVariant(match);
+  };
+
+  const handleSelectColour = (colour: string) => {
+    if (!variants.length) return;
+    const match =
+      variants.find((v) => v.colour === colour && v.size === selectedVariant?.size) ||
+      variants.find((v) => v.colour === colour);
+    if (match) setSelectedVariant(match);
+  };
+
+  const isVariantSelectable = Boolean(
+    selectedVariant && selectedVariant.is_available && selectedVariant.stock_quantity > 0
+  );
+
+  const minQty = Math.max(1, product?.min_order_quantity || 1);
+  const maxStock = selectedVariant?.stock_quantity ?? 0;
+
+  const handleAddToCart = () => {
+    if (!product || !selectedVariant || !isVariantSelectable) return;
+    addItem({
+      productId: product.id,
+      slug: product.slug,
+      name: product.name,
+      sku: product.sku,
+      imageUrl: product.image_url,
+      variantId: selectedVariant.id,
+      size: selectedVariant.size,
+      colour: selectedVariant.colour,
+      unitPrice: Number(product.price),
+      quantity: Math.max(minQty, quantity),
+      minOrderQuantity: minQty,
+      maxStock,
+    });
+    setAddedFeedback(true);
+    setTimeout(() => setAddedFeedback(false), 3000);
+  };
+
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="grid gap-10 lg:grid-cols-2">
+          <div className="aspect-[4/3] animate-pulse rounded-[22px] bg-[#F8FAFA]" />
+          <div className="space-y-4">
+            <div className="h-8 w-2/3 animate-pulse rounded bg-[#F8FAFA]" />
+            <div className="h-6 w-1/3 animate-pulse rounded bg-[#F8FAFA]" />
+            <div className="h-32 animate-pulse rounded bg-[#F8FAFA]" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !product) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-16 text-center">
+        <h1 className="mb-2 font-heading text-2xl font-bold text-[#243B3B]">Product Not Found</h1>
+        <p className="mb-6 text-sm text-[#647878]">{error}</p>
+        <Link to="/shop" className="btn-primary">
+          Return to Shop
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-white py-10">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* Breadcrumb */}
+        <nav aria-label="Breadcrumb" className="mb-8 flex flex-wrap items-center gap-2 text-xs text-[#647878]">
+          <Link to="/" className="hover:text-[#208080]">Home</Link>
+          <ChevronRight className="h-3.5 w-3.5" />
+          <Link to="/shop" className="hover:text-[#208080]">Shop</Link>
+          {product.category_slug && (
+            <>
+              <ChevronRight className="h-3.5 w-3.5" />
+              <Link to={`/categories/${product.category_slug}`} className="hover:text-[#208080]">
+                {product.category_name}
+              </Link>
+            </>
+          )}
+          <ChevronRight className="h-3.5 w-3.5" />
+          <span className="font-medium text-[#243B3B]">{product.name}</span>
+        </nav>
+
+        <div className="grid gap-10 lg:grid-cols-12">
+          {/* Image */}
+          <div className="lg:col-span-6">
+            <div className="overflow-hidden rounded-[22px] border border-[#E8EEEE] bg-[#F8FAFA]">
+              {product.image_url ? (
+                <img src={product.image_url} alt={product.name} className="aspect-[4/3] w-full object-cover" />
+              ) : (
+                <div className="flex aspect-[4/3] flex-col items-center justify-center bg-gradient-to-br from-[#F8FAFA] to-[#E0F0F0]/60 p-10 text-center">
+                  <PackageCheck className="mb-3 h-16 w-16 text-[#30B0C0]" />
+                  <p className="font-heading text-base font-semibold text-[#208080]">{product.name}</p>
+                  <p className="mt-1 text-xs text-[#647878]">SKU: {product.sku}</p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Details */}
+          <div className="lg:col-span-6">
+            <div className="mb-2 flex flex-wrap items-center gap-3">
+              <span className="rounded-full bg-[#E0F0F0] px-3 py-1 text-xs font-semibold text-[#208080]">
+                {product.category_name}
+              </span>
+              <span className="font-mono text-xs text-[#647878]">SKU: {product.sku}</span>
+            </div>
+
+            <h1 className="mb-3 font-heading text-3xl font-bold text-[#243B3B]">{product.name}</h1>
+
+            <div className="mb-5 flex items-baseline gap-3">
+              <span className="font-heading text-3xl font-bold text-[#208080]">
+                ₹{Number(product.price).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+              </span>
+              <span className="text-xs text-[#647878]">
+                {product.gst_note || 'Excl. applicable GST'}
+              </span>
+            </div>
+
+            {product.description && (
+              <p className="mb-6 text-sm leading-relaxed text-[#647878]">{product.description}</p>
+            )}
+
+            {/* Variant Selectors */}
+            {variants.length > 0 && (
+              <div className="mb-6 space-y-5 rounded-2xl border border-[#E8EEEE] bg-[#F8FAFA] p-5">
+                <div>
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#243B3B]">
+                    Size: <span className="text-[#208080]">{selectedVariant?.size}</span>
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {uniqueSizes.map((size) => {
+                      const active = selectedVariant?.size === size;
+                      return (
+                        <button
+                          key={size}
+                          type="button"
+                          onClick={() => handleSelectSize(size)}
+                          className={`rounded-xl border px-4 py-2 text-xs font-semibold transition-colors ${
+                            active
+                              ? 'border-[#30B0C0] bg-[#30B0C0] text-white'
+                              : 'border-[#E8EEEE] bg-white text-[#243B3B] hover:border-[#30B0C0]'
+                          }`}
+                        >
+                          {size}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#243B3B]">
+                    Colour: <span className="text-[#208080]">{selectedVariant?.colour}</span>
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {uniqueColours.map((colour) => {
+                      const active = selectedVariant?.colour === colour;
+                      return (
+                        <button
+                          key={colour}
+                          type="button"
+                          onClick={() => handleSelectColour(colour)}
+                          className={`rounded-xl border px-4 py-2 text-xs font-semibold transition-colors ${
+                            active
+                              ? 'border-[#30B0C0] bg-[#30B0C0] text-white'
+                              : 'border-[#E8EEEE] bg-white text-[#243B3B] hover:border-[#30B0C0]'
+                          }`}
+                        >
+                          {colour}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between border-t border-[#E8EEEE] pt-3 text-xs">
+                  <span className="text-[#647878]">Availability</span>
+                  {isVariantSelectable ? (
+                    <span className="font-semibold text-[#208080]">
+                      In Stock ({selectedVariant?.stock_quantity} available)
+                    </span>
+                  ) : (
+                    <span className="font-semibold text-amber-700">Currently Unavailable</span>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Quantity & Add to Cart */}
+            <div className="mb-8 flex flex-wrap items-center gap-4">
+              <div className="flex items-center rounded-xl border border-[#E8EEEE] bg-white">
+                <button
+                  type="button"
+                  aria-label="Decrease quantity"
+                  onClick={() => setQuantity((q) => Math.max(minQty, q - 1))}
+                  className="p-3 text-[#243B3B] hover:bg-[#F8FAFA]"
+                >
+                  <Minus className="h-4 w-4" />
+                </button>
+                <input
+                  type="number"
+                  min={minQty}
+                  max={maxStock > 0 ? maxStock : undefined}
+                  value={quantity}
+                  onChange={(e) => {
+                    const val = Number.parseInt(e.target.value, 10) || minQty;
+                    setQuantity(Math.max(minQty, maxStock > 0 ? Math.min(val, maxStock) : val));
+                  }}
+                  aria-label="Quantity"
+                  className="w-16 border-x border-[#E8EEEE] py-2.5 text-center text-sm font-semibold text-[#243B3B] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  aria-label="Increase quantity"
+                  onClick={() =>
+                    setQuantity((q) => (maxStock > 0 ? Math.min(maxStock, q + 1) : q + 1))
+                  }
+                  className="p-3 text-[#243B3B] hover:bg-[#F8FAFA]"
+                >
+                  <Plus className="h-4 w-4" />
+                </button>
+              </div>
+
+              <button
+                type="button"
+                disabled={!isVariantSelectable}
+                onClick={handleAddToCart}
+                className="btn-primary flex-1 gap-2 py-3.5 text-sm font-semibold"
+              >
+                {addedFeedback ? (
+                  <>
+                    <Check className="h-4 w-4" />
+                    Added to Enquiry Cart
+                  </>
+                ) : (
+                  <>
+                    <ShoppingBag className="h-4 w-4" />
+                    Add to Enquiry Cart
+                  </>
+                )}
+              </button>
+            </div>
+
+            {addedFeedback && (
+              <div className="mb-6 flex items-center justify-between rounded-xl border border-[#30B0C0]/40 bg-[#E0F0F0]/60 px-4 py-3 text-sm text-[#243B3B]">
+                <span>Item added to your guest enquiry cart.</span>
+                <Link to="/cart" className="font-semibold text-[#208080] underline">
+                  View Cart &rarr;
+                </Link>
+              </div>
+            )}
+
+            {/* Specifications supported by DB */}
+            {(product.fabric_details || product.wash_care || (product.min_order_quantity ?? 1) > 1) && (
+              <div className="space-y-3 border-t border-[#E8EEEE] pt-6 text-sm">
+                <h2 className="font-heading text-base font-semibold text-[#243B3B]">
+                  Product Specifications
+                </h2>
+                {product.fabric_details && (
+                  <div>
+                    <span className="font-semibold text-[#243B3B]">Fabric / Material: </span>
+                    <span className="text-[#647878]">{product.fabric_details}</span>
+                  </div>
+                )}
+                {product.wash_care && (
+                  <div>
+                    <span className="font-semibold text-[#243B3B]">Wash Care: </span>
+                    <span className="text-[#647878]">{product.wash_care}</span>
+                  </div>
+                )}
+                {(product.min_order_quantity ?? 1) > 1 && (
+                  <div>
+                    <span className="font-semibold text-[#243B3B]">Minimum Order Quantity: </span>
+                    <span className="text-[#647878]">{product.min_order_quantity} pieces</span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="mt-6 rounded-xl border border-[#E8EEEE] bg-[#F8FAFA] p-4 text-xs text-[#647878]">
+              Ordering for a hospital or clinic?{' '}
+              <Link to="/bulk-orders" className="font-semibold text-[#208080] hover:underline">
+                Request an institutional bulk quote
+              </Link>
+              .
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
