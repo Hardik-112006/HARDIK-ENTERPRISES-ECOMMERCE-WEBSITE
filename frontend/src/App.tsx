@@ -7,6 +7,8 @@ import { ShopPage } from './pages/ShopPage';
 import { CategoryPage } from './pages/CategoryPage';
 import { ProductDetailsPage } from './pages/ProductDetailsPage';
 import { CartPage } from './pages/CartPage';
+import { CheckoutPage } from './pages/CheckoutPage';
+import { BulkOrdersPage } from './pages/BulkOrdersPage';
 import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
@@ -54,6 +56,22 @@ export const App: React.FC = () => {
             element={
               <Layout>
                 <CartPage />
+              </Layout>
+            }
+          />
+          <Route
+            path="/checkout"
+            element={
+              <Layout>
+                <CheckoutPage />
+              </Layout>
+            }
+          />
+          <Route
+            path="/bulk-orders"
+            element={
+              <Layout>
+                <BulkOrdersPage />
               </Layout>
             }
           />
