@@ -11,7 +11,7 @@ export const CartPage: React.FC = () => {
 
   if (items.length === 0) {
     return (
-      <div className="bg-[#F8FAFA] py-16">
+      <div className="bg-[#F8FAFA]/75 py-16">
         <div className="mx-auto max-w-2xl px-4 text-center">
           <div className="medical-card p-10">
             <ShoppingBag className="mx-auto mb-4 h-12 w-12 text-[#30B0C0]" />
@@ -28,7 +28,7 @@ export const CartPage: React.FC = () => {
   }
 
   return (
-    <div className="bg-[#F8FAFA] py-10">
+    <div className="bg-[#F8FAFA]/75 py-10">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <h1 className="mb-2 font-heading text-3xl font-bold text-[#243B3B]">{t.cart.title}</h1>
         <p className="mb-8 text-sm text-[#647878]">{t.cart.subtitle}</p>

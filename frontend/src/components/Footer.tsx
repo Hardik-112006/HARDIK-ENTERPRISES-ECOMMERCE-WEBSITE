@@ -20,7 +20,7 @@ export const Footer: React.FC = () => {
   const displayEmail = settings?.business_email || 'surabhaitalwar1979@gmail.com';
 
   return (
-    <footer className="border-t border-[#E8EEEE] bg-[#F8FAFA]">
+    <footer className="border-t border-[#E8EEEE] bg-[#F8FAFA]/90 backdrop-blur-[2px]">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div>

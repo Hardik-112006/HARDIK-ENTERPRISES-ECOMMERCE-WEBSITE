@@ -54,7 +54,7 @@ export const HomePage: React.FC = () => {
   return (
     <div>
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#F8FAFA] to-white py-16 sm:py-24">
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#F8FAFA]/75 to-white/70 py-16 sm:py-24">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-7">
             <span className="mb-4 inline-flex items-center gap-2 rounded-full bg-[#E0F0F0] px-3.5 py-1.5 text-xs font-semibold text-[#208080]">
@@ -129,7 +129,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Category Shortcuts */}
-      <section className="bg-white py-16">
+      <section className="bg-white/70 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
@@ -168,7 +168,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Featured Products */}
-      <section className="bg-[#F8FAFA] py-16">
+      <section className="bg-[#F8FAFA]/75 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
@@ -199,7 +199,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Why Choose Us */}
-      <section className="bg-white py-16">
+      <section className="bg-white/70 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-12 text-center">
             <h2 className="font-heading text-[30px] font-bold text-[#243B3B] sm:text-[34px]">
@@ -229,7 +229,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Manufacturing Overview */}
-      <section className="border-t border-[#E8EEEE] bg-white py-16">
+      <section className="border-t border-[#E8EEEE] bg-white/70 py-16">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-6">
             <span className="mb-2 inline-block text-xs font-semibold uppercase tracking-wider text-[#208080]">
@@ -277,7 +277,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Bulk Order CTA */}
-      <section className="bg-[#F8FAFA] py-16">
+      <section className="bg-[#F8FAFA]/75 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col items-start justify-between gap-8 rounded-[22px] border border-[#E8EEEE] bg-white p-8 shadow-card md:flex-row md:items-center md:p-12">
             <div className="max-w-2xl">

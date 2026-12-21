@@ -12,7 +12,7 @@ export const Navbar: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#E8EEEE] bg-white/95 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-3 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-7xl items-center gap-6 px-4 py-3 sm:px-6 lg:px-8">
         {/* Leftmost Brand Section — UNCHANGED */}
         <Link to="/" className="flex shrink-0 items-center gap-2.5">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#30B0C0] text-white shadow-sm">
@@ -28,59 +28,60 @@ export const Navbar: React.FC = () => {
           </div>
         </Link>
 
-        {/* Navigation Links: Shop -> Bulk Orders -> About Us -> Contact */}
-        <nav className="hidden items-center gap-7 lg:flex">
-          <Link to="/shop" className="text-sm font-medium text-[#243B3B] transition-colors hover:text-[#30B0C0]">
-            {t.nav.shop}
-          </Link>
-          <Link to="/bulk-orders" className="text-sm font-medium text-[#243B3B] transition-colors hover:text-[#30B0C0]">
-            {t.nav.bulkOrders}
-          </Link>
-          <Link to="/about" className="text-sm font-medium text-[#243B3B] transition-colors hover:text-[#30B0C0]">
-            {t.nav.about}
-          </Link>
-          <Link to="/contact" className="text-sm font-medium text-[#243B3B] transition-colors hover:text-[#30B0C0]">
-            {t.nav.contact}
-          </Link>
-        </nav>
+        {/* Right-aligned group: Navigation Links + My Cart + Language Selector */}
+        <div className="ml-auto flex items-center gap-6">
+          <nav className="hidden items-center gap-6 lg:flex">
+            <Link to="/shop" className="text-sm font-medium text-[#243B3B] transition-colors hover:text-[#30B0C0]">
+              {t.nav.shop}
+            </Link>
+            <Link to="/bulk-orders" className="text-sm font-medium text-[#243B3B] transition-colors hover:text-[#30B0C0]">
+              {t.nav.bulkOrders}
+            </Link>
+            <Link to="/about" className="text-sm font-medium text-[#243B3B] transition-colors hover:text-[#30B0C0]">
+              {t.nav.about}
+            </Link>
+            <Link to="/contact" className="text-sm font-medium text-[#243B3B] transition-colors hover:text-[#30B0C0]">
+              {t.nav.contact}
+            </Link>
+          </nav>
 
-        {/* My Cart & Language Selector */}
-        <div className="flex shrink-0 items-center gap-3">
-          <Link
-            to="/cart"
-            aria-label={t.nav.myCart}
-            className="relative flex items-center gap-2 rounded-xl border border-[#E8EEEE] bg-[#F8FAFA] px-3.5 py-2 text-sm font-medium text-[#243B3B] transition-colors hover:border-[#30B0C0] hover:bg-[#E0F0F0]/50"
-          >
-            <ShoppingBag className="h-4 w-4 text-[#208080]" />
-            <span className="hidden sm:inline">{t.nav.myCart}</span>
-            {totalItems > 0 && (
-              <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#30B0C0] px-1.5 text-[11px] font-semibold text-white">
-                {totalItems}
-              </span>
-            )}
-          </Link>
-
-          <div className="hidden items-center gap-1.5 rounded-xl border border-[#E8EEEE] bg-white px-2.5 py-1.5 sm:flex">
-            <Globe className="h-4 w-4 text-[#208080]" />
-            <select
-              value={lang}
-              onChange={(e) => setLang(e.target.value as Language)}
-              aria-label={t.nav.languageLabel}
-              className="bg-transparent text-xs font-medium text-[#243B3B] focus:outline-none"
+          <div className="flex shrink-0 items-center gap-3">
+            <Link
+              to="/cart"
+              aria-label={t.nav.myCart}
+              className="relative flex items-center gap-2 rounded-xl border border-[#E8EEEE] bg-[#F8FAFA] px-3.5 py-2 text-sm font-medium text-[#243B3B] transition-colors hover:border-[#30B0C0] hover:bg-[#E0F0F0]/50"
             >
-              <option value="en">English</option>
-              <option value="hi">हिंदी (Hindi)</option>
-            </select>
-          </div>
+              <ShoppingBag className="h-4 w-4 text-[#208080]" />
+              <span className="hidden sm:inline">{t.nav.myCart}</span>
+              {totalItems > 0 && (
+                <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#30B0C0] px-1.5 text-[11px] font-semibold text-white">
+                  {totalItems}
+                </span>
+              )}
+            </Link>
 
-          <button
-            type="button"
-            onClick={() => setMobileOpen((v) => !v)}
-            aria-label={t.nav.toggleMenu}
-            className="rounded-xl border border-[#E8EEEE] p-2 text-[#243B3B] lg:hidden"
-          >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+            <div className="hidden items-center gap-1.5 rounded-xl border border-[#E8EEEE] bg-white px-2.5 py-1.5 sm:flex">
+              <Globe className="h-4 w-4 text-[#208080]" />
+              <select
+                value={lang}
+                onChange={(e) => setLang(e.target.value as Language)}
+                aria-label={t.nav.languageLabel}
+                className="bg-transparent text-xs font-medium text-[#243B3B] focus:outline-none"
+              >
+                <option value="en">English</option>
+                <option value="hi">हिंदी (Hindi)</option>
+              </select>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setMobileOpen((v) => !v)}
+              aria-label={t.nav.toggleMenu}
+              className="rounded-xl border border-[#E8EEEE] p-2 text-[#243B3B] lg:hidden"
+            >
+              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
         </div>
       </div>
 

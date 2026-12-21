@@ -136,7 +136,7 @@ export const ShopPage: React.FC = () => {
   };
 
   return (
-    <div className="bg-[#F8FAFA] py-10">
+    <div className="bg-[#F8FAFA]/75 py-10">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
