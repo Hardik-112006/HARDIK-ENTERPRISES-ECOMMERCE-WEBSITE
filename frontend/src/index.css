@@ -1,0 +1,34 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Inter', sans-serif;
+    color: #647878;
+    background-color: #ffffff;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Poppins', sans-serif;
+    color: #243B3B;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-xl bg-[#30B0C0] px-5 py-2.5 text-sm font-medium text-white transition-colors duration-200 hover:bg-[#208080] focus:outline-none focus:ring-2 focus:ring-[#30B0C0]/40 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center rounded-xl border border-[#30B0C0] bg-white px-5 py-2.5 text-sm font-medium text-[#208080] transition-colors duration-200 hover:bg-[#E0F0F0] focus:outline-none focus:ring-2 focus:ring-[#30B0C0]/40;
+  }
+
+  .medical-card {
+    @apply rounded-[14px] border border-[#E8EEEE] bg-white shadow-[0_4px_18px_rgba(32,128,128,0.08)];
+  }
+
+  .medical-input {
+    @apply w-full rounded-xl border border-[#E8EEEE] bg-white px-4 py-2.5 text-sm text-[#243B3B] placeholder-[#647878]/60 transition-colors focus:border-[#30B0C0] focus:outline-none focus:ring-2 focus:ring-[#30B0C0]/20;
+  }
+}

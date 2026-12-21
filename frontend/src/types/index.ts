@@ -1,0 +1,106 @@
+export interface Category {
+  id: number;
+  name: string;
+  slug: string;
+  description: string | null;
+  is_active: boolean;
+  product_count?: number;
+}
+
+export interface ProductVariant {
+  id: number;
+  product_id: number;
+  size: string;
+  colour: string;
+  stock_quantity: number;
+  is_available: boolean;
+}
+
+export interface Product {
+  id: number;
+  category_id: number;
+  name: string;
+  slug: string;
+  sku: string;
+  short_description: string | null;
+  description: string | null;
+  price: number;
+  currency: string;
+  image_url: string | null;
+  gallery_urls?: string[];
+  fabric_details?: string | null;
+  wash_care?: string | null;
+  min_order_quantity?: number;
+  gst_note?: string | null;
+  is_featured?: boolean;
+  is_active: boolean;
+  category_name?: string;
+  category_slug?: string;
+  total_stock?: number;
+  available_variant_count?: number;
+  variants?: ProductVariant[];
+}
+
+export interface SiteSettings {
+  company_name?: string;
+  business_email: string | null;
+  whatsapp_number: string | null;
+  business_phone: string | null;
+  business_address: string | null;
+  gst_number?: string | null;
+  logo_url?: string | null;
+  gst_note?: string | null;
+}
+
+export interface CartItem {
+  productId: number;
+  slug: string;
+  name: string;
+  sku: string;
+  imageUrl: string | null;
+  variantId: number;
+  size: string;
+  colour: string;
+  unitPrice: number;
+  quantity: number;
+  minOrderQuantity: number;
+  maxStock: number;
+}
+
+export interface EnquirySubmissionPayload {
+  name: string;
+  businessName?: string;
+  phone: string;
+  email?: string;
+  city?: string;
+  customerMessage?: string;
+  enquiryType?: 'standard' | 'bulk';
+  idempotencyKey: string;
+  items: Array<{
+    productId: number;
+    variantId: number;
+    quantity: number;
+  }>;
+}
+
+export interface EnquiryResult {
+  enquiry: {
+    id: number;
+    referenceCode: string;
+    status: string;
+    subtotal: number;
+    totalQuantity: number;
+    createdAt: string;
+  };
+  whatsappUrl: string;
+  emailNotification: {
+    sent: boolean;
+    status: string;
+  };
+}
+
+export interface AdminUser {
+  id: number;
+  email: string;
+  role: 'admin' | 'manager';
+}
