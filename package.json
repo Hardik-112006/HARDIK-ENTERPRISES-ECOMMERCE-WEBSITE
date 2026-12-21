@@ -1,0 +1,16 @@
+{
+  "name": "hardik-enterprises",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hardik Enterprises Medical Apparel E-Commerce & Enquiry Platform",
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "test:backend": "npm --prefix backend test",
+    "test:frontend": "npm --prefix frontend test",
+    "test": "npm --prefix backend test && npm --prefix frontend test",
+    "db:init": "npm --prefix backend run db:init",
+    "db:seed-admin": "npm --prefix backend run db:seed-admin"
+  }
+}
