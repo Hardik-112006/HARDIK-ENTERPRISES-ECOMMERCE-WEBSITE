@@ -29,7 +29,7 @@ export const env = {
   smtpSecure: process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : hasGmailCreds,
   smtpUser: emailUser,
   smtpPass: emailPass,
-  smtpFrom: process.env.SMTP_FROM || (emailUser ? `"Hardik Enterprises" <${emailUser}>` : 'Hardik Enterprises <noreply@hardikenterprises.com>'),
-  businessEmail: process.env.BUSINESS_EMAIL || emailUser || 'info@hardikenterprises.com',
-  whatsappNumber: process.env.WHATSAPP_NUMBER || '919876543210',
+  smtpFrom: process.env.SMTP_FROM || (emailUser ? `"Hardik Enterprises" <${emailUser}>` : '"Hardik Enterprises" <surabhaitalwar1979@gmail.com>'),
+  businessEmail: process.env.BUSINESS_EMAIL || emailUser || 'surabhaitalwar1979@gmail.com',
+  whatsappNumber: process.env.WHATSAPP_NUMBER || '918756263490',
 };

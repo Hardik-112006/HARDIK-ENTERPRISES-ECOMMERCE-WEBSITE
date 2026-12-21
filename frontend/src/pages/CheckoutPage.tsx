@@ -205,7 +205,7 @@ export const CheckoutPage: React.FC = () => {
                   required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="e.g. 9876543210"
+                  placeholder="e.g. +91 87562 63490"
                   className="medical-input"
                 />
               </div>

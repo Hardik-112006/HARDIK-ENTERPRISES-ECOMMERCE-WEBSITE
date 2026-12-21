@@ -324,7 +324,7 @@ describe('Frontend Cart & Components', () => {
         totalQuantity: 2,
         createdAt: '2026-12-22T00:00:00.000Z',
       },
-      whatsappUrl: 'https://wa.me/919876543210?text=HE-2026-0101',
+      whatsappUrl: 'https://wa.me/918756263490?text=HE-2026-0101',
       emailNotification: { sent: false, status: 'not_configured' },
     });
 
@@ -339,8 +339,8 @@ describe('Frontend Cart & Components', () => {
     fireEvent.change(screen.getByPlaceholderText('e.g. Dr. Rahul Sharma'), {
       target: { value: 'Dr. Rahul Sharma' },
     });
-    fireEvent.change(screen.getByPlaceholderText('e.g. 9876543210'), {
-      target: { value: '9876543210' },
+    fireEvent.change(screen.getByPlaceholderText('e.g. +91 87562 63490'), {
+      target: { value: '8756263490' },
     });
     fireEvent.click(screen.getByText('Submit Enquiry & Open WhatsApp'));
 

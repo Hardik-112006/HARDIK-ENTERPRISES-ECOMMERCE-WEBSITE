@@ -10,7 +10,7 @@ export function buildWhatsAppUrl({
   subtotal,
   customerMessage,
 }) {
-  const digits = String(whatsappNumber || env.whatsappNumber || '919876543210').replace(/\D/g, '');
+  const digits = String(whatsappNumber || env.whatsappNumber || '918756263490').replace(/\D/g, '');
   const itemLines = (items || [])
     .map(
       (item, idx) =>

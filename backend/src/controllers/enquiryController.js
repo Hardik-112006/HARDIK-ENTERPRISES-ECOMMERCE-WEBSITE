@@ -208,15 +208,8 @@ export async function createEnquiry(req, res) {
   );
   const siteSettings = settingsRes.rows[0] || {};
 
-  const effectiveWhatsapp =
-    env.whatsappNumber && env.whatsappNumber !== '919876543210'
-      ? env.whatsappNumber
-      : siteSettings.whatsapp_number || env.whatsappNumber;
-
-  const effectiveBusinessEmail =
-    env.businessEmail && env.businessEmail !== 'info@hardikenterprises.com'
-      ? env.businessEmail
-      : siteSettings.business_email || env.businessEmail;
+  const effectiveWhatsapp = env.whatsappNumber || siteSettings.whatsapp_number || '918756263490';
+  const effectiveBusinessEmail = env.businessEmail || siteSettings.business_email || 'surabhaitalwar1979@gmail.com';
 
   const whatsappUrl = buildWhatsAppUrl({
     whatsappNumber: effectiveWhatsapp,

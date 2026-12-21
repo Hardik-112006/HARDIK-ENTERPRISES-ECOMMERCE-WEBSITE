@@ -65,24 +65,30 @@ export const Footer: React.FC = () => {
               Contact Details
             </h4>
             <ul className="space-y-3 text-sm text-[#647878]">
-              {settings?.business_phone && (
-                <li className="flex items-start gap-2.5">
-                  <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#30B0C0]" />
-                  <span>{settings.business_phone}</span>
-                </li>
-              )}
-              {settings?.business_email && (
-                <li className="flex items-start gap-2.5">
-                  <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#30B0C0]" />
-                  <span>{settings.business_email}</span>
-                </li>
-              )}
-              {settings?.business_address && (
-                <li className="flex items-start gap-2.5">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#30B0C0]" />
-                  <span>{settings.business_address}</span>
-                </li>
-              )}
+              <li className="flex items-start gap-2.5">
+                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#30B0C0]" />
+                <a
+                  href={`tel:+${(settings?.business_phone || '+91 87562 63490').replace(/\D/g, '')}`}
+                  className="transition-colors hover:text-[#208080]"
+                >
+                  {settings?.business_phone || '+91 87562 63490'}
+                </a>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#30B0C0]" />
+                <a
+                  href={`mailto:${settings?.business_email || 'surabhaitalwar1979@gmail.com'}`}
+                  className="break-all transition-colors hover:text-[#208080]"
+                >
+                  {settings?.business_email || 'surabhaitalwar1979@gmail.com'}
+                </a>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#30B0C0]" />
+                <span>
+                  {settings?.business_address || 'Medical Apparel & Healthcare Textile Division, India'}
+                </span>
+              </li>
             </ul>
           </div>
         </div>

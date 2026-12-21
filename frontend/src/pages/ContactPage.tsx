@@ -13,7 +13,9 @@ export const ContactPage: React.FC = () => {
     fetchPublicSettings().then(setSettings).catch(() => {});
   }, []);
 
-  const waDigits = (settings?.whatsapp_number || '919876543210').replace(/\D/g, '');
+  const waDigits = (settings?.whatsapp_number || '918756263490').replace(/\D/g, '');
+  const displayPhone = settings?.business_phone || '+91 87562 63490';
+  const displayEmail = settings?.business_email || 'surabhaitalwar1979@gmail.com';
 
   const handleQuickWhatsAppContact = (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,14 +46,24 @@ export const ContactPage: React.FC = () => {
                 <Phone className="mt-1 h-5 w-5 text-[#30B0C0]" />
                 <div>
                   <p className="text-xs font-semibold uppercase text-[#243B3B]">Phone</p>
-                  <p className="text-sm text-[#647878]">{settings?.business_phone || '+91 98765 43210'}</p>
+                  <a
+                    href={`tel:+${displayPhone.replace(/\D/g, '')}`}
+                    className="text-sm text-[#647878] transition-colors hover:text-[#208080]"
+                  >
+                    {displayPhone}
+                  </a>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <Mail className="mt-1 h-5 w-5 text-[#30B0C0]" />
                 <div>
                   <p className="text-xs font-semibold uppercase text-[#243B3B]">Email</p>
-                  <p className="text-sm text-[#647878]">{settings?.business_email || 'info@hardikenterprises.com'}</p>
+                  <a
+                    href={`mailto:${displayEmail}`}
+                    className="break-all text-sm text-[#647878] transition-colors hover:text-[#208080]"
+                  >
+                    {displayEmail}
+                  </a>
                 </div>
               </div>
               <div className="flex items-start gap-3">
@@ -102,7 +114,7 @@ export const ContactPage: React.FC = () => {
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="9876543210"
+                placeholder="+91 87562 63490"
                 className="medical-input"
               />
             </div>

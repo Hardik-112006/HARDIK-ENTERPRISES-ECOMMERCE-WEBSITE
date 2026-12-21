@@ -36,9 +36,9 @@ WHERE sku IN ('HE-OT-001', 'HE-SG-001', 'HE-DA-001', 'HE-NU-001')
 INSERT INTO site_settings (company_name, business_email, whatsapp_number, business_phone, business_address, gst_note)
 SELECT
     'Hardik Enterprises',
-    'info@hardikenterprises.com',
-    '919876543210',
-    '+91 98765 43210',
+    'surabhaitalwar1979@gmail.com',
+    '918756263490',
+    '+91 87562 63490',
     'Medical Apparel & Healthcare Textile Division, India',
     'Prices exclude applicable GST unless stated'
 WHERE NOT EXISTS (SELECT 1 FROM site_settings);

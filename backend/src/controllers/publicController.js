@@ -238,9 +238,9 @@ export async function getPublicSettings(_req, res) {
 
   const settings = result.rows[0] || {
     company_name: 'Hardik Enterprises',
-    business_email: env.businessEmail,
-    whatsapp_number: env.whatsappNumber,
-    business_phone: '+91 98765 43210',
+    business_email: env.businessEmail || 'surabhaitalwar1979@gmail.com',
+    whatsapp_number: env.whatsappNumber || '918756263490',
+    business_phone: '+91 87562 63490',
     business_address: 'Medical Apparel & Healthcare Textile Division, India',
     gst_number: '',
     logo_url: '',
