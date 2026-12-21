@@ -74,6 +74,8 @@ export async function listProducts(req, res) {
   const {
     q = '',
     category = '',
+    size = '',
+    colour = '',
     sort = 'newest',
     minPrice,
     maxPrice,
@@ -95,6 +97,16 @@ export async function listProducts(req, res) {
   if (typeof category === 'string' && category.trim()) {
     params.push(category.trim());
     conditions.push(`c.slug = $${params.length}`);
+  }
+
+  if (typeof size === 'string' && size.trim()) {
+    params.push(size.trim());
+    conditions.push(`EXISTS (SELECT 1 FROM product_variants pv_s WHERE pv_s.product_id = p.id AND pv_s.size = $${params.length} AND pv_s.is_available = TRUE)`);
+  }
+
+  if (typeof colour === 'string' && colour.trim()) {
+    params.push(colour.trim());
+    conditions.push(`EXISTS (SELECT 1 FROM product_variants pv_c WHERE pv_c.product_id = p.id AND pv_c.colour = $${params.length} AND pv_c.is_available = TRUE)`);
   }
 
   if (featured === 'true') {
@@ -151,13 +163,24 @@ export async function listProducts(req, res) {
   const total = countRes.rows[0]?.total || 0;
 
   params.push(limitNum, offset);
-  const dataRes = await pool.query(
-    `${baseQuery} ORDER BY ${orderBy} LIMIT $${params.length - 1} OFFSET $${params.length}`,
-    params
-  );
+  const [dataRes, facetsRes] = await Promise.all([
+    pool.query(
+      `${baseQuery} ORDER BY ${orderBy} LIMIT $${params.length - 1} OFFSET $${params.length}`,
+      params
+    ),
+    pool.query(`
+      SELECT
+        ARRAY(SELECT DISTINCT size FROM product_variants WHERE is_available = TRUE ORDER BY size) AS sizes,
+        ARRAY(SELECT DISTINCT colour FROM product_variants WHERE is_available = TRUE ORDER BY colour) AS colours
+    `),
+  ]);
 
   res.json({
     products: dataRes.rows,
+    facets: {
+      sizes: facetsRes.rows[0]?.sizes || [],
+      colours: facetsRes.rows[0]?.colours || [],
+    },
     pagination: {
       total,
       page: pageNum,

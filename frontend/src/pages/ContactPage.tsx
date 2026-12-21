@@ -1,16 +1,30 @@
 import React, { useEffect, useState } from 'react';
-import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { Mail, MapPin, MessageCircle, Phone, Send } from 'lucide-react';
 import { fetchPublicSettings } from '../api/client';
 import type { SiteSettings } from '../types';
 
 export const ContactPage: React.FC = () => {
   const [settings, setSettings] = useState<SiteSettings | null>(null);
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [message, setMessage] = useState('');
 
   useEffect(() => {
     fetchPublicSettings().then(setSettings).catch(() => {});
   }, []);
 
   const waDigits = (settings?.whatsapp_number || '919876543210').replace(/\D/g, '');
+
+  const handleQuickWhatsAppContact = (e: React.FormEvent) => {
+    e.preventDefault();
+    const text = [
+      `Hello Hardik Enterprises,`,
+      `Name: ${name.trim()}`,
+      `Phone: ${phone.trim()}`,
+      `Message: ${message.trim()}`,
+    ].join('\n');
+    window.open(`https://wa.me/${waDigits}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+  };
 
   return (
     <div className="bg-[#F8FAFA] py-14">
@@ -23,52 +37,93 @@ export const ContactPage: React.FC = () => {
         </p>
 
         <div className="grid gap-6 md:grid-cols-2">
-          <div className="medical-card space-y-5 p-7">
-            <h2 className="font-heading text-xl font-semibold text-[#243B3B]">Business Contact Details</h2>
-            <div className="flex items-start gap-3">
-              <Phone className="mt-1 h-5 w-5 text-[#30B0C0]" />
-              <div>
-                <p className="text-xs font-semibold uppercase text-[#243B3B]">Phone</p>
-                <p className="text-sm text-[#647878]">{settings?.business_phone || '+91 98765 43210'}</p>
+          <div className="medical-card flex flex-col justify-between space-y-6 p-7">
+            <div className="space-y-5">
+              <h2 className="font-heading text-xl font-semibold text-[#243B3B]">Business Contact Details</h2>
+              <div className="flex items-start gap-3">
+                <Phone className="mt-1 h-5 w-5 text-[#30B0C0]" />
+                <div>
+                  <p className="text-xs font-semibold uppercase text-[#243B3B]">Phone</p>
+                  <p className="text-sm text-[#647878]">{settings?.business_phone || '+91 98765 43210'}</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <Mail className="mt-1 h-5 w-5 text-[#30B0C0]" />
+                <div>
+                  <p className="text-xs font-semibold uppercase text-[#243B3B]">Email</p>
+                  <p className="text-sm text-[#647878]">{settings?.business_email || 'info@hardikenterprises.com'}</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <MapPin className="mt-1 h-5 w-5 text-[#30B0C0]" />
+                <div>
+                  <p className="text-xs font-semibold uppercase text-[#243B3B]">Address</p>
+                  <p className="text-sm text-[#647878]">
+                    {settings?.business_address || 'Medical Apparel & Healthcare Textile Division, India'}
+                  </p>
+                </div>
               </div>
             </div>
-            <div className="flex items-start gap-3">
-              <Mail className="mt-1 h-5 w-5 text-[#30B0C0]" />
-              <div>
-                <p className="text-xs font-semibold uppercase text-[#243B3B]">Email</p>
-                <p className="text-sm text-[#647878]">{settings?.business_email || 'info@hardikenterprises.com'}</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <MapPin className="mt-1 h-5 w-5 text-[#30B0C0]" />
-              <div>
-                <p className="text-xs font-semibold uppercase text-[#243B3B]">Address</p>
-                <p className="text-sm text-[#647878]">
-                  {settings?.business_address || 'Medical Apparel & Healthcare Textile Division, India'}
-                </p>
-              </div>
-            </div>
-          </div>
 
-          <div className="medical-card flex flex-col justify-between p-7">
-            <div>
-              <h2 className="mb-2 font-heading text-xl font-semibold text-[#243B3B]">
-                Direct WhatsApp Support
-              </h2>
-              <p className="mb-6 text-sm text-[#647878]">
-                Prefer a quick chat? Message our sales desk directly on WhatsApp or submit a structured enquiry from our Shop or Bulk Orders page.
-              </p>
-            </div>
             <a
               href={`https://wa.me/${waDigits}?text=${encodeURIComponent('Hello Hardik Enterprises, I would like to enquire about your medical apparel products.')}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-primary gap-2 text-center"
+              className="btn-secondary gap-2 text-center"
             >
               <MessageCircle className="h-4 w-4" />
-              Chat on WhatsApp
+              Direct WhatsApp Chat
             </a>
           </div>
+
+          <form onSubmit={handleQuickWhatsAppContact} className="medical-card space-y-4 p-7">
+            <h2 className="font-heading text-xl font-semibold text-[#243B3B]">
+              Send a Quick Message
+            </h2>
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold uppercase text-[#243B3B]">
+                Your Name *
+              </label>
+              <input
+                type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Dr. / Mr. / Ms."
+                className="medical-input"
+              />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold uppercase text-[#243B3B]">
+                Phone Number *
+              </label>
+              <input
+                type="tel"
+                required
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="9876543210"
+                className="medical-input"
+              />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold uppercase text-[#243B3B]">
+                Message *
+              </label>
+              <textarea
+                rows={4}
+                required
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder="Tell us what medical apparel or linen you need..."
+                className="medical-input"
+              />
+            </div>
+            <button type="submit" className="btn-primary w-full gap-2">
+              <Send className="h-4 w-4" />
+              Send via WhatsApp
+            </button>
+          </form>
         </div>
       </div>
     </div>

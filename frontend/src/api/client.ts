@@ -24,6 +24,8 @@ export async function fetchCategoryBySlug(slug: string): Promise<{ category: Cat
 export interface ProductQueryParams {
   q?: string;
   category?: string;
+  size?: string;
+  colour?: string;
   sort?: string;
   minPrice?: string;
   maxPrice?: string;
@@ -37,6 +39,8 @@ export async function fetchProducts(params: ProductQueryParams = {}) {
   const queryParams: Record<string, string | number> = {};
   if (params.q) queryParams.q = params.q;
   if (params.category) queryParams.category = params.category;
+  if (params.size) queryParams.size = params.size;
+  if (params.colour) queryParams.colour = params.colour;
   if (params.sort) queryParams.sort = params.sort;
   if (params.minPrice) queryParams.minPrice = params.minPrice;
   if (params.maxPrice) queryParams.maxPrice = params.maxPrice;
@@ -47,6 +51,7 @@ export async function fetchProducts(params: ProductQueryParams = {}) {
 
   const { data } = await apiClient.get<{
     products: Product[];
+    facets?: { sizes: string[]; colours: string[] };
     pagination: { total: number; page: number; limit: number; totalPages: number };
   }>('/products', { params: queryParams });
 

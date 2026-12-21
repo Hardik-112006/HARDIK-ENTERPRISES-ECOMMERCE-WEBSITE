@@ -11,6 +11,9 @@ import {
   Truck,
 } from 'lucide-react';
 import { fetchCategories, fetchProducts } from '../api/client';
+import { CategoryCard } from '../components/CategoryCard';
+import { ErrorMessage } from '../components/ErrorMessage';
+import { CategoryGridSkeleton, ProductGridSkeleton } from '../components/LoadingSkeleton';
 import { ProductCard } from '../components/ProductCard';
 import type { Category, Product } from '../types';
 
@@ -153,42 +156,17 @@ export const HomePage: React.FC = () => {
           </div>
 
           {error && (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-              {error}
+            <div className="mb-6">
+              <ErrorMessage message={error} onRetry={() => window.location.reload()} />
             </div>
           )}
 
           {loading ? (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="h-32 animate-pulse rounded-[14px] border border-[#E8EEEE] bg-[#F8FAFA]" />
-              ))}
-            </div>
+            <CategoryGridSkeleton count={8} />
           ) : categories.length > 0 ? (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {categories.map((cat) => (
-                <Link
-                  key={cat.id}
-                  to={`/categories/${cat.slug}`}
-                  className="medical-card group flex flex-col justify-between p-5 transition-all hover:border-[#30B0C0]"
-                >
-                  <div>
-                    <div className="mb-3 flex items-center justify-between">
-                      <span className="inline-flex rounded-lg bg-[#E0F0F0] px-2.5 py-1 text-xs font-semibold text-[#208080]">
-                        {cat.product_count ?? 0} {cat.product_count === 1 ? 'Product' : 'Products'}
-                      </span>
-                      <ArrowRight className="h-4 w-4 text-[#647878] transition-transform group-hover:translate-x-1 group-hover:text-[#30B0C0]" />
-                    </div>
-                    <h3 className="font-heading text-lg font-semibold text-[#243B3B] group-hover:text-[#208080]">
-                      {cat.name}
-                    </h3>
-                    {cat.description && (
-                      <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#647878]">
-                        {cat.description}
-                      </p>
-                    )}
-                  </div>
-                </Link>
+                <CategoryCard key={cat.id} category={cat} />
               ))}
             </div>
           ) : (
@@ -219,11 +197,7 @@ export const HomePage: React.FC = () => {
           </div>
 
           {loading ? (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="h-80 animate-pulse rounded-[14px] border border-[#E8EEEE] bg-white" />
-              ))}
-            </div>
+            <ProductGridSkeleton count={4} columnsClass="grid gap-6 sm:grid-cols-2 lg:grid-cols-4" />
           ) : featuredProducts.length > 0 ? (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {featuredProducts.map((product) => (
@@ -277,6 +251,58 @@ export const HomePage: React.FC = () => {
               <p className="text-sm leading-relaxed text-[#647878]">
                 Dedicated support for hospitals, nursing homes, clinics, and distributors requiring custom quantities or recurring linen supply.
               </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Manufacturing Overview */}
+      <section className="border-t border-[#E8EEEE] bg-white py-16">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+          <div className="lg:col-span-6">
+            <span className="mb-2 inline-block text-xs font-semibold uppercase tracking-wider text-[#208080]">
+              Manufacturing Overview
+            </span>
+            <h2 className="mb-4 font-heading text-[30px] font-bold text-[#243B3B] sm:text-[34px]">
+              Built for Clinical Shifts, Laundering &amp; Institutional Scale
+            </h2>
+            <p className="mb-6 text-sm leading-relaxed text-[#647878]">
+              From operating theatre scrub suits and surgical gowns to hospital bedsheets and nurse uniforms, Hardik Enterprises focuses on practical garment patterns, reinforced seams, and clear pre-order specification confirmation.
+            </p>
+            <div className="grid grid-cols-2 gap-4 text-sm">
+              <div className="rounded-xl border border-[#E8EEEE] bg-[#F8FAFA] p-4">
+                <p className="font-heading font-semibold text-[#243B3B]">Standardised Sizing</p>
+                <p className="mt-1 text-xs text-[#647878]">Consistent S to XL &amp; One-Size options.</p>
+              </div>
+              <div className="rounded-xl border border-[#E8EEEE] bg-[#F8FAFA] p-4">
+                <p className="font-heading font-semibold text-[#243B3B]">Direct Quotation</p>
+                <p className="mt-1 text-xs text-[#647878]">Transparent unit prices with bulk support.</p>
+              </div>
+            </div>
+          </div>
+          <div className="lg:col-span-6">
+            <div className="rounded-[22px] border border-[#E8EEEE] bg-[#F8FAFA] p-8">
+              <h3 className="mb-4 font-heading text-lg font-semibold text-[#243B3B]">
+                4-Step Procurement Workflow
+              </h3>
+              <ol className="space-y-3 text-sm text-[#647878]">
+                <li className="flex gap-3">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#30B0C0] text-xs font-bold text-white">1</span>
+                  <span>Browse categories, inspect prices, and choose required sizes &amp; colours.</span>
+                </li>
+                <li className="flex gap-3">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#30B0C0] text-xs font-bold text-white">2</span>
+                  <span>Add multiple items to your guest enquiry cart—no login required.</span>
+                </li>
+                <li className="flex gap-3">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#30B0C0] text-xs font-bold text-white">3</span>
+                  <span>Submit your contact details to generate an official enquiry reference.</span>
+                </li>
+                <li className="flex gap-3">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#30B0C0] text-xs font-bold text-white">4</span>
+                  <span>Continue immediately on WhatsApp for fabric, GST, and dispatch confirmation.</span>
+                </li>
+              </ol>
             </div>
           </div>
         </div>
