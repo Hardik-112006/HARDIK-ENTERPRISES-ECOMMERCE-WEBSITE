@@ -1,6 +1,8 @@
 import { pool } from '../config/db.js';
 import { validateEnquiryPayload } from '../validators/enquiryValidator.js';
 import { calculateLineTotal, calculateSubtotal } from '../services/pricingService.js';
+import { buildWhatsAppUrl } from '../services/whatsappService.js';
+import { sendEnquiryNotificationEmail } from '../services/emailService.js';
 
 export async function createEnquiry(req, res) {
   const parsed = validateEnquiryPayload(req.body);
@@ -200,12 +202,43 @@ export async function createEnquiry(req, res) {
     client.release();
   }
 
+  const settingsRes = await pool.query(
+    `SELECT business_email, whatsapp_number FROM site_settings ORDER BY id ASC LIMIT 1`
+  );
+  const siteSettings = settingsRes.rows[0] || {};
+
+  const whatsappUrl = buildWhatsAppUrl({
+    whatsappNumber: siteSettings.whatsapp_number,
+    referenceCode: savedEnquiry.referenceCode,
+    customerName: name,
+    businessName,
+    phone,
+    items: resolvedItems,
+    subtotal: savedEnquiry.subtotal,
+    customerMessage,
+  });
+
+  const emailResult = await sendEnquiryNotificationEmail({
+    recipientEmail: siteSettings.business_email,
+    referenceCode: savedEnquiry.referenceCode,
+    customer: { name, businessName, phone, email, city, customerMessage },
+    items: resolvedItems,
+    subtotal: savedEnquiry.subtotal,
+    totalQuantity: savedEnquiry.totalQuantity,
+    enquiryType,
+  });
+
+  await pool.query(
+    `UPDATE enquiries SET email_status = $1, email_error = $2 WHERE id = $3`,
+    [emailResult.status, emailResult.error, savedEnquiry.id]
+  );
+
   return res.status(201).json({
     enquiry: savedEnquiry,
-    whatsappUrl: '',
+    whatsappUrl,
     emailNotification: {
-      sent: false,
-      status: 'pending',
+      sent: emailResult.sent,
+      status: emailResult.status,
     },
   });
 }
