@@ -64,6 +64,7 @@ export const AdminDashboardPage: React.FC = () => {
     short_description: '',
     description: '',
     price: 0,
+    image_url: '',
     fabric_details: '',
     wash_care: '',
     min_order_quantity: 1,
@@ -148,6 +149,7 @@ export const AdminDashboardPage: React.FC = () => {
         short_description: '',
         description: '',
         price: 0,
+        image_url: '',
         fabric_details: '',
         wash_care: '',
         min_order_quantity: 1,
@@ -266,10 +268,25 @@ export const AdminDashboardPage: React.FC = () => {
 
           {tab === 'overview' && (
             <div className="space-y-6">
-              <div className="grid gap-4 sm:grid-cols-4">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="medical-card p-5">
+                  <p className="text-xs font-semibold uppercase text-[#647878]">Total Products</p>
+                  <p className="mt-2 font-heading text-3xl font-bold text-[#243B3B]">
+                    {dashboardStats?.summary?.total_products ?? products.length}
+                  </p>
+                  <p className="mt-1 text-xs text-[#208080]">
+                    {dashboardStats?.summary?.active_products ?? products.filter((p) => p.is_active).length} active
+                  </p>
+                </div>
+                <div className="medical-card p-5">
+                  <p className="text-xs font-semibold uppercase text-[#647878]">Total Categories</p>
+                  <p className="mt-2 font-heading text-3xl font-bold text-[#243B3B]">
+                    {dashboardStats?.summary?.total_categories ?? categories.length}
+                  </p>
+                </div>
                 <div className="medical-card p-5">
                   <p className="text-xs font-semibold uppercase text-[#647878]">Total Enquiries</p>
-                  <p className="mt-2 font-heading text-3xl font-bold text-[#243B3B]">
+                  <p className="mt-2 font-heading text-3xl font-bold text-[#208080]">
                     {dashboardStats?.summary?.total_enquiries ?? 0}
                   </p>
                 </div>
@@ -279,14 +296,25 @@ export const AdminDashboardPage: React.FC = () => {
                     {dashboardStats?.summary?.new_enquiries ?? 0}
                   </p>
                 </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-3">
                 <div className="medical-card p-5">
-                  <p className="text-xs font-semibold uppercase text-[#647878]">Total Products</p>
-                  <p className="mt-2 font-heading text-3xl font-bold text-[#243B3B]">{products.length}</p>
+                  <p className="text-xs font-semibold uppercase text-[#647878]">Contacted</p>
+                  <p className="mt-1 font-heading text-2xl font-bold text-[#243B3B]">
+                    {dashboardStats?.summary?.contacted_enquiries ?? 0}
+                  </p>
                 </div>
                 <div className="medical-card p-5">
-                  <p className="text-xs font-semibold uppercase text-[#647878]">Total Stock Units</p>
-                  <p className="mt-2 font-heading text-3xl font-bold text-[#243B3B]">
-                    {products.reduce((s, p) => s + (p.total_stock || 0), 0)}
+                  <p className="text-xs font-semibold uppercase text-[#647878]">Confirmed</p>
+                  <p className="mt-1 font-heading text-2xl font-bold text-[#243B3B]">
+                    {dashboardStats?.summary?.confirmed_enquiries ?? 0}
+                  </p>
+                </div>
+                <div className="medical-card p-5">
+                  <p className="text-xs font-semibold uppercase text-[#647878]">Completed</p>
+                  <p className="mt-1 font-heading text-2xl font-bold text-[#208080]">
+                    {dashboardStats?.summary?.completed_enquiries ?? 0}
                   </p>
                 </div>
               </div>
@@ -401,13 +429,36 @@ export const AdminDashboardPage: React.FC = () => {
                     className="medical-input"
                   />
                   <input
+                    type="url"
+                    placeholder="Image URL (e.g. https://res.cloudinary.com/...)"
+                    value={prodForm.image_url}
+                    onChange={(e) => setProdForm({ ...prodForm, image_url: e.target.value })}
+                    className="medical-input"
+                  />
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <input
                     type="text"
                     placeholder="Fabric details (e.g. 65/35 Poly-Cotton)"
                     value={prodForm.fabric_details}
                     onChange={(e) => setProdForm({ ...prodForm, fabric_details: e.target.value })}
                     className="medical-input"
                   />
+                  <input
+                    type="text"
+                    placeholder="Wash care instructions"
+                    value={prodForm.wash_care}
+                    onChange={(e) => setProdForm({ ...prodForm, wash_care: e.target.value })}
+                    className="medical-input"
+                  />
                 </div>
+                <textarea
+                  rows={2}
+                  placeholder="Full product description"
+                  value={prodForm.description}
+                  onChange={(e) => setProdForm({ ...prodForm, description: e.target.value })}
+                  className="medical-input"
+                />
                 <div className="flex gap-3">
                   <button type="submit" className="btn-primary gap-1.5">
                     <Plus className="h-4 w-4" />
@@ -463,6 +514,7 @@ export const AdminDashboardPage: React.FC = () => {
                                 short_description: p.short_description || '',
                                 description: p.description || '',
                                 price: Number(p.price),
+                                image_url: p.image_url || '',
                                 fabric_details: p.fabric_details || '',
                                 wash_care: p.wash_care || '',
                                 min_order_quantity: p.min_order_quantity || 1,
@@ -596,6 +648,22 @@ export const AdminDashboardPage: React.FC = () => {
                       <span className="ml-3 text-xs text-[#647878]">Stock: {v.stock_quantity}</span>
                     </div>
                     <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await adminUpdateVariant(v.id, {
+                            size: v.size,
+                            colour: v.colour,
+                            stock_quantity: v.stock_quantity,
+                            is_available: !v.is_available,
+                          });
+                          setVariants(await adminFetchVariants(selectedVariantProductId));
+                          notify('Variant availability updated.');
+                        }}
+                        className="btn-secondary px-3 py-1 text-xs"
+                      >
+                        {v.is_available ? 'Available' : 'Unavailable'}
+                      </button>
                       <button
                         type="button"
                         onClick={async () => {
@@ -828,13 +896,40 @@ export const AdminDashboardPage: React.FC = () => {
                   />
                 </div>
               </div>
-              <a
-                href={getEnquiriesCsvUrl({ status: enqFilter.status, from: enqFilter.from, to: enqFilter.to })}
-                className="btn-primary inline-flex gap-2"
-              >
-                <FileSpreadsheet className="h-4 w-4" />
-                Download Enquiries CSV
-              </a>
+              <div className="grid gap-4 rounded-xl border border-[#E8EEEE] bg-[#F8FAFA] p-4 sm:grid-cols-3">
+                <div>
+                  <p className="text-xs text-[#647878]">Matching Enquiries</p>
+                  <p className="font-heading text-xl font-bold text-[#243B3B]">{enquiries.length}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-[#647878]">Total Requested Pieces</p>
+                  <p className="font-heading text-xl font-bold text-[#243B3B]">
+                    {enquiries.reduce((s, e) => s + Number(e.total_quantity || 0), 0)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-[#647878]">Total Quoted Value</p>
+                  <p className="font-heading text-xl font-bold text-[#208080]">
+                    ₹{enquiries.reduce((s, e) => s + Number(e.subtotal || 0), 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={async () => setEnquiries(await adminFetchEnquiries(enqFilter))}
+                  className="btn-secondary"
+                >
+                  Refresh Summary
+                </button>
+                <a
+                  href={getEnquiriesCsvUrl({ status: enqFilter.status, from: enqFilter.from, to: enqFilter.to })}
+                  className="btn-primary inline-flex gap-2"
+                >
+                  <FileSpreadsheet className="h-4 w-4" />
+                  Download Excel-Compatible CSV
+                </a>
+              </div>
             </div>
           )}
 
