@@ -78,7 +78,7 @@ export interface EnquirySubmissionPayload {
   idempotencyKey: string;
   items: Array<{
     productId: number;
-    variantId: number;
+    variantId?: number;
     quantity: number;
   }>;
 }

@@ -15,6 +15,7 @@ import { Navbar } from '../components/Navbar';
 import { ProductCard } from '../components/ProductCard';
 import { ProductFilters } from '../components/ProductFilters';
 import { CartPage } from '../pages/CartPage';
+import { BulkOrdersPage, validateBulkQuantity } from '../pages/BulkOrdersPage';
 import { CheckoutPage } from '../pages/CheckoutPage';
 import { HomePage } from '../pages/HomePage';
 import { ProductDetailsPage } from '../pages/ProductDetailsPage';
@@ -111,6 +112,7 @@ describe('Frontend Cart, Redesign & i18n', () => {
     expect(screen.queryByText('Home')).not.toBeInTheDocument();
     expect(screen.queryByText('Categories')).not.toBeInTheDocument();
     expect(screen.queryByText('Enquiry Cart')).not.toBeInTheDocument();
+    expect(screen.queryByPlaceholderText(/Search scrubs/i)).not.toBeInTheDocument();
 
     // Switch to Hindi and verify persistence
     fireEvent.change(screen.getByLabelText('Language'), { target: { value: 'hi' } });
@@ -416,5 +418,86 @@ describe('Frontend Cart, Redesign & i18n', () => {
     await waitFor(() => {
       expect(screen.getByText('Admin Portal Sign In')).toBeInTheDocument();
     });
+  });
+
+  it('validates all 6 BulkOrdersPage quantity cases and submits quantity=50 without variantId: 0', async () => {
+    const msgs = {
+      qtyRequired: 'Estimated quantity is required.',
+      qtyInteger: 'Estimated quantity must be a whole number.',
+      qtyPositive: 'Estimated quantity must be at least 1.',
+    };
+    expect(validateBulkQuantity('50', msgs)).toEqual({ valid: true, quantity: 50 });
+    expect(validateBulkQuantity('1', msgs)).toEqual({ valid: true, quantity: 1 });
+    expect(validateBulkQuantity('0', msgs)).toEqual({ valid: false, error: msgs.qtyPositive });
+    expect(validateBulkQuantity('-5', msgs)).toEqual({ valid: false, error: msgs.qtyPositive });
+    expect(validateBulkQuantity('', msgs)).toEqual({ valid: false, error: msgs.qtyRequired });
+    expect(validateBulkQuantity('2.5', msgs)).toEqual({ valid: false, error: msgs.qtyInteger });
+
+    vi.spyOn(api, 'fetchProducts').mockResolvedValue({
+      products: [
+        {
+          id: 1,
+          category_id: 1,
+          name: 'Unisex OT Scrub Suit',
+          slug: 'ot-scrub-suit-unisex',
+          sku: 'HE-OT-001',
+          short_description: 'Scrub',
+          description: null,
+          price: 899,
+          currency: 'INR',
+          image_url: null,
+          is_active: true,
+        },
+      ],
+      pagination: { total: 1, page: 1, limit: 50, totalPages: 1 },
+    });
+
+    const submitSpy = vi.spyOn(api, 'submitEnquiry').mockResolvedValue({
+      enquiry: {
+        id: 202,
+        referenceCode: 'HE-2026-0202',
+        status: 'new',
+        subtotal: 44950,
+        totalQuantity: 50,
+        createdAt: '2026-12-22T00:00:00.000Z',
+      },
+      whatsappUrl: 'https://wa.me/918756263490?text=HE-2026-0202',
+      emailNotification: { sent: false, status: 'not_configured' },
+    });
+
+    render(
+      <AllProviders>
+        <MemoryRouter>
+          <BulkOrdersPage />
+        </MemoryRouter>
+      </AllProviders>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('Primary Product *')).toHaveValue('1');
+    });
+
+    fireEvent.change(screen.getByLabelText('Contact Person *'), { target: { value: 'Dr. Mehta' } });
+    fireEvent.change(screen.getByLabelText('Hospital / Organisation Name *'), { target: { value: 'City Hospital' } });
+    fireEvent.change(screen.getByLabelText('Phone *'), { target: { value: '8756263490' } });
+
+    // Invalid: 0
+    fireEvent.change(screen.getByLabelText('Estimated Quantity *'), { target: { value: '0' } });
+    fireEvent.click(screen.getByText('Submit Bulk Quote Request'));
+    expect(screen.getByRole('alert')).toHaveTextContent('Estimated quantity must be at least 1.');
+
+    // Valid: 50
+    fireEvent.change(screen.getByLabelText('Estimated Quantity *'), { target: { value: '50' } });
+    fireEvent.click(screen.getByText('Submit Bulk Quote Request'));
+
+    await waitFor(() => {
+      expect(screen.getByText('Bulk Quote Request Received')).toBeInTheDocument();
+    });
+    expect(submitSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        enquiryType: 'bulk',
+        items: [{ productId: 1, quantity: 50 }],
+      })
+    );
   });
 });

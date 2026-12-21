@@ -5,11 +5,26 @@ import { useLanguage } from '../context/LanguageContext';
 import { translateCatalogText } from '../i18n/translations';
 import type { EnquiryResult, Product } from '../types';
 
+export function validateBulkQuantity(rawValue: string, messages: { qtyRequired: string; qtyInteger: string; qtyPositive: string }) {
+  const trimmed = rawValue.trim();
+  if (!trimmed) {
+    return { valid: false as const, error: messages.qtyRequired };
+  }
+  const num = Number(trimmed);
+  if (!Number.isFinite(num) || !Number.isInteger(num)) {
+    return { valid: false as const, error: messages.qtyInteger };
+  }
+  if (num < 1) {
+    return { valid: false as const, error: messages.qtyPositive };
+  }
+  return { valid: true as const, quantity: num };
+}
+
 export const BulkOrdersPage: React.FC = () => {
   const { lang, t } = useLanguage();
   const [products, setProducts] = useState<Product[]>([]);
   const [selectedProductId, setSelectedProductId] = useState<number>(0);
-  const [quantity, setQuantity] = useState<number>(50);
+  const [quantityInput, setQuantityInput] = useState<string>('50');
   const [name, setName] = useState('');
   const [businessName, setBusinessName] = useState('');
   const [phone, setPhone] = useState('');
@@ -48,6 +63,12 @@ export const BulkOrdersPage: React.FC = () => {
       return;
     }
 
+    const qtyCheck = validateBulkQuantity(quantityInput, t.bulk);
+    if (!qtyCheck.valid) {
+      setError(qtyCheck.error);
+      return;
+    }
+
     try {
       setSubmitting(true);
       const res = await submitEnquiry({
@@ -59,7 +80,7 @@ export const BulkOrdersPage: React.FC = () => {
         customerMessage: customerMessage.trim(),
         enquiryType: 'bulk',
         idempotencyKey,
-        items: [{ productId: selectedProductId, variantId: 0, quantity }],
+        items: [{ productId: selectedProductId, quantity: qtyCheck.quantity }],
       });
       setResult(res);
     } catch (err: any) {
@@ -102,49 +123,50 @@ export const BulkOrdersPage: React.FC = () => {
         <h1 className="mb-2 font-heading text-3xl font-bold text-[#243B3B]">{t.bulk.title}</h1>
         <p className="mb-8 text-sm text-[#647878]">{t.bulk.subtitle}</p>
 
-        <form onSubmit={handleSubmit} className="medical-card space-y-5 p-6 sm:p-8">
+        <form onSubmit={handleSubmit} className="medical-card space-y-5 p-6 sm:p-8" noValidate>
           {error && (
-            <div className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-700">
+            <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-700">
               {error}
             </div>
           )}
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold uppercase text-[#243B3B]">
+              <label htmlFor="bulk-contact-person" className="mb-1.5 block text-xs font-semibold uppercase text-[#243B3B]">
                 {t.bulk.contactPerson}
               </label>
-              <input type="text" required value={name} onChange={(e) => setName(e.target.value)} className="medical-input" />
+              <input id="bulk-contact-person" type="text" required value={name} onChange={(e) => setName(e.target.value)} className="medical-input" />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold uppercase text-[#243B3B]">
+              <label htmlFor="bulk-org-name" className="mb-1.5 block text-xs font-semibold uppercase text-[#243B3B]">
                 {t.bulk.orgName}
               </label>
-              <input type="text" required value={businessName} onChange={(e) => setBusinessName(e.target.value)} className="medical-input" />
+              <input id="bulk-org-name" type="text" required value={businessName} onChange={(e) => setBusinessName(e.target.value)} className="medical-input" />
             </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold uppercase text-[#243B3B]">{t.bulk.phone}</label>
-              <input type="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} className="medical-input" />
+              <label htmlFor="bulk-phone" className="mb-1.5 block text-xs font-semibold uppercase text-[#243B3B]">{t.bulk.phone}</label>
+              <input id="bulk-phone" type="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} className="medical-input" />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold uppercase text-[#243B3B]">{t.bulk.email}</label>
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="medical-input" />
+              <label htmlFor="bulk-email" className="mb-1.5 block text-xs font-semibold uppercase text-[#243B3B]">{t.bulk.email}</label>
+              <input id="bulk-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="medical-input" />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold uppercase text-[#243B3B]">{t.bulk.city}</label>
-              <input type="text" value={city} onChange={(e) => setCity(e.target.value)} className="medical-input" />
+              <label htmlFor="bulk-city" className="mb-1.5 block text-xs font-semibold uppercase text-[#243B3B]">{t.bulk.city}</label>
+              <input id="bulk-city" type="text" value={city} onChange={(e) => setCity(e.target.value)} className="medical-input" />
             </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="sm:col-span-2">
-              <label className="mb-1.5 block text-xs font-semibold uppercase text-[#243B3B]">
+              <label htmlFor="bulk-product" className="mb-1.5 block text-xs font-semibold uppercase text-[#243B3B]">
                 {t.bulk.primaryProduct}
               </label>
               <select
+                id="bulk-product"
                 value={selectedProductId}
                 onChange={(e) => setSelectedProductId(Number(e.target.value))}
                 className="medical-input"
@@ -157,25 +179,26 @@ export const BulkOrdersPage: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold uppercase text-[#243B3B]">
+              <label htmlFor="bulk-quantity" className="mb-1.5 block text-xs font-semibold uppercase text-[#243B3B]">
                 {t.bulk.estimatedQty}
               </label>
               <input
+                id="bulk-quantity"
                 type="number"
-                min={1}
-                required
-                value={quantity}
-                onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))}
+                step="any"
+                value={quantityInput}
+                onChange={(e) => setQuantityInput(e.target.value)}
                 className="medical-input"
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase text-[#243B3B]">
+            <label htmlFor="bulk-customisation" className="mb-1.5 block text-xs font-semibold uppercase text-[#243B3B]">
               {t.bulk.customisation}
             </label>
             <textarea
+              id="bulk-customisation"
               rows={4}
               value={customerMessage}
               onChange={(e) => setCustomerMessage(e.target.value)}
