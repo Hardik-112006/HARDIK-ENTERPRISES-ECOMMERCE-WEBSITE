@@ -121,3 +121,36 @@ export function getEnquiriesCsvUrl(params: { status?: string; from?: string; to?
   const query = qs.toString();
   return `${base}/admin/reports/enquiries.csv${query ? `?${query}` : ''}`;
 }
+
+export async function adminCreateQuotation(enquiryId: number, payload: any) {
+  const { data } = await apiClient.post(`/admin/enquiries/${enquiryId}/quotations`, payload);
+  return data;
+}
+
+export async function adminFetchQuotation(quotationId: number) {
+  const { data } = await apiClient.get(`/admin/quotations/${quotationId}`);
+  return data;
+}
+
+export function getQuotationPdfUrl(quotationId: number) {
+  const base = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+  return `${base}/admin/quotations/${quotationId}/pdf`;
+}
+
+export async function adminSendQuotationWhatsApp(quotationId: number) {
+  const { data } = await apiClient.post(`/admin/quotations/${quotationId}/send-whatsapp`);
+  return data;
+}
+
+export async function adminSendQuotationEmail(quotationId: number) {
+  const { data } = await apiClient.post(`/admin/quotations/${quotationId}/send-email`);
+  return data;
+}
+
+export async function adminUpdateQuotationResponse(
+  quotationId: number,
+  payload: { customerResponse: string; status?: 'accepted' | 'rejected' }
+) {
+  const { data } = await apiClient.patch(`/admin/quotations/${quotationId}/response`, payload);
+  return data;
+}

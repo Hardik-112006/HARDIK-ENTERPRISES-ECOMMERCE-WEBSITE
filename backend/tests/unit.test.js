@@ -68,23 +68,35 @@ describe('CSV Exporter', () => {
     assert.equal(escapeCsvCell('Quote "Test"'), '"Quote ""Test"""');
   });
 
-  it('builds CSV with headers and rows', () => {
+  it('builds CSV with headers, rows, and 0.00 effective value for cancelled enquiries', () => {
     const csv = buildEnquiriesCsv([
       {
         reference_code: 'HE-2026-0001',
-        status: 'new',
-        enquiry_type: 'standard',
+        status: 'quotation_sent',
         customer_name: 'Rahul',
-        business_name: 'ABC Hospital',
-        phone: '9876543210',
-        email: '',
-        city: 'Mumbai',
-        total_quantity: 5,
-        subtotal: 4495,
+        business_name: 'Hospital A',
+        product_summary: 'OT Scrub Suit x 50',
+        total_quantity: 50,
+        quotation_number: 'QT-2026-0001',
+        original_quotation_value: 50000,
+        effective_quoted_value: 50000,
         created_at: '2026-01-01T00:00:00.000Z',
       },
+      {
+        reference_code: 'HE-2026-0002',
+        status: 'cancelled',
+        customer_name: 'Priya',
+        business_name: 'Hospital C',
+        product_summary: 'Surgical Gown x 20',
+        total_quantity: 20,
+        quotation_number: 'QT-2026-0002',
+        original_quotation_value: 20000,
+        effective_quoted_value: 0,
+        created_at: '2026-01-02T00:00:00.000Z',
+      },
     ]);
-    assert.ok(csv.includes('Reference Code,Status'));
-    assert.ok(csv.includes('HE-2026-0001,new,standard,Rahul,ABC Hospital'));
+    assert.ok(csv.includes('Enquiry ID,Customer Name,Organisation,Product,Quantity,Enquiry Status,Quotation Number,Original Quotation Value,Effective Quoted Value,Enquiry Date'));
+    assert.ok(csv.includes('HE-2026-0001,Rahul,Hospital A,OT Scrub Suit x 50,50,quotation_sent,QT-2026-0001,50000.00,50000.00'));
+    assert.ok(csv.includes('HE-2026-0002,Priya,Hospital C,Surgical Gown x 20,20,cancelled,QT-2026-0002,20000.00,0.00'));
   });
 });

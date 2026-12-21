@@ -25,15 +25,20 @@ import {
   adminFetchEnquiries,
   adminFetchEnquiryDetail,
   adminFetchProducts,
+  adminFetchQuotation,
   adminFetchSettings,
   adminFetchVariants,
+  adminSendQuotationEmail,
+  adminSendQuotationWhatsApp,
   adminUpdateCategory,
   adminUpdateEnquiryStatus,
   adminUpdateProduct,
   adminUpdateSettings,
   adminUpdateVariant,
   getEnquiriesCsvUrl,
+  getQuotationPdfUrl,
 } from '../../api/adminClient';
+import { QuotationModal } from '../../components/admin/QuotationModal';
 import type { Category, Product, ProductVariant, SiteSettings } from '../../types';
 
 export type AdminTab = 'overview' | 'products' | 'categories' | 'inventory' | 'enquiries' | 'customers' | 'reports' | 'settings';
@@ -85,6 +90,10 @@ export const AdminDashboardPage: React.FC = () => {
   const [dashboardStats, setDashboardStats] = useState<any>(null);
   const [enquiries, setEnquiries] = useState<any[]>([]);
   const [selectedEnquiry, setSelectedEnquiry] = useState<any>(null);
+  const [quotationModalState, setQuotationModalState] = useState<{
+    enquiry: any;
+    existingQuotation?: any;
+  } | null>(null);
   const [customers, setCustomers] = useState<any[]>([]);
   const [enqFilter, setEnqFilter] = useState({ status: '', q: '', from: '', to: '' });
 
@@ -298,11 +307,17 @@ export const AdminDashboardPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-3">
+              <div className="grid gap-4 sm:grid-cols-4">
                 <div className="medical-card p-5">
                   <p className="text-xs font-semibold uppercase text-[#647878]">Contacted</p>
                   <p className="mt-1 font-heading text-2xl font-bold text-[#243B3B]">
                     {dashboardStats?.summary?.contacted_enquiries ?? 0}
+                  </p>
+                </div>
+                <div className="medical-card p-5">
+                  <p className="text-xs font-semibold uppercase text-[#647878]">Quotation Sent</p>
+                  <p className="mt-1 font-heading text-2xl font-bold text-[#243B3B]">
+                    {dashboardStats?.summary?.quotation_sent_enquiries ?? 0}
                   </p>
                 </div>
                 <div className="medical-card p-5">
@@ -312,10 +327,11 @@ export const AdminDashboardPage: React.FC = () => {
                   </p>
                 </div>
                 <div className="medical-card p-5">
-                  <p className="text-xs font-semibold uppercase text-[#647878]">Completed</p>
+                  <p className="text-xs font-semibold uppercase text-[#647878]">Effective Quoted Value</p>
                   <p className="mt-1 font-heading text-2xl font-bold text-[#208080]">
-                    {dashboardStats?.summary?.completed_enquiries ?? 0}
+                    ₹{Number(dashboardStats?.summary?.total_quoted_value ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                   </p>
+                  <p className="mt-0.5 text-[11px] text-[#647878]">Excludes cancelled enquiries</p>
                 </div>
               </div>
 
@@ -328,8 +344,11 @@ export const AdminDashboardPage: React.FC = () => {
                         <div>
                           <span className="font-mono font-semibold text-[#208080]">{e.reference_code}</span>
                           <span className="ml-3 text-[#243B3B]">{e.customer_name}</span>
+                          <span className="ml-2 rounded-full bg-[#F8FAFA] px-2 py-0.5 text-[11px] text-[#647878]">{e.status}</span>
                         </div>
-                        <span className="font-semibold text-[#243B3B]">₹{Number(e.subtotal).toFixed(2)}</span>
+                        <span className="font-semibold text-[#243B3B]">
+                          ₹{Number(e.effective_quoted_value ?? 0).toFixed(2)}
+                        </span>
                       </div>
                     ))}
                   </div>
@@ -711,14 +730,18 @@ export const AdminDashboardPage: React.FC = () => {
                 <select
                   value={enqFilter.status}
                   onChange={(e) => setEnqFilter({ ...enqFilter, status: e.target.value })}
-                  className="medical-input max-w-[180px]"
+                  className="medical-input max-w-[200px]"
                 >
                   <option value="">All Statuses</option>
                   <option value="new">New</option>
                   <option value="contacted">Contacted</option>
+                  <option value="quotation_created">Quotation Created</option>
                   <option value="quotation_sent">Quotation Sent</option>
+                  <option value="negotiation">Negotiation</option>
+                  <option value="accepted">Accepted</option>
                   <option value="confirmed">Confirmed</option>
                   <option value="completed">Completed</option>
+                  <option value="rejected">Rejected</option>
                   <option value="cancelled">Cancelled</option>
                 </select>
                 <button
@@ -738,48 +761,100 @@ export const AdminDashboardPage: React.FC = () => {
                       <th className="py-2.5 pr-4">Customer</th>
                       <th className="py-2.5 pr-4">Phone</th>
                       <th className="py-2.5 pr-4">Qty</th>
-                      <th className="py-2.5 pr-4">Subtotal</th>
+                      <th className="py-2.5 pr-4">Effective Value</th>
                       <th className="py-2.5 pr-4">Status</th>
-                      <th className="py-2.5">Details</th>
+                      <th className="py-2.5">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#E8EEEE]">
                     {enquiries.map((e) => (
                       <tr key={e.id}>
-                        <td className="py-3 pr-4 font-mono font-semibold text-[#208080]">{e.reference_code}</td>
+                        <td className="py-3 pr-4 font-mono font-semibold text-[#208080]">
+                          {e.reference_code}
+                          {e.quotation_number && (
+                            <span className="block text-[10px] text-[#647878]">{e.quotation_number}</span>
+                          )}
+                        </td>
                         <td className="py-3 pr-4">
                           <p className="font-semibold text-[#243B3B]">{e.customer_name}</p>
                           {e.business_name && <p className="text-[11px] text-[#647878]">{e.business_name}</p>}
                         </td>
                         <td className="py-3 pr-4">{e.phone}</td>
                         <td className="py-3 pr-4">{e.total_quantity}</td>
-                        <td className="py-3 pr-4 font-semibold">₹{Number(e.subtotal).toFixed(2)}</td>
+                        <td className="py-3 pr-4 font-semibold">
+                          ₹{Number(e.effective_quoted_value ?? 0).toFixed(2)}
+                          {e.status === 'cancelled' && (
+                            <span className="block text-[10px] text-red-500">Cancelled (₹0)</span>
+                          )}
+                        </td>
                         <td className="py-3 pr-4">
                           <select
                             value={e.status}
                             onChange={async (ev) => {
                               await adminUpdateEnquiryStatus(e.id, ev.target.value);
                               notify(`Status updated for ${e.reference_code}`);
-                              loadCatalog();
+                              await loadCatalog();
+                              if (selectedEnquiry?.id === e.id) {
+                                setSelectedEnquiry(await adminFetchEnquiryDetail(e.id));
+                              }
                             }}
                             className="rounded-lg border border-[#E8EEEE] bg-white px-2 py-1 text-xs"
                           >
                             <option value="new">New</option>
                             <option value="contacted">Contacted</option>
+                            <option value="quotation_created">Quotation Created</option>
                             <option value="quotation_sent">Quotation Sent</option>
+                            <option value="negotiation">Negotiation</option>
+                            <option value="accepted">Accepted</option>
                             <option value="confirmed">Confirmed</option>
                             <option value="completed">Completed</option>
+                            <option value="rejected">Rejected</option>
                             <option value="cancelled">Cancelled</option>
                           </select>
                         </td>
                         <td className="py-3">
-                          <button
-                            type="button"
-                            onClick={async () => setSelectedEnquiry(await adminFetchEnquiryDetail(e.id))}
-                            className="font-semibold text-[#208080] hover:underline"
-                          >
-                            View
-                          </button>
+                          <div className="flex flex-wrap gap-2">
+                            <button
+                              type="button"
+                              onClick={async () => setSelectedEnquiry(await adminFetchEnquiryDetail(e.id))}
+                              className="font-semibold text-[#208080] hover:underline"
+                            >
+                              View
+                            </button>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                const detail = await adminFetchEnquiryDetail(e.id);
+                                setQuotationModalState({ enquiry: detail });
+                              }}
+                              className="font-semibold text-[#30B0C0] hover:underline"
+                            >
+                              Reply / Quote
+                            </button>
+                            {e.latest_quotation_id && (
+                              <a
+                                href={getQuotationPdfUrl(e.latest_quotation_id)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-semibold text-[#243B3B] hover:underline"
+                              >
+                                PDF
+                              </a>
+                            )}
+                            {e.status !== 'cancelled' && (
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  await adminUpdateEnquiryStatus(e.id, 'cancelled');
+                                  notify(`Enquiry ${e.reference_code} cancelled.`);
+                                  await loadCatalog();
+                                }}
+                                className="font-semibold text-red-600 hover:underline"
+                              >
+                                Cancel
+                              </button>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -788,36 +863,143 @@ export const AdminDashboardPage: React.FC = () => {
               </div>
 
               {selectedEnquiry && (
-                <div className="medical-card p-6">
-                  <div className="mb-4 flex items-center justify-between">
-                    <h3 className="font-heading text-lg font-bold text-[#243B3B]">
-                      Enquiry {selectedEnquiry.reference_code}
-                    </h3>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedEnquiry(null)}
-                      className="text-xs font-semibold text-[#647878] hover:text-[#243B3B]"
-                    >
-                      Close
-                    </button>
+                <div className="medical-card space-y-5 p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8EEEE] pb-3">
+                    <div>
+                      <h3 className="font-heading text-lg font-bold text-[#243B3B]">
+                        Enquiry {selectedEnquiry.reference_code}
+                      </h3>
+                      <p className="text-xs text-[#647878]">
+                        Submitted: {new Date(selectedEnquiry.created_at).toLocaleString('en-IN')} | Status: <strong>{selectedEnquiry.status}</strong>
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setQuotationModalState({ enquiry: selectedEnquiry })}
+                        className="btn-primary px-3.5 py-2 text-xs"
+                      >
+                        Reply / Create Quotation
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedEnquiry(null)}
+                        className="btn-secondary px-3 py-2 text-xs"
+                      >
+                        Close
+                      </button>
+                    </div>
                   </div>
-                  <p className="mb-3 text-xs text-[#647878]">
-                    Customer: {selectedEnquiry.customer_name} | Phone: {selectedEnquiry.phone} | City: {selectedEnquiry.city || 'N/A'}
-                  </p>
+
+                  <div className="grid gap-3 rounded-xl bg-[#F8FAFA] p-4 text-xs sm:grid-cols-3">
+                    <div><span className="font-semibold text-[#243B3B]">Customer:</span> {selectedEnquiry.customer_name}</div>
+                    <div><span className="font-semibold text-[#243B3B]">WhatsApp / Phone:</span> {selectedEnquiry.phone}</div>
+                    <div><span className="font-semibold text-[#243B3B]">Email:</span> {selectedEnquiry.email || '—'}</div>
+                    <div><span className="font-semibold text-[#243B3B]">Organisation:</span> {selectedEnquiry.business_name || '—'}</div>
+                    <div><span className="font-semibold text-[#243B3B]">City:</span> {selectedEnquiry.city || '—'}</div>
+                    <div><span className="font-semibold text-[#243B3B]">Effective Value:</span> ₹{Number(selectedEnquiry.effective_quoted_value ?? 0).toFixed(2)}</div>
+                  </div>
+
                   {selectedEnquiry.customer_message && (
-                    <p className="mb-4 rounded-xl bg-[#F8FAFA] p-3 text-xs text-[#243B3B]">
-                      Message: {selectedEnquiry.customer_message}
+                    <p className="rounded-xl border border-[#E8EEEE] bg-white p-3 text-xs text-[#243B3B]">
+                      <strong>Customer Notes / Customisation:</strong> {selectedEnquiry.customer_message}
                     </p>
                   )}
-                  <div className="divide-y divide-[#E8EEEE] text-xs">
-                    {selectedEnquiry.items?.map((item: any) => (
-                      <div key={item.id} className="flex justify-between py-2">
-                        <span>
-                          {item.product_name_snapshot} ({item.variant_snapshot}) &times; {item.quantity}
-                        </span>
-                        <span className="font-semibold">₹{Number(item.line_total).toFixed(2)}</span>
+
+                  <div>
+                    <h4 className="mb-2 font-heading text-sm font-semibold text-[#243B3B]">Requested Products</h4>
+                    <div className="divide-y divide-[#E8EEEE] text-xs">
+                      {selectedEnquiry.items?.map((item: any) => (
+                        <div key={item.id} className="flex justify-between py-2">
+                          <span>
+                            {item.product_name_snapshot} ({item.sku_snapshot || 'N/A'} | {item.variant_snapshot}) &times; {item.quantity}
+                          </span>
+                          <span className="font-semibold">₹{Number(item.line_total).toFixed(2)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Quotation History */}
+                  <div>
+                    <h4 className="mb-2 font-heading text-sm font-semibold text-[#243B3B]">Quotation History</h4>
+                    {selectedEnquiry.quotations?.length > 0 ? (
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left text-xs">
+                          <thead>
+                            <tr className="border-b border-[#E8EEEE] text-[#647878]">
+                              <th className="py-2 pr-3">Quote #</th>
+                              <th className="py-2 pr-3">Amount</th>
+                              <th className="py-2 pr-3">WhatsApp</th>
+                              <th className="py-2 pr-3">Email</th>
+                              <th className="py-2">Actions</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#E8EEEE]">
+                            {selectedEnquiry.quotations.map((q: any) => (
+                              <tr key={q.id}>
+                                <td className="py-2 pr-3 font-mono font-semibold text-[#208080]">
+                                  {q.quotation_number} <span className="text-[10px] text-[#647878]">({q.status})</span>
+                                </td>
+                                <td className="py-2 pr-3 font-semibold">₹{Number(q.grand_total).toFixed(2)}</td>
+                                <td className="py-2 pr-3">{q.whatsapp_status}</td>
+                                <td className="py-2 pr-3">{q.email_status}</td>
+                                <td className="flex flex-wrap gap-2 py-2">
+                                  <a href={getQuotationPdfUrl(q.id)} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#208080] hover:underline">
+                                    PDF
+                                  </a>
+                                  <button
+                                    type="button"
+                                    onClick={async () => {
+                                      const full = await adminFetchQuotation(q.id);
+                                      setQuotationModalState({
+                                        enquiry: selectedEnquiry,
+                                        existingQuotation: { ...full.quotation, items: full.items },
+                                      });
+                                    }}
+                                    className="font-semibold text-[#30B0C0] hover:underline"
+                                  >
+                                    View / Revise
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={async () => {
+                                      try {
+                                        const r = await adminSendQuotationWhatsApp(q.id);
+                                        notify(r.message);
+                                        setSelectedEnquiry(await adminFetchEnquiryDetail(selectedEnquiry.id));
+                                      } catch (err: any) {
+                                        setErrorMsg(err?.response?.data?.message || 'WhatsApp send failed.');
+                                      }
+                                    }}
+                                    className="font-semibold text-[#243B3B] hover:underline"
+                                  >
+                                    Resend WA
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={async () => {
+                                      try {
+                                        const r = await adminSendQuotationEmail(q.id);
+                                        notify(r.message);
+                                        setSelectedEnquiry(await adminFetchEnquiryDetail(selectedEnquiry.id));
+                                      } catch (err: any) {
+                                        setErrorMsg(err?.response?.data?.message || 'Email send failed.');
+                                      }
+                                    }}
+                                    className="font-semibold text-[#243B3B] hover:underline"
+                                  >
+                                    Resend Email
+                                  </button>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
                       </div>
-                    ))}
+                    ) : (
+                      <p className="text-xs text-[#647878]">No quotations generated for this enquiry yet.</p>
+                    )}
                   </div>
                 </div>
               )}
@@ -871,9 +1053,13 @@ export const AdminDashboardPage: React.FC = () => {
                     <option value="">All Statuses</option>
                     <option value="new">New</option>
                     <option value="contacted">Contacted</option>
+                    <option value="quotation_created">Quotation Created</option>
                     <option value="quotation_sent">Quotation Sent</option>
+                    <option value="negotiation">Negotiation</option>
+                    <option value="accepted">Accepted</option>
                     <option value="confirmed">Confirmed</option>
                     <option value="completed">Completed</option>
+                    <option value="rejected">Rejected</option>
                     <option value="cancelled">Cancelled</option>
                   </select>
                 </div>
@@ -908,9 +1094,9 @@ export const AdminDashboardPage: React.FC = () => {
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-[#647878]">Total Quoted Value</p>
+                  <p className="text-xs text-[#647878]">Effective Quoted Value (Excl. Cancelled)</p>
                   <p className="font-heading text-xl font-bold text-[#208080]">
-                    ₹{enquiries.reduce((s, e) => s + Number(e.subtotal || 0), 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                    ₹{enquiries.reduce((s, e) => s + Number(e.effective_quoted_value ?? 0), 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                   </p>
                 </div>
               </div>
@@ -988,6 +1174,21 @@ export const AdminDashboardPage: React.FC = () => {
           )}
         </main>
       </div>
+
+      {quotationModalState && (
+        <QuotationModal
+          enquiry={quotationModalState.enquiry}
+          products={products}
+          existingQuotation={quotationModalState.existingQuotation}
+          onClose={() => setQuotationModalState(null)}
+          onSaved={async () => {
+            await loadCatalog();
+            if (selectedEnquiry?.id === quotationModalState.enquiry.id) {
+              setSelectedEnquiry(await adminFetchEnquiryDetail(selectedEnquiry.id));
+            }
+          }}
+        />
+      )}
     </div>
   );
 };

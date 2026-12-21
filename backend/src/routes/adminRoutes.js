@@ -26,6 +26,14 @@ import {
   adminListEnquiries,
   adminUpdateEnquiryStatus,
 } from '../controllers/adminEnquiryController.js';
+import {
+  adminCreateQuotation,
+  adminDownloadQuotationPdf,
+  adminGetQuotation,
+  adminSendQuotationEmail,
+  adminSendQuotationWhatsApp,
+  adminUpdateQuotationResponse,
+} from '../controllers/adminQuotationController.js';
 
 const router = Router();
 
@@ -59,6 +67,12 @@ router.get('/dashboard', requireAdmin, asyncHandler(adminGetDashboard));
 router.get('/enquiries', requireAdmin, asyncHandler(adminListEnquiries));
 router.get('/enquiries/:id', requireAdmin, asyncHandler(adminGetEnquiryById));
 router.patch('/enquiries/:id', requireAdmin, asyncHandler(adminUpdateEnquiryStatus));
+router.post('/enquiries/:enquiryId/quotations', requireAdmin, asyncHandler(adminCreateQuotation));
+router.get('/quotations/:id', requireAdmin, asyncHandler(adminGetQuotation));
+router.get('/quotations/:id/pdf', requireAdmin, asyncHandler(adminDownloadQuotationPdf));
+router.post('/quotations/:id/send-whatsapp', requireAdmin, asyncHandler(adminSendQuotationWhatsApp));
+router.post('/quotations/:id/send-email', requireAdmin, asyncHandler(adminSendQuotationEmail));
+router.patch('/quotations/:id/response', requireAdmin, asyncHandler(adminUpdateQuotationResponse));
 router.get('/customers', requireAdmin, asyncHandler(adminListCustomers));
 router.get('/reports/enquiries.csv', requireAdmin, asyncHandler(adminExportEnquiriesCsv));
 

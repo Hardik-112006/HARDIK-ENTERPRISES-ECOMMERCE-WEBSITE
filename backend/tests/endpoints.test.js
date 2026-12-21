@@ -162,6 +162,12 @@ describe('Public & Admin REST API Endpoints', () => {
         if (sql.includes('INSERT INTO products')) {
           return { rows: [{ id: 99, name: 'New Scrub', sku: 'HE-OT-099', price: 999 }], rowCount: 1 };
         }
+        if (sql.includes('SELECT id, status FROM enquiries')) {
+          return { rows: [{ id: 42, status: 'new' }], rowCount: 1 };
+        }
+        if (sql.includes('UPDATE enquiries SET status')) {
+          return { rows: [{ id: 42, reference_code: 'HE-2026-0042', status: 'quotation_sent' }], rowCount: 1 };
+        }
         return { rows: [], rowCount: 1 };
       },
       release: () => {},

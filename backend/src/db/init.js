@@ -5,7 +5,8 @@ import { closePool, pool, verifyDatabaseConnection } from '../config/db.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootSqlPath = path.resolve(__dirname, '../../../hardik_enterprises_schema_and_demo_data.sql');
-const migrationPath = path.resolve(__dirname, '../../db/migrations/001_incremental_enhancements.sql');
+const migration001Path = path.resolve(__dirname, '../../db/migrations/001_incremental_enhancements.sql');
+const migration002Path = path.resolve(__dirname, '../../db/migrations/002_quotations_and_status_workflow.sql');
 
 async function seedMissingVariants() {
   await pool.query(`
@@ -61,9 +62,13 @@ async function initDatabase() {
       await seedMissingVariants();
     }
 
-    const migrationSql = await fs.readFile(migrationPath, 'utf8');
-    await pool.query(migrationSql);
+    const migration001Sql = await fs.readFile(migration001Path, 'utf8');
+    await pool.query(migration001Sql);
     console.log('Incremental migration 001_incremental_enhancements.sql applied successfully.');
+
+    const migration002Sql = await fs.readFile(migration002Path, 'utf8');
+    await pool.query(migration002Sql);
+    console.log('Incremental migration 002_quotations_and_status_workflow.sql applied successfully.');
   } catch (error) {
     console.error('Database initialization failed:', error.message);
     process.exitCode = 1;

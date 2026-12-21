@@ -79,3 +79,68 @@ export async function sendEnquiryNotificationEmail({
     return { sent: false, status: 'failed', error: err.message };
   }
 }
+
+export async function sendQuotationEmailWithPdf({
+  toEmail,
+  customerName,
+  quotationNumber,
+  grandTotal,
+  validUntil,
+  pdfBuffer,
+  businessPhone,
+  businessEmail,
+}) {
+  const transporter = getTransporter();
+  if (!transporter) {
+    return {
+      sent: false,
+      status: 'not_configured',
+      error: 'Email SMTP credentials are not configured in backend/.env.',
+    };
+  }
+  if (!toEmail) {
+    return {
+      sent: false,
+      status: 'missing_recipient',
+      error: 'Customer email address is not provided on this enquiry.',
+    };
+  }
+
+  const textBody = [
+    `Dear ${customerName},`,
+    ``,
+    `Thank you for your enquiry with Hardik Enterprises.`,
+    `Please find attached your official quotation (${quotationNumber}).`,
+    ``,
+    `Quotation Number: ${quotationNumber}`,
+    `Grand Total: INR ${Number(grandTotal).toFixed(2)}`,
+    validUntil ? `Valid Until: ${String(validUntil).slice(0, 10)}` : null,
+    ``,
+    `For any questions or confirmation, please contact us at ${businessPhone || '+91 87562 63490'} or ${businessEmail || env.businessEmail}.`,
+    ``,
+    `Warm regards,`,
+    `Hardik Enterprises`,
+  ]
+    .filter((l) => l !== null)
+    .join('\n');
+
+  try {
+    const info = await transporter.sendMail({
+      from: env.smtpFrom,
+      to: toEmail,
+      subject: `Quotation ${quotationNumber} – Hardik Enterprises`,
+      text: textBody,
+      attachments: [
+        {
+          filename: `${quotationNumber}.pdf`,
+          content: pdfBuffer,
+          contentType: 'application/pdf',
+        },
+      ],
+    });
+    return { sent: true, status: 'sent', messageId: info.messageId, error: null };
+  } catch (err) {
+    console.error(`[EMAIL ERROR] Failed to send quotation ${quotationNumber}:`, err.message);
+    return { sent: false, status: 'failed', error: err.message };
+  }
+}
