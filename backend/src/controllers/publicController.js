@@ -95,18 +95,26 @@ export async function listProducts(req, res) {
   }
 
   if (typeof category === 'string' && category.trim()) {
-    params.push(category.trim());
-    conditions.push(`c.slug = $${params.length}`);
+    const cats = category.split(',').map((s) => s.trim()).filter(Boolean);
+    if (cats.length === 1) {
+      params.push(cats[0]);
+      conditions.push(`c.slug = $${params.length}`);
+    } else if (cats.length > 1) {
+      params.push(cats);
+      conditions.push(`c.slug = ANY($${params.length}::text[])`);
+    }
   }
 
   if (typeof size === 'string' && size.trim()) {
-    params.push(size.trim());
-    conditions.push(`EXISTS (SELECT 1 FROM product_variants pv_s WHERE pv_s.product_id = p.id AND pv_s.size = $${params.length} AND pv_s.is_available = TRUE)`);
+    const sizes = size.split(',').map((s) => s.trim()).filter(Boolean);
+    params.push(sizes);
+    conditions.push(`EXISTS (SELECT 1 FROM product_variants pv_s WHERE pv_s.product_id = p.id AND pv_s.size = ANY($${params.length}::text[]) AND pv_s.is_available = TRUE)`);
   }
 
   if (typeof colour === 'string' && colour.trim()) {
-    params.push(colour.trim());
-    conditions.push(`EXISTS (SELECT 1 FROM product_variants pv_c WHERE pv_c.product_id = p.id AND pv_c.colour = $${params.length} AND pv_c.is_available = TRUE)`);
+    const colours = colour.split(',').map((s) => s.trim()).filter(Boolean);
+    params.push(colours);
+    conditions.push(`EXISTS (SELECT 1 FROM product_variants pv_c WHERE pv_c.product_id = p.id AND pv_c.colour = ANY($${params.length}::text[]) AND pv_c.is_available = TRUE)`);
   }
 
   if (featured === 'true') {

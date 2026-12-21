@@ -4,12 +4,14 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { CartProvider, useCart } from '../context/CartContext';
 import { AdminAuthProvider } from '../context/AdminAuthContext';
+import { LanguageProvider } from '../context/LanguageContext';
 import { ProtectedAdminRoute } from '../components/ProtectedAdminRoute';
 import { Button } from '../components/Button';
 import { CategoryCard } from '../components/CategoryCard';
 import { ErrorMessage } from '../components/ErrorMessage';
 import { Input } from '../components/Input';
 import { ProductGridSkeleton } from '../components/LoadingSkeleton';
+import { Navbar } from '../components/Navbar';
 import { ProductCard } from '../components/ProductCard';
 import { ProductFilters } from '../components/ProductFilters';
 import { CartPage } from '../pages/CartPage';
@@ -20,6 +22,12 @@ import { ShopPage } from '../pages/ShopPage';
 import { AdminLoginPage } from '../pages/admin/AdminLoginPage';
 import * as api from '../api/client';
 import * as adminApi from '../api/adminClient';
+
+const AllProviders: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <LanguageProvider>
+    <CartProvider>{children}</CartProvider>
+  </LanguageProvider>
+);
 
 const CartTester: React.FC = () => {
   const { items, totalItems, subtotal, addItem, updateQuantity, removeItem, clearCart } = useCart();
@@ -55,7 +63,7 @@ const CartTester: React.FC = () => {
   );
 };
 
-describe('Frontend Cart & Components', () => {
+describe('Frontend Cart, Redesign & i18n', () => {
   beforeEach(() => {
     localStorage.clear();
     vi.restoreAllMocks();
@@ -63,9 +71,9 @@ describe('Frontend Cart & Components', () => {
 
   it('persists guest cart in localStorage across operations', () => {
     render(
-      <CartProvider>
+      <AllProviders>
         <CartTester />
-      </CartProvider>
+      </AllProviders>
     );
 
     expect(screen.getByTestId('count').textContent).toBe('0');
@@ -84,28 +92,57 @@ describe('Frontend Cart & Components', () => {
     expect(screen.getByTestId('count').textContent).toBe('0');
   });
 
+  it('renders redesigned Navbar without Home/Categories and switches between English and Hindi', () => {
+    render(
+      <AllProviders>
+        <MemoryRouter>
+          <Navbar />
+        </MemoryRouter>
+      </AllProviders>
+    );
+
+    expect(screen.getByText('Hardik Enterprises')).toBeInTheDocument();
+    expect(screen.getByText('Medical Apparel & Linen')).toBeInTheDocument();
+    expect(screen.getByText('Shop')).toBeInTheDocument();
+    expect(screen.getByText('Bulk Orders')).toBeInTheDocument();
+    expect(screen.getByText('About Us')).toBeInTheDocument();
+    expect(screen.getByText('Contact')).toBeInTheDocument();
+    expect(screen.getByText('My Cart')).toBeInTheDocument();
+    expect(screen.queryByText('Home')).not.toBeInTheDocument();
+    expect(screen.queryByText('Categories')).not.toBeInTheDocument();
+    expect(screen.queryByText('Enquiry Cart')).not.toBeInTheDocument();
+
+    // Switch to Hindi and verify persistence
+    fireEvent.change(screen.getByLabelText('Language'), { target: { value: 'hi' } });
+    expect(localStorage.getItem('he_lang_v1')).toBe('hi');
+    expect(screen.getByText('दुकान')).toBeInTheDocument();
+    expect(screen.getByText('मेरा कार्ट')).toBeInTheDocument();
+  });
+
   it('renders ProductCard with SKU, price, and category', () => {
     render(
-      <MemoryRouter>
-        <ProductCard
-          product={{
-            id: 1,
-            category_id: 1,
-            name: 'Unisex OT Scrub Suit',
-            slug: 'ot-scrub-suit-unisex',
-            sku: 'HE-OT-001',
-            short_description: 'Medical scrub set',
-            description: null,
-            price: 899,
-            currency: 'INR',
-            image_url: null,
-            is_active: true,
-            category_name: 'OT Scrub Suits',
-            total_stock: 25,
-            available_variant_count: 1,
-          }}
-        />
-      </MemoryRouter>
+      <AllProviders>
+        <MemoryRouter>
+          <ProductCard
+            product={{
+              id: 1,
+              category_id: 1,
+              name: 'Unisex OT Scrub Suit',
+              slug: 'ot-scrub-suit-unisex',
+              sku: 'HE-OT-001',
+              short_description: 'Medical scrub set',
+              description: null,
+              price: 899,
+              currency: 'INR',
+              image_url: null,
+              is_active: true,
+              category_name: 'OT Scrub Suits',
+              total_stock: 25,
+              available_variant_count: 1,
+            }}
+          />
+        </MemoryRouter>
+      </AllProviders>
     );
 
     expect(screen.getByText('Unisex OT Scrub Suit')).toBeInTheDocument();
@@ -116,54 +153,49 @@ describe('Frontend Cart & Components', () => {
 
   it('renders empty CartPage state when no items exist', () => {
     render(
-      <MemoryRouter>
-        <CartProvider>
+      <AllProviders>
+        <MemoryRouter>
           <CartPage />
-        </CartProvider>
-      </MemoryRouter>
+        </MemoryRouter>
+      </AllProviders>
     );
 
-    expect(screen.getByText('Your Enquiry Cart is Empty')).toBeInTheDocument();
+    expect(screen.getByText('Your Cart is Empty')).toBeInTheDocument();
   });
 
-  it('renders reusable CategoryCard, Button, Input, Skeleton, ErrorMessage, and ProductFilters', () => {
+  it('renders reusable CategoryCard, Button, Input, Skeleton, ErrorMessage, and popover ProductFilters', () => {
     const onRetry = vi.fn();
-    const onFilterChange = vi.fn();
+    const onApply = vi.fn();
+    const onClearAll = vi.fn();
 
     render(
-      <MemoryRouter>
-        <CategoryCard
-          category={{
-            id: 1,
-            name: 'OT Scrub Suits',
-            slug: 'ot-scrub-suits',
-            description: 'Medical scrub suits',
-            is_active: true,
-            product_count: 2,
-          }}
-        />
-        <Button>Explore</Button>
-        <Input label="Search SKU" placeholder="HE-OT-001" />
-        <ProductGridSkeleton count={2} />
-        <ErrorMessage message="Failed to load" onRetry={onRetry} />
-        <ProductFilters
-          categories={[]}
-          availableSizes={['M', 'L']}
-          availableColours={['Teal']}
-          searchInput=""
-          onSearchInputChange={() => {}}
-          onSearchSubmit={(e) => e.preventDefault()}
-          selectedCategory=""
-          selectedSize=""
-          selectedColour=""
-          minPrice=""
-          maxPrice=""
-          inStock={false}
-          onFilterChange={onFilterChange}
-          onReset={() => {}}
-          hasActiveFilters={false}
-        />
-      </MemoryRouter>
+      <AllProviders>
+        <MemoryRouter>
+          <CategoryCard
+            category={{
+              id: 1,
+              name: 'OT Scrub Suits',
+              slug: 'ot-scrub-suits',
+              description: 'Medical scrub suits',
+              is_active: true,
+              product_count: 2,
+            }}
+          />
+          <Button>Explore</Button>
+          <Input label="Search SKU" placeholder="HE-OT-001" />
+          <ProductGridSkeleton count={2} />
+          <ErrorMessage message="Failed to load" onRetry={onRetry} />
+          <ProductFilters
+            categories={[]}
+            availableSizes={['M', 'L']}
+            availableColours={['Teal']}
+            applied={{ categories: [], sizes: [], colours: [], minPrice: '', maxPrice: '', inStock: false }}
+            onApply={onApply}
+            onClearAll={onClearAll}
+            onClose={() => {}}
+          />
+        </MemoryRouter>
+      </AllProviders>
     );
 
     expect(screen.getByText('OT Scrub Suits')).toBeInTheDocument();
@@ -175,8 +207,9 @@ describe('Frontend Cart & Components', () => {
     fireEvent.click(screen.getByText('Retry'));
     expect(onRetry).toHaveBeenCalledTimes(1);
 
-    fireEvent.change(screen.getByLabelText('Size'), { target: { value: 'M' } });
-    expect(onFilterChange).toHaveBeenCalledWith('size', 'M');
+    fireEvent.click(screen.getByText('M'));
+    fireEvent.click(screen.getByText('Apply Filters'));
+    expect(onApply).toHaveBeenCalledWith(expect.objectContaining({ sizes: ['M'] }));
   });
 
   it('renders HomePage with backend categories and featured products', async () => {
@@ -206,9 +239,11 @@ describe('Frontend Cart & Components', () => {
     });
 
     render(
-      <MemoryRouter>
-        <HomePage />
-      </MemoryRouter>
+      <AllProviders>
+        <MemoryRouter>
+          <HomePage />
+        </MemoryRouter>
+      </AllProviders>
     );
 
     expect(screen.getByText(/Professional Medical Apparel for Every Healthcare Environment/i)).toBeInTheDocument();
@@ -217,7 +252,7 @@ describe('Frontend Cart & Components', () => {
     });
   });
 
-  it('renders ShopPage with products from API', async () => {
+  it('renders ShopPage with Filters popover button and products from API', async () => {
     vi.spyOn(api, 'fetchCategories').mockResolvedValue([]);
     vi.spyOn(api, 'fetchProducts').mockResolvedValue({
       products: [
@@ -243,17 +278,21 @@ describe('Frontend Cart & Components', () => {
     });
 
     render(
-      <MemoryRouter>
-        <ShopPage />
-      </MemoryRouter>
+      <AllProviders>
+        <MemoryRouter>
+          <ShopPage />
+        </MemoryRouter>
+      </AllProviders>
     );
 
     await waitFor(() => {
       expect(screen.getByText('Reusable Surgical Gown')).toBeInTheDocument();
     });
+    fireEvent.click(screen.getByText('Filters'));
+    expect(screen.getByText('Apply Filters')).toBeInTheDocument();
   });
 
-  it('allows variant selection and Add to Cart on ProductDetailsPage', async () => {
+  it('allows variant selection and Add to My Cart on ProductDetailsPage', async () => {
     vi.spyOn(api, 'fetchProductBySlug').mockResolvedValue({
       id: 1,
       category_id: 1,
@@ -275,25 +314,25 @@ describe('Frontend Cart & Components', () => {
     });
 
     render(
-      <CartProvider>
+      <AllProviders>
         <MemoryRouter initialEntries={['/products/ot-scrub-suit-unisex']}>
           <Routes>
             <Route path="/products/:slug" element={<ProductDetailsPage />} />
           </Routes>
         </MemoryRouter>
-      </CartProvider>
+      </AllProviders>
     );
 
     await waitFor(() => {
-      expect(screen.getByText('Add to Enquiry Cart')).toBeInTheDocument();
+      expect(screen.getByText('Add to My Cart')).toBeInTheDocument();
     });
 
     fireEvent.click(screen.getByText('L'));
-    fireEvent.click(screen.getByText('Add to Enquiry Cart'));
-    expect(screen.getByText('Added to Enquiry Cart')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Add to My Cart'));
+    expect(screen.getByText('Added to My Cart')).toBeInTheDocument();
   });
 
-  it('submits CheckoutPage enquiry, clears cart, and renders WhatsApp handoff', async () => {
+  it('submits CheckoutPage request, clears cart, and renders WhatsApp handoff', async () => {
     localStorage.setItem(
       'he_guest_cart_v1',
       JSON.stringify([
@@ -329,11 +368,11 @@ describe('Frontend Cart & Components', () => {
     });
 
     render(
-      <CartProvider>
+      <AllProviders>
         <MemoryRouter>
           <CheckoutPage />
         </MemoryRouter>
-      </CartProvider>
+      </AllProviders>
     );
 
     fireEvent.change(screen.getByPlaceholderText('e.g. Dr. Rahul Sharma'), {
@@ -342,10 +381,10 @@ describe('Frontend Cart & Components', () => {
     fireEvent.change(screen.getByPlaceholderText('e.g. +91 87562 63490'), {
       target: { value: '8756263490' },
     });
-    fireEvent.click(screen.getByText('Submit Enquiry & Open WhatsApp'));
+    fireEvent.click(screen.getByText('Submit & Open WhatsApp'));
 
     await waitFor(() => {
-      expect(screen.getByText('Enquiry Submitted Successfully')).toBeInTheDocument();
+      expect(screen.getByText('Request Submitted Successfully')).toBeInTheDocument();
       expect(screen.getByText('HE-2026-0101')).toBeInTheDocument();
     });
     expect(JSON.parse(localStorage.getItem('he_guest_cart_v1') || '[]')).toEqual([]);
@@ -355,21 +394,23 @@ describe('Frontend Cart & Components', () => {
     vi.spyOn(adminApi, 'fetchAdminMe').mockRejectedValue(new Error('Unauthorized'));
 
     render(
-      <AdminAuthProvider>
-        <MemoryRouter initialEntries={['/admin/dashboard']}>
-          <Routes>
-            <Route path="/admin/login" element={<AdminLoginPage />} />
-            <Route
-              path="/admin/dashboard"
-              element={
-                <ProtectedAdminRoute>
-                  <div>Secret Dashboard</div>
-                </ProtectedAdminRoute>
-              }
-            />
-          </Routes>
-        </MemoryRouter>
-      </AdminAuthProvider>
+      <LanguageProvider>
+        <AdminAuthProvider>
+          <MemoryRouter initialEntries={['/admin/dashboard']}>
+            <Routes>
+              <Route path="/admin/login" element={<AdminLoginPage />} />
+              <Route
+                path="/admin/dashboard"
+                element={
+                  <ProtectedAdminRoute>
+                    <div>Secret Dashboard</div>
+                  </ProtectedAdminRoute>
+                }
+              />
+            </Routes>
+          </MemoryRouter>
+        </AdminAuthProvider>
+      </LanguageProvider>
     );
 
     await waitFor(() => {

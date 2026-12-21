@@ -1,23 +1,16 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronDown, Menu, Search, ShoppingBag, Stethoscope, X } from 'lucide-react';
-import { fetchCategories } from '../api/client';
+import { Globe, Menu, Search, ShoppingBag, Stethoscope, X } from 'lucide-react';
 import { useCart } from '../context/CartContext';
-import type { Category } from '../types';
+import { useLanguage } from '../context/LanguageContext';
+import type { Language } from '../i18n/translations';
 
 export const Navbar: React.FC = () => {
   const { totalItems } = useCart();
+  const { lang, setLang, t } = useLanguage();
   const navigate = useNavigate();
-  const [categories, setCategories] = useState<Category[]>([]);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [catOpen, setCatOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
-
-  useEffect(() => {
-    fetchCategories()
-      .then(setCategories)
-      .catch(() => setCategories([]));
-  }, []);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,8 +21,9 @@ export const Navbar: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#E8EEEE] bg-white/95 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
-        <Link to="/" className="flex items-center gap-2.5">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+        {/* 1. Leftmost Brand Section — UNCHANGED */}
+        <Link to="/" className="flex shrink-0 items-center gap-2.5">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#30B0C0] text-white shadow-sm">
             <Stethoscope className="h-5 w-5" />
           </div>
@@ -43,81 +37,46 @@ export const Navbar: React.FC = () => {
           </div>
         </Link>
 
-        <nav className="hidden items-center gap-6 lg:flex">
-          <Link to="/" className="text-sm font-medium text-[#243B3B] transition-colors hover:text-[#30B0C0]">
-            Home
-          </Link>
-          <Link to="/shop" className="text-sm font-medium text-[#243B3B] transition-colors hover:text-[#30B0C0]">
-            Shop
-          </Link>
-
-          <div
-            className="relative"
-            onMouseEnter={() => setCatOpen(true)}
-            onMouseLeave={() => setCatOpen(false)}
-          >
-            <button
-              type="button"
-              onClick={() => setCatOpen((v) => !v)}
-              className="flex items-center gap-1 text-sm font-medium text-[#243B3B] transition-colors hover:text-[#30B0C0]"
-            >
-              Categories
-              <ChevronDown className="h-4 w-4" />
-            </button>
-            {catOpen && categories.length > 0 && (
-              <div className="absolute left-0 top-full w-64 pt-2">
-                <div className="medical-card p-2">
-                  {categories.map((cat) => (
-                    <Link
-                      key={cat.id}
-                      to={`/categories/${cat.slug}`}
-                      onClick={() => setCatOpen(false)}
-                      className="flex items-center justify-between rounded-lg px-3 py-2 text-sm text-[#243B3B] transition-colors hover:bg-[#E0F0F0] hover:text-[#208080]"
-                    >
-                      <span>{cat.name}</span>
-                      {typeof cat.product_count === 'number' && (
-                        <span className="text-xs text-[#647878]">{cat.product_count}</span>
-                      )}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
+        {/* 2. Search Bar (wider, vertically aligned) */}
+        <form onSubmit={handleSearchSubmit} className="hidden flex-1 max-w-md items-center md:flex">
+          <div className="relative w-full">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#647878]" />
+            <input
+              type="search"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder={t.nav.searchPlaceholder}
+              aria-label={t.nav.searchPlaceholder}
+              className="w-full rounded-xl border border-[#E8EEEE] bg-[#F8FAFA] py-2 pl-10 pr-4 text-sm text-[#243B3B] placeholder-[#647878]/70 transition-colors focus:border-[#30B0C0] focus:bg-white focus:outline-none"
+            />
           </div>
+        </form>
 
+        {/* 3-6. Navigation Links: Shop | Bulk Orders | About Us | Contact */}
+        <nav className="hidden shrink-0 items-center gap-5 lg:flex">
+          <Link to="/shop" className="text-sm font-medium text-[#243B3B] transition-colors hover:text-[#30B0C0]">
+            {t.nav.shop}
+          </Link>
           <Link to="/bulk-orders" className="text-sm font-medium text-[#243B3B] transition-colors hover:text-[#30B0C0]">
-            Bulk Orders
+            {t.nav.bulkOrders}
           </Link>
           <Link to="/about" className="text-sm font-medium text-[#243B3B] transition-colors hover:text-[#30B0C0]">
-            About Us
+            {t.nav.about}
           </Link>
           <Link to="/contact" className="text-sm font-medium text-[#243B3B] transition-colors hover:text-[#30B0C0]">
-            Contact
+            {t.nav.contact}
           </Link>
         </nav>
 
-        <div className="flex items-center gap-3">
-          <form onSubmit={handleSearchSubmit} className="hidden items-center md:flex">
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#647878]" />
-              <input
-                type="search"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search scrubs, gowns..."
-                aria-label="Search products"
-                className="w-48 rounded-xl border border-[#E8EEEE] bg-[#F8FAFA] py-2 pl-9 pr-3 text-xs text-[#243B3B] placeholder-[#647878]/70 transition-all focus:w-56 focus:border-[#30B0C0] focus:bg-white focus:outline-none"
-              />
-            </div>
-          </form>
-
+        {/* 7. My Cart & 8. Language Selector */}
+        <div className="flex shrink-0 items-center gap-2.5">
           <Link
             to="/cart"
-            aria-label="Shopping Cart"
+            aria-label={t.nav.myCart}
             className="relative flex items-center gap-2 rounded-xl border border-[#E8EEEE] bg-[#F8FAFA] px-3.5 py-2 text-sm font-medium text-[#243B3B] transition-colors hover:border-[#30B0C0] hover:bg-[#E0F0F0]/50"
           >
             <ShoppingBag className="h-4 w-4 text-[#208080]" />
-            <span className="hidden sm:inline">Enquiry Cart</span>
+            <span className="hidden sm:inline">{t.nav.myCart}</span>
             {totalItems > 0 && (
               <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#30B0C0] px-1.5 text-[11px] font-semibold text-white">
                 {totalItems}
@@ -125,10 +84,23 @@ export const Navbar: React.FC = () => {
             )}
           </Link>
 
+          <div className="hidden items-center gap-1.5 rounded-xl border border-[#E8EEEE] bg-white px-2.5 py-1.5 sm:flex">
+            <Globe className="h-4 w-4 text-[#208080]" />
+            <select
+              value={lang}
+              onChange={(e) => setLang(e.target.value as Language)}
+              aria-label={t.nav.languageLabel}
+              className="bg-transparent text-xs font-medium text-[#243B3B] focus:outline-none"
+            >
+              <option value="en">English</option>
+              <option value="hi">हिंदी (Hindi)</option>
+            </select>
+          </div>
+
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            aria-label="Toggle navigation menu"
+            aria-label={t.nav.toggleMenu}
             className="rounded-xl border border-[#E8EEEE] p-2 text-[#243B3B] lg:hidden"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -136,6 +108,7 @@ export const Navbar: React.FC = () => {
         </div>
       </div>
 
+      {/* Responsive Mobile Navigation Drawer */}
       {mobileOpen && (
         <div className="border-t border-[#E8EEEE] bg-white px-4 py-4 lg:hidden">
           <form onSubmit={handleSearchSubmit} className="mb-4">
@@ -145,46 +118,39 @@ export const Navbar: React.FC = () => {
                 type="search"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search products or SKU..."
+                placeholder={t.nav.searchPlaceholder}
                 className="medical-input pl-9"
               />
             </div>
           </form>
           <div className="flex flex-col space-y-2">
-            <Link to="/" onClick={() => setMobileOpen(false)} className="rounded-lg px-3 py-2 text-sm font-medium text-[#243B3B] hover:bg-[#F8FAFA]">
-              Home
-            </Link>
             <Link to="/shop" onClick={() => setMobileOpen(false)} className="rounded-lg px-3 py-2 text-sm font-medium text-[#243B3B] hover:bg-[#F8FAFA]">
-              All Products
+              {t.nav.shop}
             </Link>
             <Link to="/bulk-orders" onClick={() => setMobileOpen(false)} className="rounded-lg px-3 py-2 text-sm font-medium text-[#243B3B] hover:bg-[#F8FAFA]">
-              Bulk Orders
+              {t.nav.bulkOrders}
             </Link>
             <Link to="/about" onClick={() => setMobileOpen(false)} className="rounded-lg px-3 py-2 text-sm font-medium text-[#243B3B] hover:bg-[#F8FAFA]">
-              About Us
+              {t.nav.about}
             </Link>
             <Link to="/contact" onClick={() => setMobileOpen(false)} className="rounded-lg px-3 py-2 text-sm font-medium text-[#243B3B] hover:bg-[#F8FAFA]">
-              Contact Us
+              {t.nav.contact}
             </Link>
-            {categories.length > 0 && (
-              <div className="border-t border-[#E8EEEE] pt-2">
-                <p className="px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#647878]">
-                  Categories
-                </p>
-                <div className="grid grid-cols-2 gap-1">
-                  {categories.map((cat) => (
-                    <Link
-                      key={cat.id}
-                      to={`/categories/${cat.slug}`}
-                      onClick={() => setMobileOpen(false)}
-                      className="rounded-lg px-3 py-1.5 text-xs font-medium text-[#208080] hover:bg-[#E0F0F0]"
-                    >
-                      {cat.name}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
+            <Link to="/cart" onClick={() => setMobileOpen(false)} className="rounded-lg px-3 py-2 text-sm font-medium text-[#208080] hover:bg-[#E0F0F0]/50">
+              {t.nav.myCart} ({totalItems})
+            </Link>
+            <div className="flex items-center justify-between border-t border-[#E8EEEE] pt-3">
+              <span className="text-xs font-semibold uppercase text-[#647878]">{t.nav.languageLabel}</span>
+              <select
+                value={lang}
+                onChange={(e) => setLang(e.target.value as Language)}
+                aria-label={t.nav.languageLabel}
+                className="rounded-lg border border-[#E8EEEE] bg-[#F8FAFA] px-2.5 py-1.5 text-xs font-medium text-[#243B3B]"
+              >
+                <option value="en">English</option>
+                <option value="hi">हिंदी (Hindi)</option>
+              </select>
+            </div>
           </div>
         </div>
       )}

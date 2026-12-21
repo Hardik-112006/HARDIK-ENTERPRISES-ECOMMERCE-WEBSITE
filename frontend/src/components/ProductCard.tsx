@@ -1,6 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, PackageCheck } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
+import { translateCatalogText } from '../i18n/translations';
 import type { Product } from '../types';
 
 interface ProductCardProps {
@@ -8,63 +10,66 @@ interface ProductCardProps {
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
+  const { lang, t } = useLanguage();
   const inStock = (product.total_stock ?? 0) > 0 && (product.available_variant_count ?? 1) > 0;
+  const displayName = translateCatalogText(product.name, lang);
+  const displayCategory = translateCatalogText(product.category_name, lang) || 'Medical Apparel';
 
   return (
     <article className="medical-card group flex flex-col overflow-hidden transition-transform duration-200 hover:-translate-y-0.5">
-      <Link to={`/products/${product.slug}`} className="relative block aspect-[4/3] overflow-hidden bg-[#F8FAFA]">
+      <Link to={`/products/${product.slug}`} className="relative block aspect-[5/4] overflow-hidden bg-[#F8FAFA]">
         {product.image_url ? (
           <img
             src={product.image_url}
-            alt={product.name}
+            alt={displayName}
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
             loading="lazy"
           />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#F8FAFA] to-[#E0F0F0]/50 p-6 text-center">
-            <PackageCheck className="mb-2 h-10 w-10 text-[#30B0C0]" />
+          <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#F8FAFA] to-[#E0F0F0]/50 p-8 text-center">
+            <PackageCheck className="mb-3 h-12 w-12 text-[#30B0C0]" />
             <span className="text-xs font-medium uppercase tracking-wider text-[#208080]">
-              {product.category_name || 'Medical Apparel'}
+              {displayCategory}
             </span>
           </div>
         )}
         <span
-          className={`absolute right-3 top-3 rounded-full px-2.5 py-1 text-[11px] font-medium ${
+          className={`absolute right-3.5 top-3.5 rounded-full px-3 py-1 text-xs font-medium ${
             inStock ? 'bg-[#E0F0F0] text-[#208080]' : 'bg-amber-50 text-amber-700'
           }`}
         >
-          {inStock ? 'Available' : 'On Enquiry'}
+          {inStock ? t.product.available : t.product.onEnquiry}
         </span>
       </Link>
 
-      <div className="flex flex-1 flex-col p-5">
-        <div className="mb-1 flex items-center justify-between gap-2 text-xs text-[#647878]">
-          <span className="truncate font-medium text-[#208080]">{product.category_name}</span>
+      <div className="flex flex-1 flex-col p-6">
+        <div className="mb-1.5 flex items-center justify-between gap-2 text-xs text-[#647878]">
+          <span className="truncate font-medium text-[#208080]">{displayCategory}</span>
           <span className="shrink-0 font-mono text-[11px]">{product.sku}</span>
         </div>
 
         <Link to={`/products/${product.slug}`}>
-          <h3 className="mb-1.5 font-heading text-[18px] font-semibold leading-snug text-[#243B3B] transition-colors group-hover:text-[#208080]">
-            {product.name}
+          <h3 className="mb-2 font-heading text-[19px] font-semibold leading-snug text-[#243B3B] transition-colors group-hover:text-[#208080]">
+            {displayName}
           </h3>
         </Link>
 
         {product.short_description && (
-          <p className="mb-4 line-clamp-2 text-sm text-[#647878]">{product.short_description}</p>
+          <p className="mb-5 line-clamp-2 text-sm text-[#647878]">{product.short_description}</p>
         )}
 
         <div className="mt-auto flex items-center justify-between border-t border-[#E8EEEE] pt-4">
           <div>
-            <span className="font-heading text-lg font-bold text-[#243B3B]">
+            <span className="font-heading text-xl font-bold text-[#243B3B]">
               ₹{Number(product.price).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
             </span>
-            <p className="text-[11px] text-[#647878]">Excl. GST</p>
+            <p className="text-[11px] text-[#647878]">{t.product.exclGst}</p>
           </div>
           <Link
             to={`/products/${product.slug}`}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#E0F0F0] px-3.5 py-2 text-xs font-semibold text-[#208080] transition-colors hover:bg-[#30B0C0] hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#E0F0F0] px-4 py-2.5 text-xs font-semibold text-[#208080] transition-colors hover:bg-[#30B0C0] hover:text-white"
           >
-            View Details
+            {t.product.viewDetails}
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>

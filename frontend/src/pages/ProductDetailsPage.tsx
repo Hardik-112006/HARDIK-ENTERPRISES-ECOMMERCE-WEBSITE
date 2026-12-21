@@ -3,11 +3,14 @@ import { Link, useParams } from 'react-router-dom';
 import { Check, ChevronRight, Minus, PackageCheck, Plus, ShoppingBag } from 'lucide-react';
 import { fetchProductBySlug } from '../api/client';
 import { useCart } from '../context/CartContext';
+import { useLanguage } from '../context/LanguageContext';
+import { translateCatalogText } from '../i18n/translations';
 import type { Product, ProductVariant } from '../types';
 
 export const ProductDetailsPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const { addItem } = useCart();
+  const { lang, t } = useLanguage();
 
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
@@ -33,7 +36,7 @@ export const ProductDetailsPage: React.FC = () => {
         setError(null);
       } catch {
         if (!active) return;
-        setError('Product not found or currently unavailable.');
+        setError(t.product.notFoundTitle);
       } finally {
         if (active) setLoading(false);
       }
@@ -109,81 +112,78 @@ export const ProductDetailsPage: React.FC = () => {
   if (error || !product) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center">
-        <h1 className="mb-2 font-heading text-2xl font-bold text-[#243B3B]">Product Not Found</h1>
+        <h1 className="mb-2 font-heading text-2xl font-bold text-[#243B3B]">{t.product.notFoundTitle}</h1>
         <p className="mb-6 text-sm text-[#647878]">{error}</p>
         <Link to="/shop" className="btn-primary">
-          Return to Shop
+          {t.product.returnToShop}
         </Link>
       </div>
     );
   }
 
+  const displayName = translateCatalogText(product.name, lang);
+  const displayCategory = translateCatalogText(product.category_name, lang);
+
   return (
     <div className="bg-white py-10">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Breadcrumb */}
         <nav aria-label="Breadcrumb" className="mb-8 flex flex-wrap items-center gap-2 text-xs text-[#647878]">
-          <Link to="/" className="hover:text-[#208080]">Home</Link>
+          <Link to="/" className="hover:text-[#208080]">{t.common.home}</Link>
           <ChevronRight className="h-3.5 w-3.5" />
-          <Link to="/shop" className="hover:text-[#208080]">Shop</Link>
+          <Link to="/shop" className="hover:text-[#208080]">{t.common.shop}</Link>
           {product.category_slug && (
             <>
               <ChevronRight className="h-3.5 w-3.5" />
               <Link to={`/categories/${product.category_slug}`} className="hover:text-[#208080]">
-                {product.category_name}
+                {displayCategory}
               </Link>
             </>
           )}
           <ChevronRight className="h-3.5 w-3.5" />
-          <span className="font-medium text-[#243B3B]">{product.name}</span>
+          <span className="font-medium text-[#243B3B]">{displayName}</span>
         </nav>
 
         <div className="grid gap-10 lg:grid-cols-12">
-          {/* Image */}
           <div className="lg:col-span-6">
             <div className="overflow-hidden rounded-[22px] border border-[#E8EEEE] bg-[#F8FAFA]">
               {product.image_url ? (
-                <img src={product.image_url} alt={product.name} className="aspect-[4/3] w-full object-cover" />
+                <img src={product.image_url} alt={displayName} className="aspect-[4/3] w-full object-cover" />
               ) : (
                 <div className="flex aspect-[4/3] flex-col items-center justify-center bg-gradient-to-br from-[#F8FAFA] to-[#E0F0F0]/60 p-10 text-center">
                   <PackageCheck className="mb-3 h-16 w-16 text-[#30B0C0]" />
-                  <p className="font-heading text-base font-semibold text-[#208080]">{product.name}</p>
+                  <p className="font-heading text-base font-semibold text-[#208080]">{displayName}</p>
                   <p className="mt-1 text-xs text-[#647878]">SKU: {product.sku}</p>
                 </div>
               )}
             </div>
           </div>
 
-          {/* Details */}
           <div className="lg:col-span-6">
             <div className="mb-2 flex flex-wrap items-center gap-3">
               <span className="rounded-full bg-[#E0F0F0] px-3 py-1 text-xs font-semibold text-[#208080]">
-                {product.category_name}
+                {displayCategory}
               </span>
               <span className="font-mono text-xs text-[#647878]">SKU: {product.sku}</span>
             </div>
 
-            <h1 className="mb-3 font-heading text-3xl font-bold text-[#243B3B]">{product.name}</h1>
+            <h1 className="mb-3 font-heading text-3xl font-bold text-[#243B3B]">{displayName}</h1>
 
             <div className="mb-5 flex items-baseline gap-3">
               <span className="font-heading text-3xl font-bold text-[#208080]">
                 ₹{Number(product.price).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
               </span>
-              <span className="text-xs text-[#647878]">
-                {product.gst_note || 'Excl. applicable GST'}
-              </span>
+              <span className="text-xs text-[#647878]">{t.product.exclApplicableGst}</span>
             </div>
 
             {product.description && (
               <p className="mb-6 text-sm leading-relaxed text-[#647878]">{product.description}</p>
             )}
 
-            {/* Variant Selectors */}
             {variants.length > 0 && (
               <div className="mb-6 space-y-5 rounded-2xl border border-[#E8EEEE] bg-[#F8FAFA] p-5">
                 <div>
                   <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#243B3B]">
-                    Size: <span className="text-[#208080]">{selectedVariant?.size}</span>
+                    {t.product.size}: <span className="text-[#208080]">{selectedVariant?.size}</span>
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {uniqueSizes.map((size) => {
@@ -208,7 +208,7 @@ export const ProductDetailsPage: React.FC = () => {
 
                 <div>
                   <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#243B3B]">
-                    Colour: <span className="text-[#208080]">{selectedVariant?.colour}</span>
+                    {t.product.colour}: <span className="text-[#208080]">{selectedVariant?.colour}</span>
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {uniqueColours.map((colour) => {
@@ -232,19 +232,18 @@ export const ProductDetailsPage: React.FC = () => {
                 </div>
 
                 <div className="flex items-center justify-between border-t border-[#E8EEEE] pt-3 text-xs">
-                  <span className="text-[#647878]">Availability</span>
+                  <span className="text-[#647878]">{t.product.availability}</span>
                   {isVariantSelectable ? (
                     <span className="font-semibold text-[#208080]">
-                      In Stock ({selectedVariant?.stock_quantity} available)
+                      {t.product.inStockCount.replace('{count}', String(selectedVariant?.stock_quantity ?? 0))}
                     </span>
                   ) : (
-                    <span className="font-semibold text-amber-700">Currently Unavailable</span>
+                    <span className="font-semibold text-amber-700">{t.product.currentlyUnavailable}</span>
                   )}
                 </div>
               </div>
             )}
 
-            {/* Quantity & Add to Cart */}
             <div className="mb-8 flex flex-wrap items-center gap-4">
               <div className="flex items-center rounded-xl border border-[#E8EEEE] bg-white">
                 <button
@@ -288,12 +287,12 @@ export const ProductDetailsPage: React.FC = () => {
                 {addedFeedback ? (
                   <>
                     <Check className="h-4 w-4" />
-                    Added to Enquiry Cart
+                    {t.product.addedToCart}
                   </>
                 ) : (
                   <>
                     <ShoppingBag className="h-4 w-4" />
-                    Add to Enquiry Cart
+                    {t.product.addToCart}
                   </>
                 )}
               </button>
@@ -301,44 +300,43 @@ export const ProductDetailsPage: React.FC = () => {
 
             {addedFeedback && (
               <div className="mb-6 flex items-center justify-between rounded-xl border border-[#30B0C0]/40 bg-[#E0F0F0]/60 px-4 py-3 text-sm text-[#243B3B]">
-                <span>Item added to your guest enquiry cart.</span>
+                <span>{t.product.addedBanner}</span>
                 <Link to="/cart" className="font-semibold text-[#208080] underline">
-                  View Cart &rarr;
+                  {t.product.viewCart}
                 </Link>
               </div>
             )}
 
-            {/* Specifications supported by DB */}
             {(product.fabric_details || product.wash_care || (product.min_order_quantity ?? 1) > 1) && (
               <div className="space-y-3 border-t border-[#E8EEEE] pt-6 text-sm">
-                <h2 className="font-heading text-base font-semibold text-[#243B3B]">
-                  Product Specifications
-                </h2>
+                <h2 className="font-heading text-base font-semibold text-[#243B3B]">{t.product.specsTitle}</h2>
                 {product.fabric_details && (
                   <div>
-                    <span className="font-semibold text-[#243B3B]">Fabric / Material: </span>
+                    <span className="font-semibold text-[#243B3B]">{t.product.fabric}: </span>
                     <span className="text-[#647878]">{product.fabric_details}</span>
                   </div>
                 )}
                 {product.wash_care && (
                   <div>
-                    <span className="font-semibold text-[#243B3B]">Wash Care: </span>
+                    <span className="font-semibold text-[#243B3B]">{t.product.washCare}: </span>
                     <span className="text-[#647878]">{product.wash_care}</span>
                   </div>
                 )}
                 {(product.min_order_quantity ?? 1) > 1 && (
                   <div>
-                    <span className="font-semibold text-[#243B3B]">Minimum Order Quantity: </span>
-                    <span className="text-[#647878]">{product.min_order_quantity} pieces</span>
+                    <span className="font-semibold text-[#243B3B]">{t.product.moq}: </span>
+                    <span className="text-[#647878]">
+                      {product.min_order_quantity} {t.product.pieces}
+                    </span>
                   </div>
                 )}
               </div>
             )}
 
             <div className="mt-6 rounded-xl border border-[#E8EEEE] bg-[#F8FAFA] p-4 text-xs text-[#647878]">
-              Ordering for a hospital or clinic?{' '}
+              {t.product.bulkPrompt}{' '}
               <Link to="/bulk-orders" className="font-semibold text-[#208080] hover:underline">
-                Request an institutional bulk quote
+                {t.product.bulkLink}
               </Link>
               .
             </div>

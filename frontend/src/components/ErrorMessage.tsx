@@ -1,5 +1,6 @@
 import React from 'react';
 import { AlertCircle } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 interface ErrorMessageProps {
   message: string;
@@ -7,6 +8,7 @@ interface ErrorMessageProps {
 }
 
 export const ErrorMessage: React.FC<ErrorMessageProps> = ({ message, onRetry }) => {
+  const { t } = useLanguage();
   return (
     <div
       role="alert"
@@ -22,7 +24,7 @@ export const ErrorMessage: React.FC<ErrorMessageProps> = ({ message, onRetry }) 
           onClick={onRetry}
           className="rounded-lg border border-red-300 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100"
         >
-          Retry
+          {t.common.retry}
         </button>
       )}
     </div>

@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { CartProvider } from './context/CartContext';
 import { AdminAuthProvider } from './context/AdminAuthContext';
+import { LanguageProvider } from './context/LanguageContext';
 import { Layout } from './components/Layout';
 import { ProtectedAdminRoute } from './components/ProtectedAdminRoute';
 import { AdminLoginPage } from './pages/admin/AdminLoginPage';
@@ -20,9 +21,10 @@ import { TermsPage } from './pages/TermsPage';
 
 export const App: React.FC = () => {
   return (
-    <AdminAuthProvider>
-      <CartProvider>
-        <BrowserRouter>
+    <LanguageProvider>
+      <AdminAuthProvider>
+        <CartProvider>
+          <BrowserRouter>
           <Routes>
           <Route
             path="/"
@@ -125,6 +127,7 @@ export const App: React.FC = () => {
       </BrowserRouter>
     </CartProvider>
     </AdminAuthProvider>
+    </LanguageProvider>
   );
 };
 
