@@ -92,7 +92,7 @@ export const BulkOrdersPage: React.FC = () => {
 
   if (result) {
     return (
-      <div className="bg-[#F8FAFA]/75 py-14">
+      <div className="bg-[#F8FAFA]/35 py-14">
         <div className="mx-auto max-w-2xl px-4">
           <div className="medical-card p-8 text-center">
             <CheckCircle2 className="mx-auto mb-3 h-12 w-12 text-[#208080]" />
@@ -118,7 +118,7 @@ export const BulkOrdersPage: React.FC = () => {
   }
 
   return (
-    <div className="bg-[#F8FAFA]/75 py-12">
+    <div className="bg-[#F8FAFA]/35 py-12">
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
         <h1 className="mb-2 font-heading text-3xl font-bold text-[#243B3B]">{t.bulk.title}</h1>
         <p className="mb-8 text-sm text-[#647878]">{t.bulk.subtitle}</p>

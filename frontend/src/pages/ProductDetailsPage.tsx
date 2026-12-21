@@ -125,7 +125,7 @@ export const ProductDetailsPage: React.FC = () => {
   const displayCategory = translateCatalogText(product.category_name, lang);
 
   return (
-    <div className="bg-white/75 py-10">
+    <div className="bg-white/40 py-10">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <nav aria-label="Breadcrumb" className="mb-8 flex flex-wrap items-center gap-2 text-xs text-[#647878]">
           <Link to="/" className="hover:text-[#208080]">{t.common.home}</Link>

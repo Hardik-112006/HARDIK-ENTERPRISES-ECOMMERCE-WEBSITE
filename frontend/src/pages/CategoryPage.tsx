@@ -40,7 +40,7 @@ export const CategoryPage: React.FC = () => {
   }, [slug]);
 
   return (
-    <div className="bg-[#F8FAFA]/75 py-12">
+    <div className="bg-[#F8FAFA]/35 py-12">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Link to="/shop" className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-[#208080] hover:underline">
           <ArrowLeft className="h-4 w-4" />

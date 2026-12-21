@@ -31,7 +31,7 @@ export const ContactPage: React.FC = () => {
   };
 
   return (
-    <div className="bg-[#F8FAFA]/75 py-14">
+    <div className="bg-[#F8FAFA]/35 py-14">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <h1 className="mb-3 font-heading text-3xl font-bold text-[#243B3B] sm:text-4xl">{t.contact.title}</h1>
         <p className="mb-10 text-sm text-[#647878] sm:text-base">{t.contact.subtitle}</p>

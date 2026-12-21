@@ -74,7 +74,7 @@ export const CheckoutPage: React.FC = () => {
 
   if (result) {
     return (
-      <div className="bg-[#F8FAFA]/75 py-14">
+      <div className="bg-[#F8FAFA]/35 py-14">
         <div className="mx-auto max-w-2xl px-4">
           <div className="medical-card p-8 text-center sm:p-10">
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#E0F0F0] text-[#208080]">
@@ -133,7 +133,7 @@ export const CheckoutPage: React.FC = () => {
 
   if (items.length === 0) {
     return (
-      <div className="bg-[#F8FAFA]/75 py-16">
+      <div className="bg-[#F8FAFA]/35 py-16">
         <div className="mx-auto max-w-xl px-4 text-center">
           <div className="medical-card p-10">
             <h1 className="mb-2 font-heading text-2xl font-bold text-[#243B3B]">{t.checkout.noItemsTitle}</h1>
@@ -148,7 +148,7 @@ export const CheckoutPage: React.FC = () => {
   }
 
   return (
-    <div className="bg-[#F8FAFA]/75 py-10">
+    <div className="bg-[#F8FAFA]/35 py-10">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Link to="/cart" className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-[#208080] hover:underline">
           <ArrowLeft className="h-4 w-4" />

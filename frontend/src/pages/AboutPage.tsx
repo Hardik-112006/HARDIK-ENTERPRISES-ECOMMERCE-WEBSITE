@@ -7,7 +7,7 @@ export const AboutPage: React.FC = () => {
   const { t } = useLanguage();
 
   return (
-    <div className="bg-white/75 py-14">
+    <div className="bg-white/40 py-14">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <span className="mb-3 inline-block rounded-full bg-[#E0F0F0] px-3 py-1 text-xs font-semibold text-[#208080]">
           {t.about.badge}

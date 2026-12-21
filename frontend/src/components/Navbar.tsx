@@ -11,7 +11,7 @@ export const Navbar: React.FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#E8EEEE] bg-white/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 border-b border-[#E8EEEE] bg-white">
       <div className="mx-auto flex max-w-7xl items-center gap-6 px-4 py-3 sm:px-6 lg:px-8">
         {/* Leftmost Brand Section — UNCHANGED */}
         <Link to="/" className="flex shrink-0 items-center gap-2.5">
