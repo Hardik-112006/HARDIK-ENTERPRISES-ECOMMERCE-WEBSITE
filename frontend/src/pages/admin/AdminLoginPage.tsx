@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Lock, Loader2, Stethoscope } from 'lucide-react';
 import { useAdminAuth } from '../../context/AdminAuthContext';
+import { HospitalBackground } from '../../components/HospitalBackground';
 
 export const AdminLoginPage: React.FC = () => {
   const { admin, login } = useAdminAuth();
@@ -30,7 +31,8 @@ export const AdminLoginPage: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F8FAFA] px-4 py-12">
+    <div className="relative flex min-h-screen items-center justify-center bg-[#F8FAFA]/35 px-4 py-12">
+      <HospitalBackground />
       <div className="medical-card w-full max-w-md p-8">
         <div className="mb-6 text-center">
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#30B0C0] text-white">

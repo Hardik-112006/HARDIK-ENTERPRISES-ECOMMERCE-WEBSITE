@@ -39,6 +39,7 @@ import {
   getQuotationPdfUrl,
 } from '../../api/adminClient';
 import { QuotationModal } from '../../components/admin/QuotationModal';
+import { HospitalBackground } from '../../components/HospitalBackground';
 import type { Category, Product, ProductVariant, SiteSettings } from '../../types';
 
 export type AdminTab = 'overview' | 'products' | 'categories' | 'inventory' | 'enquiries' | 'customers' | 'reports' | 'settings';
@@ -221,7 +222,8 @@ export const AdminDashboardPage: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F8FAFA]">
+    <div className="relative min-h-screen bg-[#F8FAFA]/35">
+      <HospitalBackground />
       <header className="border-b border-[#E8EEEE] bg-white px-6 py-4">
         <div className="mx-auto flex max-w-7xl items-center justify-between">
           <div>
