@@ -31,11 +31,36 @@ pool.on('error', (err) => {
 });
 
 export async function query(text, params = []) {
-  return pool.query(text, params);
+  const start = Date.now();
+  const res = await pool.query(text, params);
+  if (env.nodeEnv === 'development') {
+    const durationMs = Date.now() - start;
+    console.debug(`[PG] ${durationMs}ms (${res.rowCount ?? 0} rows): ${text.replace(/\s+/g, ' ').trim().slice(0, 120)}`);
+  }
+  return res;
 }
 
 export async function getClient() {
   return pool.connect();
+}
+
+export async function withTransaction(fn) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const result = await fn(client);
+    await client.query('COMMIT');
+    return result;
+  } catch (err) {
+    try {
+      await client.query('ROLLBACK');
+    } catch (rollbackErr) {
+      console.error('PostgreSQL ROLLBACK failed:', rollbackErr.message);
+    }
+    throw err;
+  } finally {
+    client.release();
+  }
 }
 
 export async function verifyDatabaseConnection() {
@@ -46,4 +71,8 @@ export async function verifyDatabaseConnection() {
   } finally {
     client.release();
   }
+}
+
+export async function closePool() {
+  await pool.end();
 }

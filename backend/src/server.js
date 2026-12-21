@@ -1,6 +1,6 @@
 import { createApp } from './app.js';
 import { env } from './config/env.js';
-import { pool, verifyDatabaseConnection } from './config/db.js';
+import { closePool, verifyDatabaseConnection } from './config/db.js';
 
 async function startServer() {
   try {
@@ -15,7 +15,7 @@ async function startServer() {
     const shutdown = async () => {
       console.log('Shutting down server...');
       server.close(async () => {
-        await pool.end();
+        await closePool();
         process.exit(0);
       });
     };
