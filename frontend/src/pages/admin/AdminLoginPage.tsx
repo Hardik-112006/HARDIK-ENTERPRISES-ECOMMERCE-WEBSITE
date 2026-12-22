@@ -35,7 +35,7 @@ export const AdminLoginPage: React.FC = () => {
     <div className="relative flex min-h-screen items-center justify-center bg-[#F8FAFA]/35 px-4 py-12">
       <SeoHead title="Admin Login | Hardik Enterprises" description="Private admin portal." noindex />
       <HospitalBackground />
-      <div className="medical-card w-full max-w-md p-8">
+      <div className="medical-card relative z-10 w-full max-w-md p-8">
         <div className="mb-6 text-center">
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#30B0C0] text-white">
             <Stethoscope className="h-6 w-6" />

@@ -274,7 +274,7 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-7xl gap-6 px-3 py-5 sm:px-6 sm:py-8 lg:grid-cols-12 lg:px-8">
+      <div className="relative z-10 mx-auto grid max-w-7xl gap-6 px-3 py-5 sm:px-6 sm:py-8 lg:grid-cols-12 lg:px-8">
         <aside className={`${mobileNavOpen ? 'block' : 'hidden'} lg:col-span-3 lg:block`}>
           <nav className="medical-card space-y-1 p-3">
             {navItems.map((item) => (
