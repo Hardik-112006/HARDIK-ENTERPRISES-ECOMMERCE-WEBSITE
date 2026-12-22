@@ -14,13 +14,14 @@ import { fetchCategories, fetchProducts } from '../api/client';
 import { CategoryCard } from '../components/CategoryCard';
 import { ErrorMessage } from '../components/ErrorMessage';
 import { CategoryGridSkeleton, ProductGridSkeleton } from '../components/LoadingSkeleton';
-import { ProductCard } from '../components/ProductCard';
 import { SeoHead } from '../components/SeoHead';
 import { useLanguage } from '../context/LanguageContext';
+import { translateCatalogText } from '../i18n/translations';
+import { getProductImageSrcSet } from '../utils/imageSeo';
 import type { Category, Product } from '../types';
 
 export const HomePage: React.FC = () => {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const [categories, setCategories] = useState<Category[]>([]);
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -212,12 +213,74 @@ export const HomePage: React.FC = () => {
           </div>
 
           {loading ? (
-            <ProductGridSkeleton count={4} columnsClass="grid gap-6 sm:grid-cols-2 lg:grid-cols-4" />
+            <ProductGridSkeleton count={8} columnsClass="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4" />
           ) : featuredProducts.length > 0 ? (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {featuredProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {featuredProducts.slice(0, 8).map((product) => {
+                const displayName = translateCatalogText(product.name, lang);
+                const displayCategory = translateCatalogText(product.category_name, lang) || 'Medical Apparel';
+                const cardTitle =
+                  product.fabric_details && !displayName.toLowerCase().includes(product.fabric_details.toLowerCase())
+                    ? `${product.fabric_details} ${displayName}`
+                    : displayName;
+                const shortDesc =
+                  product.short_description ||
+                  `Hospital-grade ${displayCategory.toLowerCase()} engineered for daily clinical comfort and durability.`;
+                const altText =
+                  product.image_alt ||
+                  `${cardTitle} in ${displayCategory} category by Hardik Enterprises`;
+
+                return (
+                  <article
+                    key={product.id}
+                    className="medical-card group flex h-full flex-col overflow-hidden transition-transform duration-200 hover:-translate-y-0.5"
+                  >
+                    <Link
+                      to={`/products/${product.slug}`}
+                      className="relative block aspect-[5/4] overflow-hidden border-b border-[#E8EEEE] bg-white p-3"
+                    >
+                      {product.image_url ? (
+                        <img
+                          src={product.image_url}
+                          srcSet={getProductImageSrcSet(product.image_url)}
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                          alt={altText}
+                          width={800}
+                          height={640}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center bg-[#F8FAFA] text-xs font-medium text-[#208080]">
+                          {displayCategory}
+                        </div>
+                      )}
+                    </Link>
+
+                    <div className="flex flex-1 flex-col p-5">
+                      <span className="mb-1.5 inline-block w-fit rounded-full bg-[#E0F0F0] px-2.5 py-0.5 text-[11px] font-semibold text-[#208080]">
+                        {displayCategory}
+                      </span>
+                      <Link to={`/products/${product.slug}`}>
+                        <h3 className="mb-2 font-heading text-[18px] font-semibold leading-snug text-[#243B3B] transition-colors group-hover:text-[#208080]">
+                          {cardTitle}
+                        </h3>
+                      </Link>
+                      <p className="mb-5 line-clamp-2 text-sm leading-relaxed text-[#647878]">
+                        {shortDesc}
+                      </p>
+                      <Link
+                        to={`/products/${product.slug}`}
+                        className="mt-auto inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#30B0C0] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#208080]"
+                      >
+                        {t.product.viewDetails}
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           ) : (
             <div className="rounded-xl border border-[#E8EEEE] bg-white p-8 text-center text-sm text-[#647878]">

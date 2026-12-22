@@ -118,11 +118,17 @@ export async function listProducts(req, res) {
     sort = 'newest',
     minPrice,
     maxPrice,
+    featured,
     page = '1',
     limit = '24',
   } = req.query;
 
   const conditions = ['p.is_active = TRUE'];
+  if (featured === 'true') {
+    conditions.push(
+      `p.product_code IN ('HE-APR-001','HE-SCR-010','HE-SCR-011','HE-UNI-012','HE-UNI-013','HE-ACC-020','HE-ACC-021','HE-LIN-015')`
+    );
+  }
   const params = [];
 
   if (typeof q === 'string' && q.trim()) {
