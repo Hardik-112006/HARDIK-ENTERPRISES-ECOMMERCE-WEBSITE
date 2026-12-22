@@ -56,17 +56,37 @@ const settingsSchema = z.object({
 export async function adminListProducts(_req, res) {
   const result = await pool.query(`
     SELECT
-      p.id, p.category_id, p.name, p.slug, p.sku, p.short_description, p.description,
-      p.price::float8 AS price, p.currency, p.image_url, p.fabric_details, p.wash_care,
-      p.min_order_quantity, p.gst_note, p.is_featured, p.is_active, p.created_at, p.updated_at,
-      c.name AS category_name,
-      COALESCE(SUM(pv.stock_quantity), 0)::int AS total_stock,
-      COUNT(pv.id)::int AS variant_count
+      p.product_id AS id,
+      p.category_id,
+      p.product_name AS name,
+      TRIM(BOTH '-' FROM REGEXP_REPLACE(LOWER(TRIM(p.product_code)), '[^a-z0-9]+', '-', 'g')) AS slug,
+      p.product_code AS sku,
+      p.source_note AS short_description,
+      p.source_note AS description,
+      p.price_inr::float8 AS price,
+      'INR' AS currency,
+      pi.image_url,
+      p.material AS fabric_details,
+      NULL AS wash_care,
+      1 AS min_order_quantity,
+      'Prices exclude applicable GST unless stated' AS gst_note,
+      FALSE AS is_featured,
+      p.is_active,
+      p.created_at,
+      p.updated_at,
+      pc.category_name,
+      p.size_options,
+      p.color_options,
+      100 AS total_stock,
+      (GREATEST(COALESCE(array_length(p.size_options, 1), 1), 1) * GREATEST(COALESCE(array_length(p.color_options, 1), 1), 1))::int AS variant_count
     FROM products p
-    JOIN categories c ON c.id = p.category_id
-    LEFT JOIN product_variants pv ON pv.product_id = p.id
-    GROUP BY p.id, c.id
-    ORDER BY p.created_at DESC, p.id DESC
+    JOIN product_categories pc ON pc.category_id = p.category_id
+    LEFT JOIN LATERAL (
+      SELECT image_url FROM product_images
+      WHERE product_id = p.product_id
+      ORDER BY is_primary DESC, display_order ASC LIMIT 1
+    ) pi ON TRUE
+    ORDER BY p.created_at DESC, p.product_id DESC
   `);
   res.json({ products: result.rows });
 }
@@ -81,44 +101,26 @@ export async function adminCreateProduct(req, res) {
   }
 
   const d = parsed.data;
-  const slug = d.slug ? toSlug(d.slug) : toSlug(d.name);
-
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
     const prodRes = await client.query(
       `INSERT INTO products
-       (category_id, name, slug, sku, short_description, description, price, currency, image_url, fabric_details, wash_care, min_order_quantity, gst_note, is_featured, is_active)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
-       RETURNING *, price::float8 AS price`,
+       (category_id, product_name, product_code, price_inr, material, source_note, is_active)
+       VALUES ($1,$2,$3,$4,$5,$6,$7)
+       RETURNING product_id AS id, category_id, product_name AS name, product_code AS sku, price_inr::float8 AS price, material AS fabric_details, source_note AS description, is_active, created_at, updated_at`,
       [
         d.category_id,
         d.name,
-        slug,
         d.sku,
-        d.short_description || null,
-        d.description || null,
         d.price,
-        d.currency,
-        d.image_url || null,
         d.fabric_details || null,
-        d.wash_care || null,
-        d.min_order_quantity,
-        d.gst_note || 'Prices exclude applicable GST unless stated',
-        d.is_featured,
+        d.description || d.short_description || null,
         d.is_active,
       ]
     );
 
     const product = prodRes.rows[0];
-    // Ensure at least one default variant exists so the product can be added to cart immediately
-    await client.query(
-      `INSERT INTO product_variants (product_id, size, colour, stock_quantity, is_available)
-       VALUES ($1, 'One Size', 'Standard', 25, TRUE)
-       ON CONFLICT (product_id, size, colour) DO NOTHING`,
-      [product.id]
-    );
-
     await client.query('COMMIT');
     return res.status(201).json({ product });
   } catch (err) {
@@ -126,7 +128,7 @@ export async function adminCreateProduct(req, res) {
     if (err.code === '23505') {
       return res.status(409).json({
         error: 'DUPLICATE_PRODUCT',
-        message: 'A product with this slug or SKU already exists.',
+        message: 'A product with this SKU already exists.',
       });
     }
     throw err;
@@ -146,32 +148,20 @@ export async function adminUpdateProduct(req, res) {
   }
 
   const d = parsed.data;
-  const slug = d.slug ? toSlug(d.slug) : toSlug(d.name);
-
   try {
     const result = await pool.query(
       `UPDATE products
-       SET category_id = $1, name = $2, slug = $3, sku = $4, short_description = $5,
-           description = $6, price = $7, currency = $8, image_url = $9,
-           fabric_details = $10, wash_care = $11, min_order_quantity = $12,
-           gst_note = $13, is_featured = $14, is_active = $15, updated_at = NOW()
-       WHERE id = $16
-       RETURNING *, price::float8 AS price`,
+       SET category_id = $1, product_name = $2, product_code = $3, price_inr = $4,
+           material = $5, source_note = $6, is_active = $7, updated_at = NOW()
+       WHERE product_id = $8
+       RETURNING product_id AS id, category_id, product_name AS name, product_code AS sku, price_inr::float8 AS price, material AS fabric_details, source_note AS description, is_active, created_at, updated_at`,
       [
         d.category_id,
         d.name,
-        slug,
         d.sku,
-        d.short_description || null,
-        d.description || null,
         d.price,
-        d.currency,
-        d.image_url || null,
         d.fabric_details || null,
-        d.wash_care || null,
-        d.min_order_quantity,
-        d.gst_note || 'Prices exclude applicable GST unless stated',
-        d.is_featured,
+        d.description || d.short_description || null,
         d.is_active,
         Number(id),
       ]
@@ -185,7 +175,7 @@ export async function adminUpdateProduct(req, res) {
     if (err.code === '23505') {
       return res.status(409).json({
         error: 'DUPLICATE_PRODUCT',
-        message: 'A product with this slug or SKU already exists.',
+        message: 'A product with this SKU already exists.',
       });
     }
     throw err;
@@ -195,7 +185,7 @@ export async function adminUpdateProduct(req, res) {
 export async function adminDeleteProduct(req, res) {
   const { id } = req.params;
   const result = await pool.query(
-    `UPDATE products SET is_active = FALSE, updated_at = NOW() WHERE id = $1 RETURNING id, is_active`,
+    `UPDATE products SET is_active = FALSE, updated_at = NOW() WHERE product_id = $1 RETURNING product_id AS id, is_active`,
     [Number(id)]
   );
   if (result.rowCount === 0) {
@@ -207,11 +197,18 @@ export async function adminDeleteProduct(req, res) {
 // CATEGORIES
 export async function adminListCategories(_req, res) {
   const result = await pool.query(`
-    SELECT c.*, COUNT(p.id)::int AS product_count
-    FROM categories c
-    LEFT JOIN products p ON p.category_id = c.id
-    GROUP BY c.id
-    ORDER BY c.id ASC
+    SELECT
+      pc.category_id AS id,
+      pc.category_name AS name,
+      TRIM(BOTH '-' FROM REGEXP_REPLACE(LOWER(TRIM(pc.category_name)), '[^a-z0-9]+', '-', 'g')) AS slug,
+      NULL AS description,
+      TRUE AS is_active,
+      pc.created_at,
+      COUNT(p.product_id)::int AS product_count
+    FROM product_categories pc
+    LEFT JOIN products p ON p.category_id = pc.category_id
+    GROUP BY pc.category_id
+    ORDER BY pc.category_id ASC
   `);
   res.json({ categories: result.rows });
 }
@@ -222,17 +219,15 @@ export async function adminCreateCategory(req, res) {
     return res.status(400).json({ error: 'VALIDATION_ERROR', message: parsed.error.issues[0]?.message });
   }
   const d = parsed.data;
-  const slug = d.slug ? toSlug(d.slug) : toSlug(d.name);
-
   try {
     const result = await pool.query(
-      `INSERT INTO categories (name, slug, description, is_active) VALUES ($1, $2, $3, $4) RETURNING *`,
-      [d.name, slug, d.description || null, d.is_active]
+      `INSERT INTO product_categories (category_name) VALUES ($1) RETURNING category_id AS id, category_name AS name, created_at`,
+      [d.name]
     );
     return res.status(201).json({ category: result.rows[0] });
   } catch (err) {
     if (err.code === '23505') {
-      return res.status(409).json({ error: 'DUPLICATE_CATEGORY', message: 'Category slug already exists.' });
+      return res.status(409).json({ error: 'DUPLICATE_CATEGORY', message: 'Category already exists.' });
     }
     throw err;
   }
@@ -245,11 +240,9 @@ export async function adminUpdateCategory(req, res) {
     return res.status(400).json({ error: 'VALIDATION_ERROR', message: parsed.error.issues[0]?.message });
   }
   const d = parsed.data;
-  const slug = d.slug ? toSlug(d.slug) : toSlug(d.name);
-
   const result = await pool.query(
-    `UPDATE categories SET name = $1, slug = $2, description = $3, is_active = $4 WHERE id = $5 RETURNING *`,
-    [d.name, slug, d.description || null, d.is_active, Number(id)]
+    `UPDATE product_categories SET category_name = $1 WHERE category_id = $2 RETURNING category_id AS id, category_name AS name, created_at`,
+    [d.name, Number(id)]
   );
   if (result.rowCount === 0) {
     return res.status(404).json({ error: 'NOT_FOUND', message: 'Category not found.' });
@@ -261,10 +254,23 @@ export async function adminUpdateCategory(req, res) {
 export async function adminListVariants(req, res) {
   const { productId } = req.params;
   const result = await pool.query(
-    `SELECT * FROM product_variants WHERE product_id = $1 ORDER BY id ASC`,
+    `SELECT product_id, size_options, color_options, size_label, is_active FROM products WHERE product_id = $1`,
     [Number(productId)]
   );
-  res.json({ variants: result.rows });
+  if (result.rowCount === 0) {
+    return res.json({ variants: [] });
+  }
+  const p = result.rows[0];
+  const sizes = Array.isArray(p.size_options) && p.size_options.length ? p.size_options.map(String) : [p.size_label || 'Standard'];
+  const colours = Array.isArray(p.color_options) && p.color_options.length ? p.color_options : ['Standard'];
+  const variants = [];
+  let idx = 1;
+  for (const s of sizes) {
+    for (const c of colours) {
+      variants.push({ id: idx++, product_id: Number(p.product_id), size: s, colour: c, stock_quantity: 100, is_available: Boolean(p.is_active) });
+    }
+  }
+  res.json({ variants });
 }
 
 export async function adminCreateVariant(req, res) {

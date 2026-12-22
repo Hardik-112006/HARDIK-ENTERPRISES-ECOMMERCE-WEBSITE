@@ -113,7 +113,7 @@ export async function adminGetDashboard(_req, res) {
       SELECT
         (SELECT COUNT(*)::int FROM products) AS total_products,
         (SELECT COUNT(*)::int FROM products WHERE is_active = TRUE) AS active_products,
-        (SELECT COUNT(*)::int FROM categories) AS total_categories
+        (SELECT COUNT(*)::int FROM product_categories) AS total_categories
     `),
     pool.query(`
       SELECT status, COUNT(*)::int AS count
