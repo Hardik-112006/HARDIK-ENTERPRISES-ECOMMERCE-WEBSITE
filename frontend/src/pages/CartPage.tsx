@@ -45,9 +45,9 @@ export const CartPage: React.FC = () => {
                   key={`${item.productId}-${item.variantId}`}
                   className="medical-card flex flex-col gap-4 p-5 sm:flex-row sm:items-center"
                 >
-                  <div className="h-20 w-24 shrink-0 overflow-hidden rounded-xl border border-[#E8EEEE] bg-[#F8FAFA]">
+                  <div className="h-20 w-24 shrink-0 overflow-hidden rounded-xl border border-[#E8EEEE] bg-white p-1">
                     {item.imageUrl ? (
-                      <img src={item.imageUrl} alt={displayName} className="h-full w-full object-cover" />
+                      <img src={item.imageUrl} alt={displayName} className="h-full w-full object-contain" />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center">
                         <PackageCheck className="h-8 w-8 text-[#30B0C0]" />

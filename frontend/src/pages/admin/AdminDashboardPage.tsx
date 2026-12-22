@@ -6,11 +6,13 @@ import {
   FolderTree,
   LayoutDashboard,
   LogOut,
+  Menu,
   Package,
   Plus,
   Settings,
   Users,
   FileSpreadsheet,
+  X,
 } from 'lucide-react';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import {
@@ -83,6 +85,7 @@ export const AdminDashboardPage: React.FC = () => {
   });
 
   // Category form
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [catName, setCatName] = useState('');
   const [catDesc, setCatDesc] = useState('');
 
@@ -241,19 +244,29 @@ export const AdminDashboardPage: React.FC = () => {
   return (
     <div className="relative min-h-screen bg-[#F8FAFA]/35">
       <HospitalBackground />
-      <header className="border-b border-[#E8EEEE] bg-white px-6 py-4">
-        <div className="mx-auto flex max-w-7xl items-center justify-between">
-          <div>
-            <h1 className="font-heading text-xl font-bold text-[#243B3B]">
-              Hardik Enterprises Admin
-            </h1>
-            <p className="text-xs text-[#647878]">Signed in as {admin?.email} ({admin?.role})</p>
+      <header className="sticky top-0 z-30 border-b border-[#E8EEEE] bg-white px-4 py-3 sm:px-6 sm:py-4">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <h1 className="truncate font-heading text-lg font-bold text-[#243B3B] sm:text-xl">
+                Hardik Enterprises Admin
+              </h1>
+              <p className="truncate text-xs text-[#647878]">Signed in as {admin?.email} ({admin?.role})</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen((v) => !v)}
+              aria-label="Toggle admin menu"
+              className="shrink-0 rounded-xl border border-[#E8EEEE] p-2 text-[#243B3B] lg:hidden"
+            >
+              {mobileNavOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
           </div>
-          <div className="flex items-center gap-3">
-            <Link to="/" className="btn-secondary px-3.5 py-2 text-xs">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <Link to="/" className="btn-secondary px-3 py-1.5 text-xs sm:px-3.5 sm:py-2">
               View Public Site
             </Link>
-            <button onClick={logout} className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8EEEE] px-3.5 py-2 text-xs font-medium text-red-600 hover:bg-red-50">
+            <button onClick={logout} className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8EEEE] px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 sm:px-3.5 sm:py-2">
               <LogOut className="h-3.5 w-3.5" />
               Sign Out
             </button>
@@ -261,14 +274,17 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-12 lg:px-8">
-        <aside className="lg:col-span-3">
+      <div className="mx-auto grid max-w-7xl gap-6 px-3 py-5 sm:px-6 sm:py-8 lg:grid-cols-12 lg:px-8">
+        <aside className={`${mobileNavOpen ? 'block' : 'hidden'} lg:col-span-3 lg:block`}>
           <nav className="medical-card space-y-1 p-3">
             {navItems.map((item) => (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setTab(item.id)}
+                onClick={() => {
+                  setTab(item.id);
+                  setMobileNavOpen(false);
+                }}
                 className={`flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${
                   tab === item.id
                     ? 'bg-[#30B0C0] text-white'
@@ -282,7 +298,7 @@ export const AdminDashboardPage: React.FC = () => {
           </nav>
         </aside>
 
-        <main className="space-y-6 lg:col-span-9">
+        <main className="min-w-0 space-y-6 lg:col-span-9">
           {statusMsg && (
             <div className="rounded-xl border border-[#30B0C0]/40 bg-[#E0F0F0] px-4 py-3 text-sm font-medium text-[#208080]">
               {statusMsg}

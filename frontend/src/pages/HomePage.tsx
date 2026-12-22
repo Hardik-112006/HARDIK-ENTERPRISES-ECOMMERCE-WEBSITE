@@ -105,7 +105,7 @@ export const HomePage: React.FC = () => {
                 {t.home.bulkCta}
               </Link>
             </div>
-            <div className="mt-10 grid grid-cols-3 gap-6 border-t border-[#E8EEEE] pt-6">
+            <div className="mt-10 grid grid-cols-1 gap-4 border-t border-[#E8EEEE] pt-6 sm:grid-cols-3 sm:gap-6">
               <div>
                 <p className="font-heading text-2xl font-bold text-[#243B3B]">8</p>
                 <p className="text-xs text-[#647878]">{t.home.statCategories}</p>
@@ -268,7 +268,7 @@ export const HomePage: React.FC = () => {
               {t.home.mfgTitle}
             </h2>
             <p className="mb-6 text-sm leading-relaxed text-[#647878]">{t.home.mfgDesc}</p>
-            <div className="grid grid-cols-2 gap-4 text-sm">
+            <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
               <div className="rounded-xl border border-[#E8EEEE] bg-[#F8FAFA] p-4">
                 <p className="font-heading font-semibold text-[#243B3B]">{t.home.mfgBox1Title}</p>
                 <p className="mt-1 text-xs text-[#647878]">{t.home.mfgBox1Desc}</p>

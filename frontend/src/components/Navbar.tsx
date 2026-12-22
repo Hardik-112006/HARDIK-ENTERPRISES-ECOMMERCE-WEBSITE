@@ -12,24 +12,24 @@ export const Navbar: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#E8EEEE] bg-white">
-      <div className="mx-auto flex max-w-7xl items-center gap-6 px-4 py-3 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-2.5 sm:gap-4 sm:px-6 sm:py-3 lg:gap-6 lg:px-8">
         {/* Leftmost Brand Section — UNCHANGED */}
-        <Link to="/" className="flex shrink-0 items-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#30B0C0] text-white shadow-sm">
-            <Stethoscope className="h-5 w-5" />
+        <Link to="/" className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-2.5">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#30B0C0] text-white shadow-sm sm:h-10 sm:w-10">
+            <Stethoscope className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
-          <div>
-            <span className="block font-heading text-lg font-bold leading-tight text-[#243B3B]">
+          <div className="min-w-0">
+            <span className="block truncate font-heading text-[15px] font-bold leading-tight text-[#243B3B] sm:text-lg">
               Hardik Enterprises
             </span>
-            <span className="block text-[11px] font-medium tracking-wide text-[#208080]">
+            <span className="block truncate text-[10px] font-medium tracking-wide text-[#208080] sm:text-[11px]">
               Medical Apparel &amp; Linen
             </span>
           </div>
         </Link>
 
         {/* Right-aligned group: Navigation Links + My Cart + Language Selector */}
-        <div className="ml-auto flex items-center gap-6">
+        <div className="ml-auto flex items-center gap-2 sm:gap-4 lg:gap-6">
           <nav className="hidden items-center gap-6 lg:flex">
             <Link to="/shop" className="text-sm font-medium text-[#243B3B] transition-colors hover:text-[#30B0C0]">
               {t.nav.shop}
@@ -45,11 +45,11 @@ export const Navbar: React.FC = () => {
             </Link>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <Link
               to="/cart"
               aria-label={t.nav.myCart}
-              className="relative flex items-center gap-2 rounded-xl border border-[#E8EEEE] bg-[#F8FAFA] px-3.5 py-2 text-sm font-medium text-[#243B3B] transition-colors hover:border-[#30B0C0] hover:bg-[#E0F0F0]/50"
+              className="relative flex items-center gap-1.5 rounded-xl border border-[#E8EEEE] bg-[#F8FAFA] px-2.5 py-2 text-sm font-medium text-[#243B3B] transition-colors hover:border-[#30B0C0] hover:bg-[#E0F0F0]/50 sm:gap-2 sm:px-3.5"
             >
               <ShoppingBag className="h-4 w-4 text-[#208080]" />
               <span className="hidden sm:inline">{t.nav.myCart}</span>
