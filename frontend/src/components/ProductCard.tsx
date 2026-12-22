@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, PackageCheck } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { translateCatalogText } from '../i18n/translations';
+import { getProductImageSrcSet } from '../utils/imageSeo';
 import type { Product } from '../types';
 
 interface ProductCardProps {
@@ -18,17 +19,20 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
   return (
     <article className="medical-card group flex flex-col overflow-hidden transition-transform duration-200 hover:-translate-y-0.5">
-      <Link to={`/products/${product.slug}`} className="relative block aspect-[5/4] overflow-hidden bg-[#F8FAFA]">
+      <Link to={`/products/${product.slug}`} className="relative block aspect-[5/4] overflow-hidden bg-white">
         {product.image_url && !imgError ? (
           <img
             src={product.image_url}
-            alt={product.image_alt || `${displayName} (${product.sku})`}
+            srcSet={getProductImageSrcSet(product.image_url)}
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            alt={product.image_alt || `${displayName} by Hardik Enterprises (${product.sku})`}
+            title={product.image_alt || displayName}
             width={800}
             height={640}
             loading="lazy"
             decoding="async"
             onError={() => setImgError(true)}
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            className="h-full w-full object-contain p-2 transition-transform duration-300 group-hover:scale-105"
           />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#F8FAFA] to-[#E0F0F0]/50 p-8 text-center">

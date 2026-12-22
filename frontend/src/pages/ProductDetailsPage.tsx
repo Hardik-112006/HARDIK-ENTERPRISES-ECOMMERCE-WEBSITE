@@ -6,6 +6,7 @@ import { SeoHead } from '../components/SeoHead';
 import { useCart } from '../context/CartContext';
 import { useLanguage } from '../context/LanguageContext';
 import { translateCatalogText } from '../i18n/translations';
+import { getProductImageSrcSet } from '../utils/imageSeo';
 import type { Product, ProductImage, ProductVariant } from '../types';
 
 const COLOUR_SWATCH_MAP: Record<string, string> = {
@@ -78,8 +79,17 @@ export const ProductDetailsPage: React.FC = () => {
   const uniqueSizes = useMemo(() => [...new Set(variants.map((v) => v.size))], [variants]);
   const uniqueColours = useMemo(() => [...new Set(variants.map((v) => v.colour))], [variants]);
 
+  const findImageForColour = (colour: string) => {
+    const lc = colour.toLowerCase();
+    return (
+      images.find((im) => im.colour?.toLowerCase() === lc) ||
+      (lc === 'navy blue' ? images.find((im) => im.colour?.toLowerCase() === 'dark blue') : undefined) ||
+      (lc === 'dark blue' ? images.find((im) => im.colour?.toLowerCase() === 'navy blue') : undefined)
+    );
+  };
+
   const syncImageForColour = (colour: string) => {
-    const match = images.find((im) => im.colour?.toLowerCase() === colour.toLowerCase());
+    const match = findImageForColour(colour);
     if (match) {
       setActiveImage(match);
       setImgError(false);
@@ -173,7 +183,7 @@ export const ProductDetailsPage: React.FC = () => {
   const hasExactColourPhoto =
     !selectedVariant ||
     images.length === 0 ||
-    images.some((im) => im.colour?.toLowerCase() === selectedVariant.colour.toLowerCase());
+    Boolean(findImageForColour(selectedVariant.colour));
 
   return (
     <div className="bg-white/40 py-10">
@@ -240,11 +250,15 @@ export const ProductDetailsPage: React.FC = () => {
                 <>
                   <img
                     src={mainImageUrl}
+                    srcSet={getProductImageSrcSet(mainImageUrl)}
+                    sizes="(max-width: 1024px) 100vw, 50vw"
                     alt={mainImageAlt}
+                    title={mainImageAlt}
                     width={800}
                     height={640}
+                    fetchPriority="high"
                     onError={() => setImgError(true)}
-                    className="aspect-[5/4] w-full cursor-zoom-in object-cover"
+                    className="aspect-[5/4] w-full cursor-zoom-in bg-white object-contain p-3"
                     onClick={() => setZoomOpen(true)}
                   />
                   <button
@@ -289,11 +303,13 @@ export const ProductDetailsPage: React.FC = () => {
                     >
                       <img
                         src={img.image_url}
+                        srcSet={getProductImageSrcSet(img.image_url)}
+                        sizes="80px"
                         alt={img.image_alt}
                         width={80}
                         height={64}
                         loading="lazy"
-                        className="h-16 w-20 object-cover"
+                        className="h-16 w-20 bg-white object-contain p-1"
                       />
                     </button>
                   );

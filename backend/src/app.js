@@ -11,6 +11,9 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 
 export function createApp() {
   const app = express();
+  if (env.nodeEnv === 'production') {
+    app.set('trust proxy', 1);
+  }
 
   app.use(helmet());
   const allowedOrigins = new Set(

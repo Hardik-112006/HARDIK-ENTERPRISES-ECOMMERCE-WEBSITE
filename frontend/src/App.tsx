@@ -19,6 +19,7 @@ import { ContactPage } from './pages/ContactPage';
 import { GuidesPage } from './pages/GuidesPage';
 import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
 import { TermsPage } from './pages/TermsPage';
+import { NotFoundPage } from './pages/NotFoundPage';
 
 export const App: React.FC = () => {
   return (
@@ -138,6 +139,14 @@ export const App: React.FC = () => {
               <ProtectedAdminRoute>
                 <AdminDashboardPage />
               </ProtectedAdminRoute>
+            }
+          />
+          <Route
+            path="*"
+            element={
+              <Layout>
+                <NotFoundPage />
+              </Layout>
             }
           />
         </Routes>
