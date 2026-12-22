@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Mail, MapPin, MessageCircle, Phone, Send } from 'lucide-react';
 import { fetchPublicSettings } from '../api/client';
+import { SeoHead } from '../components/SeoHead';
 import { useLanguage } from '../context/LanguageContext';
 import type { SiteSettings } from '../types';
 
@@ -32,6 +33,11 @@ export const ContactPage: React.FC = () => {
 
   return (
     <div className="bg-[#F8FAFA]/35 py-14">
+      <SeoHead
+        title="Contact Hardik Enterprises | Medical Aprons & Wholesale Enquiries"
+        description="Contact Hardik Enterprises at +91 87562 63490 or surabhaitalwar1979@gmail.com for medical aprons, hospital uniforms, and bulk linen quotes."
+        canonicalPath="/contact"
+      />
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <h1 className="mb-3 font-heading text-3xl font-bold text-[#243B3B] sm:text-4xl">{t.contact.title}</h1>
         <p className="mb-10 text-sm text-[#647878] sm:text-base">{t.contact.subtitle}</p>

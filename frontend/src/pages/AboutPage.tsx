@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, Factory, ShieldCheck, Users } from 'lucide-react';
+import { SeoHead } from '../components/SeoHead';
 import { useLanguage } from '../context/LanguageContext';
 
 export const AboutPage: React.FC = () => {
@@ -8,6 +9,11 @@ export const AboutPage: React.FC = () => {
 
   return (
     <div className="bg-white/40 py-14">
+      <SeoHead
+        title="About Hardik Enterprises | Medical Apparel & Hospital Linen Supplier"
+        description="Learn about Hardik Enterprises—supplying cotton & T/C medical aprons, OT scrub suits, and hospital bedsheets across India."
+        canonicalPath="/about"
+      />
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <span className="mb-3 inline-block rounded-full bg-[#E0F0F0] px-3 py-1 text-xs font-semibold text-[#208080]">
           {t.about.badge}

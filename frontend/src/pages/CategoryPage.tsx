@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { fetchCategoryBySlug } from '../api/client';
 import { ProductCard } from '../components/ProductCard';
+import { SeoHead } from '../components/SeoHead';
 import { useLanguage } from '../context/LanguageContext';
 import { translateCatalogText } from '../i18n/translations';
 import type { Category, Product } from '../types';
@@ -41,6 +42,22 @@ export const CategoryPage: React.FC = () => {
 
   return (
     <div className="bg-[#F8FAFA]/35 py-12">
+      {category && (
+        <SeoHead
+          title={`${category.name} — Medical & Hospital Supplies | Hardik Enterprises`}
+          description={`Shop ${category.name} at Hardik Enterprises. Explore ${products.length} active products with transparent INR pricing and bulk order support.`}
+          canonicalPath={`/categories/${category.slug}`}
+          jsonLd={{
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: `${window.location.origin}/` },
+              { '@type': 'ListItem', position: 2, name: 'Shop', item: `${window.location.origin}/shop` },
+              { '@type': 'ListItem', position: 3, name: category.name, item: `${window.location.origin}/categories/${category.slug}` },
+            ],
+          }}
+        />
+      )}
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Link to="/shop" className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-[#208080] hover:underline">
           <ArrowLeft className="h-4 w-4" />

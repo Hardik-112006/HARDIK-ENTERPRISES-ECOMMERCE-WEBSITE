@@ -57,6 +57,7 @@ export const Footer: React.FC = () => {
             <ul className="space-y-2 text-sm">
               <li><Link to="/shop" className="text-[#647878] hover:text-[#208080]">{t.footer.allProducts}</Link></li>
               <li><Link to="/bulk-orders" className="text-[#647878] hover:text-[#208080]">{t.footer.bulkQuotes}</Link></li>
+              <li><Link to="/guides" className="text-[#647878] hover:text-[#208080]">Buying Guides</Link></li>
               <li><Link to="/about" className="text-[#647878] hover:text-[#208080]">{t.footer.aboutUs}</Link></li>
               <li><Link to="/contact" className="text-[#647878] hover:text-[#208080]">{t.footer.contactUs}</Link></li>
               <li><Link to="/privacy-policy" className="text-[#647878] hover:text-[#208080]">{t.footer.privacy}</Link></li>

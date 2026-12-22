@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Minus, PackageCheck, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { SeoHead } from '../components/SeoHead';
 import { useLanguage } from '../context/LanguageContext';
 import { translateCatalogText } from '../i18n/translations';
 
@@ -12,6 +13,7 @@ export const CartPage: React.FC = () => {
   if (items.length === 0) {
     return (
       <div className="bg-[#F8FAFA]/35 py-16">
+        <SeoHead title="My Cart | Hardik Enterprises" description="Review your selected medical apparel items." noindex />
         <div className="mx-auto max-w-2xl px-4 text-center">
           <div className="medical-card p-10">
             <ShoppingBag className="mx-auto mb-4 h-12 w-12 text-[#30B0C0]" />
@@ -29,6 +31,7 @@ export const CartPage: React.FC = () => {
 
   return (
     <div className="bg-[#F8FAFA]/35 py-10">
+      <SeoHead title="My Cart | Hardik Enterprises" description="Review your selected medical apparel items." noindex />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <h1 className="mb-2 font-heading text-3xl font-bold text-[#243B3B]">{t.cart.title}</h1>
         <p className="mb-8 text-sm text-[#647878]">{t.cart.subtitle}</p>

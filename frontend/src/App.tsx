@@ -16,6 +16,7 @@ import { CheckoutPage } from './pages/CheckoutPage';
 import { BulkOrdersPage } from './pages/BulkOrdersPage';
 import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
+import { GuidesPage } from './pages/GuidesPage';
 import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
 import { TermsPage } from './pages/TermsPage';
 
@@ -95,6 +96,22 @@ export const App: React.FC = () => {
             element={
               <Layout>
                 <ContactPage />
+              </Layout>
+            }
+          />
+          <Route
+            path="/guides"
+            element={
+              <Layout>
+                <GuidesPage />
+              </Layout>
+            }
+          />
+          <Route
+            path="/guides/:slug"
+            element={
+              <Layout>
+                <GuidesPage />
               </Layout>
             }
           />

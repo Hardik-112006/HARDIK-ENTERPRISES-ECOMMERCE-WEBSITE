@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, ExternalLink, Loader2, MessageCircle, ShieldCheck } from 'lucide-react';
 import { submitEnquiry } from '../api/client';
+import { SeoHead } from '../components/SeoHead';
 import { useCart } from '../context/CartContext';
 import { useLanguage } from '../context/LanguageContext';
 import { translateCatalogText } from '../i18n/translations';
@@ -149,6 +150,7 @@ export const CheckoutPage: React.FC = () => {
 
   return (
     <div className="bg-[#F8FAFA]/35 py-10">
+      <SeoHead title="Checkout | Hardik Enterprises" description="Submit your medical apparel order request." noindex />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Link to="/cart" className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-[#208080] hover:underline">
           <ArrowLeft className="h-4 w-4" />

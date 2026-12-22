@@ -15,6 +15,7 @@ import { CategoryCard } from '../components/CategoryCard';
 import { ErrorMessage } from '../components/ErrorMessage';
 import { CategoryGridSkeleton, ProductGridSkeleton } from '../components/LoadingSkeleton';
 import { ProductCard } from '../components/ProductCard';
+import { SeoHead } from '../components/SeoHead';
 import { useLanguage } from '../context/LanguageContext';
 import type { Category, Product } from '../types';
 
@@ -51,8 +52,36 @@ export const HomePage: React.FC = () => {
     };
   }, []);
 
+  const homeJsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: 'Hardik Enterprises',
+      url: window.location.origin,
+      telephone: '+91 87562 63490',
+      email: 'surabhaitalwar1979@gmail.com',
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'Hardik Enterprises',
+      url: window.location.origin,
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: `${window.location.origin}/shop?q={search_term_string}`,
+        'query-input': 'required name=search_term_string',
+      },
+    },
+  ];
+
   return (
     <div>
+      <SeoHead
+        title="Hardik Enterprises | Medical Aprons & Hospital Supplies"
+        description="Explore quality medical aprons, hospital uniforms, scrubs, bedsheets and healthcare textiles at Hardik Enterprises. Discover our product collection."
+        canonicalPath="/"
+        jsonLd={homeJsonLd}
+      />
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-gradient-to-b from-[#F8FAFA]/40 to-white/35 py-16 sm:py-24">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">

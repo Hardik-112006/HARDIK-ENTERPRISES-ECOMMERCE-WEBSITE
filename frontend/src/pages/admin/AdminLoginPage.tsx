@@ -3,6 +3,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { Lock, Loader2, Stethoscope } from 'lucide-react';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import { HospitalBackground } from '../../components/HospitalBackground';
+import { SeoHead } from '../../components/SeoHead';
 
 export const AdminLoginPage: React.FC = () => {
   const { admin, login } = useAdminAuth();
@@ -32,6 +33,7 @@ export const AdminLoginPage: React.FC = () => {
 
   return (
     <div className="relative flex min-h-screen items-center justify-center bg-[#F8FAFA]/35 px-4 py-12">
+      <SeoHead title="Admin Login | Hardik Enterprises" description="Private admin portal." noindex />
       <HospitalBackground />
       <div className="medical-card w-full max-w-md p-8">
         <div className="mb-6 text-center">

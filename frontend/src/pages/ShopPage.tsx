@@ -6,6 +6,7 @@ import { ErrorMessage } from '../components/ErrorMessage';
 import { ProductGridSkeleton } from '../components/LoadingSkeleton';
 import { ProductCard } from '../components/ProductCard';
 import { ProductFilters, type FilterDraft } from '../components/ProductFilters';
+import { SeoHead } from '../components/SeoHead';
 import { useLanguage } from '../context/LanguageContext';
 import type { Category, Product } from '../types';
 
@@ -137,6 +138,11 @@ export const ShopPage: React.FC = () => {
 
   return (
     <div className="bg-[#F8FAFA]/35 py-10">
+      <SeoHead
+        title="Shop Medical Aprons, Scrubs & Hospital Linen | Hardik Enterprises"
+        description="Browse cotton and T/C medical aprons, OT scrub suits, hospital bedsheets, and healthcare textiles with transparent INR pricing."
+        canonicalPath="/shop"
+      />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">

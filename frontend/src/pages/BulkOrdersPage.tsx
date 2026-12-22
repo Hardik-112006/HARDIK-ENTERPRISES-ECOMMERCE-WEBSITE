@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, ExternalLink, Loader2, MessageCircle } from 'lucide-react';
 import { fetchProducts, submitEnquiry } from '../api/client';
+import { SeoHead } from '../components/SeoHead';
 import { useLanguage } from '../context/LanguageContext';
 import { translateCatalogText } from '../i18n/translations';
 import type { EnquiryResult, Product } from '../types';
@@ -119,6 +120,11 @@ export const BulkOrdersPage: React.FC = () => {
 
   return (
     <div className="bg-[#F8FAFA]/35 py-12">
+      <SeoHead
+        title="Bulk Orders & Wholesale Medical Aprons | Hardik Enterprises"
+        description="Request wholesale quotations for medical aprons, OT scrub suits, and hospital bedsheets for hospitals, clinics, and institutions."
+        canonicalPath="/bulk-orders"
+      />
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
         <h1 className="mb-2 font-heading text-3xl font-bold text-[#243B3B]">{t.bulk.title}</h1>
         <p className="mb-8 text-sm text-[#647878]">{t.bulk.subtitle}</p>

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Check, ChevronRight, Minus, PackageCheck, Plus, ShoppingBag } from 'lucide-react';
 import { fetchProductBySlug } from '../api/client';
+import { SeoHead } from '../components/SeoHead';
 import { useCart } from '../context/CartContext';
 import { useLanguage } from '../context/LanguageContext';
 import { translateCatalogText } from '../i18n/translations';
@@ -123,9 +124,48 @@ export const ProductDetailsPage: React.FC = () => {
 
   const displayName = translateCatalogText(product.name, lang);
   const displayCategory = translateCatalogText(product.category_name, lang);
+  const productUrl = `${window.location.origin}/products/${product.slug}`;
+  const productMetaTitle = `${product.name}${product.fabric_details ? ` (${product.fabric_details})` : ''} - ${product.sku} | Hardik Enterprises`;
+  const productMetaDesc = `Buy ${product.name} (${product.sku}) at ₹${Number(product.price).toFixed(2)}. ${[product.short_description, product.category_name].filter(Boolean).join(' · ')}.`;
 
   return (
     <div className="bg-white/40 py-10">
+      <SeoHead
+        title={productMetaTitle}
+        description={productMetaDesc}
+        canonicalPath={`/products/${product.slug}`}
+        ogType="product"
+        jsonLd={[
+          {
+            '@context': 'https://schema.org',
+            '@type': 'Product',
+            name: product.name,
+            sku: product.sku,
+            description: productMetaDesc,
+            category: product.category_name || 'Medical Apparel',
+            brand: { '@type': 'Brand', name: 'Hardik Enterprises' },
+            offers: {
+              '@type': 'Offer',
+              url: productUrl,
+              priceCurrency: 'INR',
+              price: Number(product.price).toFixed(2),
+              availability: 'https://schema.org/InStock',
+            },
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: `${window.location.origin}/` },
+              { '@type': 'ListItem', position: 2, name: 'Shop', item: `${window.location.origin}/shop` },
+              ...(product.category_slug
+                ? [{ '@type': 'ListItem', position: 3, name: product.category_name, item: `${window.location.origin}/categories/${product.category_slug}` }]
+                : []),
+              { '@type': 'ListItem', position: product.category_slug ? 4 : 3, name: product.name, item: productUrl },
+            ],
+          },
+        ]}
+      />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <nav aria-label="Breadcrumb" className="mb-8 flex flex-wrap items-center gap-2 text-xs text-[#647878]">
           <Link to="/" className="hover:text-[#208080]">{t.common.home}</Link>
