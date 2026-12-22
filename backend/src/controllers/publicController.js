@@ -83,16 +83,30 @@ export async function getCategoryBySlug(req, res) {
       'Prices exclude applicable GST unless stated' AS gst_note,
       pc.category_name AS category_name,
       ${CATEGORY_SLUG_EXPR} AS category_slug,
+      COALESCE(pi.image_url, NULL) AS image_url_resolved,
+      pi.image_alt AS image_alt,
       100 AS total_stock,
       GREATEST(1, COALESCE(array_length(p.size_options, 1), 1) * COALESCE(array_length(p.color_options, 1), 1))::int AS available_variant_count
     FROM products p
     JOIN product_categories pc ON pc.category_id = p.category_id
+    LEFT JOIN LATERAL (
+      SELECT image_url, image_alt
+      FROM product_images
+      WHERE product_id = p.product_id
+      ORDER BY is_primary DESC, display_order ASC, image_id ASC
+      LIMIT 1
+    ) pi ON TRUE
     WHERE p.category_id = $1 AND p.is_active = TRUE
     ORDER BY p.product_id ASC`,
     [category.id]
   );
 
-  res.json({ category, products: productsRes.rows });
+  const mappedProducts = productsRes.rows.map((r) => ({
+    ...r,
+    image_url: r.image_url_resolved || r.image_url,
+  }));
+
+  res.json({ category, products: mappedProducts });
 }
 
 export async function listProducts(req, res) {
@@ -196,10 +210,19 @@ export async function listProducts(req, res) {
       p.created_at,
       pc.category_name AS category_name,
       ${CATEGORY_SLUG_EXPR} AS category_slug,
+      pi.image_url AS image_url_resolved,
+      pi.image_alt AS image_alt,
       100 AS total_stock,
       GREATEST(1, COALESCE(array_length(p.size_options, 1), 1) * COALESCE(array_length(p.color_options, 1), 1))::int AS available_variant_count
     FROM products p
     JOIN product_categories pc ON pc.category_id = p.category_id
+    LEFT JOIN LATERAL (
+      SELECT image_url, image_alt
+      FROM product_images
+      WHERE product_id = p.product_id
+      ORDER BY is_primary DESC, display_order ASC, image_id ASC
+      LIMIT 1
+    ) pi ON TRUE
     ${whereSql}
   `;
 
@@ -220,7 +243,7 @@ export async function listProducts(req, res) {
   ]);
 
   res.json({
-    products: dataRes.rows,
+    products: dataRes.rows.map((r) => ({ ...r, image_url: r.image_url_resolved || r.image_url })),
     facets: {
       sizes: facetsRes.rows[0]?.sizes || [],
       colours: facetsRes.rows[0]?.colours || [],
@@ -302,9 +325,22 @@ export async function getProductBySlugOrId(req, res) {
     }
   }
 
+  const imagesRes = await pool.query(
+    `SELECT image_id, product_id, image_url, image_alt, image_type, colour, is_primary, display_order, image_source, usage_license
+     FROM product_images
+     WHERE product_id = $1
+     ORDER BY is_primary DESC, display_order ASC, image_id ASC`,
+    [product.id]
+  );
+
+  const primaryImg = imagesRes.rows[0] || null;
+
   res.json({
     product: {
       ...product,
+      image_url: primaryImg?.image_url || product.image_url,
+      image_alt: primaryImg?.image_alt || null,
+      images: imagesRes.rows,
       variants,
     },
   });

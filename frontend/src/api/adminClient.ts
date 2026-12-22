@@ -77,6 +77,25 @@ export async function adminDeleteVariant(variantId: number): Promise<void> {
   await apiClient.delete(`/admin/variants/${variantId}`);
 }
 
+export async function adminFetchProductImages(productId: number) {
+  const { data } = await apiClient.get(`/admin/products/${productId}/images`);
+  return data.images;
+}
+
+export async function adminCreateProductImage(productId: number, payload: any) {
+  const { data } = await apiClient.post(`/admin/products/${productId}/images`, payload);
+  return data.image;
+}
+
+export async function adminUpdateProductImage(imageId: number, payload: any) {
+  const { data } = await apiClient.put(`/admin/images/${imageId}`, payload);
+  return data.image;
+}
+
+export async function adminDeleteProductImage(imageId: number): Promise<void> {
+  await apiClient.delete(`/admin/images/${imageId}`);
+}
+
 export async function adminFetchSettings(): Promise<SiteSettings | null> {
   const { data } = await apiClient.get<{ settings: SiteSettings | null }>('/admin/settings');
   return data.settings;

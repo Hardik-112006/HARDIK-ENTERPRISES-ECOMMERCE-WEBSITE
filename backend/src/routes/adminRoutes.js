@@ -6,15 +6,19 @@ import { getAdminMe, loginAdmin, logoutAdmin } from '../controllers/adminAuthCon
 import {
   adminCreateCategory,
   adminCreateProduct,
+  adminCreateProductImage,
   adminCreateVariant,
   adminDeleteProduct,
+  adminDeleteProductImage,
   adminDeleteVariant,
   adminGetSettings,
   adminListCategories,
+  adminListProductImages,
   adminListProducts,
   adminListVariants,
   adminUpdateCategory,
   adminUpdateProduct,
+  adminUpdateProductImage,
   adminUpdateSettings,
   adminUpdateVariant,
 } from '../controllers/adminCatalogController.js';
@@ -52,6 +56,12 @@ router.get('/products/:productId/variants', requireAdmin, asyncHandler(adminList
 router.post('/products/:productId/variants', requireAdmin, asyncHandler(adminCreateVariant));
 router.put('/variants/:variantId', requireAdmin, asyncHandler(adminUpdateVariant));
 router.delete('/variants/:variantId', requireAdmin, asyncHandler(adminDeleteVariant));
+
+// Product Images
+router.get('/products/:productId/images', requireAdmin, asyncHandler(adminListProductImages));
+router.post('/products/:productId/images', requireAdmin, asyncHandler(adminCreateProductImage));
+router.put('/images/:imageId', requireAdmin, asyncHandler(adminUpdateProductImage));
+router.delete('/images/:imageId', requireAdmin, asyncHandler(adminDeleteProductImage));
 
 // Categories
 router.get('/categories', requireAdmin, asyncHandler(adminListCategories));

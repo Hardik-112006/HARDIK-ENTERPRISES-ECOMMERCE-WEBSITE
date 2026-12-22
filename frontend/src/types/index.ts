@@ -16,6 +16,19 @@ export interface ProductVariant {
   is_available: boolean;
 }
 
+export interface ProductImage {
+  image_id: number;
+  product_id: number;
+  image_url: string;
+  image_alt: string;
+  image_type: string;
+  colour: string | null;
+  is_primary: boolean;
+  display_order: number;
+  image_source: string | null;
+  usage_license: string | null;
+}
+
 export interface Product {
   id: number;
   category_id: number;
@@ -27,6 +40,8 @@ export interface Product {
   price: number;
   currency: string;
   image_url: string | null;
+  image_alt?: string | null;
+  images?: ProductImage[];
   gallery_urls?: string[];
   fabric_details?: string | null;
   wash_care?: string | null;

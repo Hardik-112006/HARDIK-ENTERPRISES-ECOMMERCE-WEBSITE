@@ -34,7 +34,7 @@ describe('Technical SEO — Sitemap, Robots & Googlebot Prerender', () => {
     const res = await request(app).get('/sitemap.xml');
     assert.equal(res.status, 200);
     assert.match(res.headers['content-type'], /application\/xml/);
-    assert.ok(res.text.includes('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'));
+    assert.ok(res.text.includes('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'));
     assert.ok(res.text.includes('/categories/aprons</loc>'));
     assert.ok(res.text.includes('/products/he-apr-001</loc>'));
     assert.ok(res.text.includes('/guides/how-to-choose-medical-apron</loc>'));

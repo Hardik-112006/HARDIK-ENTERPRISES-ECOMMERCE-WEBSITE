@@ -16,14 +16,17 @@ import { useAdminAuth } from '../../context/AdminAuthContext';
 import {
   adminCreateCategory,
   adminCreateProduct,
+  adminCreateProductImage,
   adminCreateVariant,
   adminDeactivateProduct,
+  adminDeleteProductImage,
   adminDeleteVariant,
   adminFetchCategories,
   adminFetchCustomers,
   adminFetchDashboard,
   adminFetchEnquiries,
   adminFetchEnquiryDetail,
+  adminFetchProductImages,
   adminFetchProducts,
   adminFetchQuotation,
   adminFetchSettings,
@@ -33,6 +36,7 @@ import {
   adminUpdateCategory,
   adminUpdateEnquiryStatus,
   adminUpdateProduct,
+  adminUpdateProductImage,
   adminUpdateSettings,
   adminUpdateVariant,
   getEnquiriesCsvUrl,
@@ -42,7 +46,7 @@ import { QuotationModal } from '../../components/admin/QuotationModal';
 import { HospitalBackground } from '../../components/HospitalBackground';
 import type { Category, Product, ProductVariant, SiteSettings } from '../../types';
 
-export type AdminTab = 'overview' | 'products' | 'categories' | 'inventory' | 'enquiries' | 'customers' | 'reports' | 'settings';
+export type AdminTab = 'overview' | 'products' | 'images' | 'categories' | 'inventory' | 'enquiries' | 'customers' | 'reports' | 'settings';
 
 export const AdminDashboardPage: React.FC = () => {
   const { admin, logout } = useAdminAuth();
@@ -82,10 +86,21 @@ export const AdminDashboardPage: React.FC = () => {
   const [catName, setCatName] = useState('');
   const [catDesc, setCatDesc] = useState('');
 
-  // Variant management
+  // Variant & Image management
   const [selectedVariantProductId, setSelectedVariantProductId] = useState<number>(0);
   const [variants, setVariants] = useState<ProductVariant[]>([]);
   const [varForm, setVarForm] = useState({ size: 'M', colour: 'Teal', stock_quantity: 25, is_available: true });
+  const [productImages, setProductImages] = useState<any[]>([]);
+  const [imgForm, setImgForm] = useState({
+    image_url: '',
+    image_alt: '',
+    colour: '',
+    image_type: 'primary',
+    is_primary: true,
+    display_order: 0,
+    image_source: '',
+    usage_license: '',
+  });
 
   // Enquiries, Customers & Reports
   const [dashboardStats, setDashboardStats] = useState<any>(null);
@@ -132,6 +147,7 @@ export const AdminDashboardPage: React.FC = () => {
   useEffect(() => {
     if (selectedVariantProductId > 0) {
       adminFetchVariants(selectedVariantProductId).then(setVariants).catch(() => setVariants([]));
+      adminFetchProductImages(selectedVariantProductId).then(setProductImages).catch(() => setProductImages([]));
     }
   }, [selectedVariantProductId]);
 
@@ -213,6 +229,7 @@ export const AdminDashboardPage: React.FC = () => {
   const navItems: Array<{ id: AdminTab; label: string; icon: React.ReactNode }> = [
     { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="h-4 w-4" /> },
     { id: 'products', label: 'Products', icon: <Package className="h-4 w-4" /> },
+    { id: 'images', label: 'Product Images', icon: <Package className="h-4 w-4" /> },
     { id: 'categories', label: 'Categories', icon: <FolderTree className="h-4 w-4" /> },
     { id: 'inventory', label: 'Variants & Stock', icon: <Boxes className="h-4 w-4" /> },
     { id: 'enquiries', label: 'Enquiries', icon: <ClipboardList className="h-4 w-4" /> },
@@ -565,6 +582,156 @@ export const AdminDashboardPage: React.FC = () => {
                     ))}
                   </tbody>
                 </table>
+              </div>
+            </div>
+          )}
+
+          {tab === 'images' && (
+            <div className="space-y-6">
+              <div className="medical-card p-6">
+                <h2 className="mb-3 font-heading text-lg font-semibold text-[#243B3B]">
+                  Product Image &amp; Colour Gallery Management
+                </h2>
+                <label className="mb-2 block text-xs font-semibold uppercase text-[#243B3B]">
+                  Select Product
+                </label>
+                <select
+                  value={selectedVariantProductId}
+                  onChange={(e) => setSelectedVariantProductId(Number(e.target.value))}
+                  className="medical-input mb-5"
+                >
+                  {products.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name} ({p.sku})
+                    </option>
+                  ))}
+                </select>
+
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    if (!selectedVariantProductId) return;
+                    try {
+                      await adminCreateProductImage(selectedVariantProductId, imgForm);
+                      setImgForm({
+                        image_url: '',
+                        image_alt: '',
+                        colour: '',
+                        image_type: 'primary',
+                        is_primary: false,
+                        display_order: 0,
+                        image_source: '',
+                        usage_license: '',
+                      });
+                      setProductImages(await adminFetchProductImages(selectedVariantProductId));
+                      notify('Product image added.');
+                    } catch (err: any) {
+                      setErrorMsg(err?.response?.data?.message || 'Failed to add image.');
+                    }
+                  }}
+                  className="grid gap-3 sm:grid-cols-3"
+                >
+                  <input
+                    type="text"
+                    required
+                    placeholder="Image URL (e.g. /images/products/...webp)"
+                    value={imgForm.image_url}
+                    onChange={(e) => setImgForm({ ...imgForm, image_url: e.target.value })}
+                    className="medical-input"
+                  />
+                  <input
+                    type="text"
+                    required
+                    placeholder="Descriptive SEO Alt Text"
+                    value={imgForm.image_alt}
+                    onChange={(e) => setImgForm({ ...imgForm, image_alt: e.target.value })}
+                    className="medical-input"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Colour (e.g. White, Green, Blue)"
+                    value={imgForm.colour}
+                    onChange={(e) => setImgForm({ ...imgForm, colour: e.target.value })}
+                    className="medical-input"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Source (e.g. Wikimedia Commons)"
+                    value={imgForm.image_source}
+                    onChange={(e) => setImgForm({ ...imgForm, image_source: e.target.value })}
+                    className="medical-input"
+                  />
+                  <input
+                    type="text"
+                    placeholder="License (e.g. CC BY-SA 3.0)"
+                    value={imgForm.usage_license}
+                    onChange={(e) => setImgForm({ ...imgForm, usage_license: e.target.value })}
+                    className="medical-input"
+                  />
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="flex items-center gap-1.5 text-xs font-medium text-[#243B3B]">
+                      <input
+                        type="checkbox"
+                        checked={imgForm.is_primary}
+                        onChange={(e) => setImgForm({ ...imgForm, is_primary: e.target.checked })}
+                      />
+                      Primary
+                    </label>
+                    <button type="submit" className="btn-primary px-4 py-2 text-xs">
+                      Add Image
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <div className="medical-card divide-y divide-[#E8EEEE] p-5">
+                {productImages.length === 0 ? (
+                  <p className="text-xs text-[#647878]">No images mapped to this product yet.</p>
+                ) : (
+                  productImages.map((im) => (
+                    <div key={im.image_id} className="flex flex-wrap items-center justify-between gap-4 py-3 text-xs">
+                      <div className="flex items-center gap-3">
+                        <img src={im.image_url} alt={im.image_alt} className="h-14 w-16 rounded-lg border border-[#E8EEEE] object-cover" />
+                        <div>
+                          <p className="font-semibold text-[#243B3B]">{im.image_alt}</p>
+                          <p className="text-[11px] text-[#647878]">
+                            Colour: <strong>{im.colour || 'Any'}</strong> | Order: {im.display_order} | Source: {im.image_source || '—'} ({im.usage_license || '—'})
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {im.is_primary ? (
+                          <span className="rounded-full bg-[#E0F0F0] px-2.5 py-1 text-[11px] font-semibold text-[#208080]">
+                            Primary
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              await adminUpdateProductImage(im.image_id, { is_primary: true });
+                              setProductImages(await adminFetchProductImages(selectedVariantProductId));
+                              notify('Primary image updated.');
+                            }}
+                            className="btn-secondary px-3 py-1 text-xs"
+                          >
+                            Set Primary
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await adminDeleteProductImage(im.image_id);
+                            setProductImages(await adminFetchProductImages(selectedVariantProductId));
+                            notify('Image deleted.');
+                          }}
+                          className="rounded-xl border border-red-200 px-3 py-1 text-xs text-red-600 hover:bg-red-50"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
           )}

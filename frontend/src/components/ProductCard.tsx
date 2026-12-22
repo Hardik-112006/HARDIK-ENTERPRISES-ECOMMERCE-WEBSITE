@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, PackageCheck } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
@@ -11,6 +11,7 @@ interface ProductCardProps {
 
 export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const { lang, t } = useLanguage();
+  const [imgError, setImgError] = useState(false);
   const inStock = (product.total_stock ?? 0) > 0 && (product.available_variant_count ?? 1) > 0;
   const displayName = translateCatalogText(product.name, lang);
   const displayCategory = translateCatalogText(product.category_name, lang) || 'Medical Apparel';
@@ -18,12 +19,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   return (
     <article className="medical-card group flex flex-col overflow-hidden transition-transform duration-200 hover:-translate-y-0.5">
       <Link to={`/products/${product.slug}`} className="relative block aspect-[5/4] overflow-hidden bg-[#F8FAFA]">
-        {product.image_url ? (
+        {product.image_url && !imgError ? (
           <img
             src={product.image_url}
-            alt={displayName}
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            alt={product.image_alt || `${displayName} (${product.sku})`}
+            width={800}
+            height={640}
             loading="lazy"
+            decoding="async"
+            onError={() => setImgError(true)}
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#F8FAFA] to-[#E0F0F0]/50 p-8 text-center">

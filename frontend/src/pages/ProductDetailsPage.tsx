@@ -1,12 +1,25 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Check, ChevronRight, Minus, PackageCheck, Plus, ShoppingBag } from 'lucide-react';
+import { Check, ChevronRight, Maximize2, Minus, PackageCheck, Plus, ShoppingBag, X } from 'lucide-react';
 import { fetchProductBySlug } from '../api/client';
 import { SeoHead } from '../components/SeoHead';
 import { useCart } from '../context/CartContext';
 import { useLanguage } from '../context/LanguageContext';
 import { translateCatalogText } from '../i18n/translations';
-import type { Product, ProductVariant } from '../types';
+import type { Product, ProductImage, ProductVariant } from '../types';
+
+const COLOUR_SWATCH_MAP: Record<string, string> = {
+  white: '#FFFFFF',
+  green: '#2E8B57',
+  blue: '#2563EB',
+  'light blue': '#60A5FA',
+  'dark blue': '#1E3A8A',
+  'navy blue': '#172554',
+  maroon: '#800000',
+  red: '#DC2626',
+  pink: '#EC4899',
+  standard: '#30B0C0',
+};
 
 export const ProductDetailsPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -17,6 +30,9 @@ export const ProductDetailsPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
+  const [activeImage, setActiveImage] = useState<ProductImage | null>(null);
+  const [imgError, setImgError] = useState(false);
+  const [zoomOpen, setZoomOpen] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [addedFeedback, setAddedFeedback] = useState(false);
 
@@ -33,6 +49,15 @@ export const ProductDetailsPage: React.FC = () => {
         const firstAvailable =
           variants.find((v) => v.is_available && v.stock_quantity > 0) || variants[0] || null;
         setSelectedVariant(firstAvailable);
+
+        const imgs = data.images || [];
+        const matchedImg =
+          (firstAvailable &&
+            imgs.find((im) => im.colour?.toLowerCase() === firstAvailable.colour.toLowerCase())) ||
+          imgs[0] ||
+          null;
+        setActiveImage(matchedImg);
+        setImgError(false);
         setQuantity(Math.max(1, data.min_order_quantity || 1));
         setError(null);
       } catch {
@@ -49,15 +74,27 @@ export const ProductDetailsPage: React.FC = () => {
   }, [slug]);
 
   const variants = product?.variants || [];
+  const images = product?.images || [];
   const uniqueSizes = useMemo(() => [...new Set(variants.map((v) => v.size))], [variants]);
   const uniqueColours = useMemo(() => [...new Set(variants.map((v) => v.colour))], [variants]);
+
+  const syncImageForColour = (colour: string) => {
+    const match = images.find((im) => im.colour?.toLowerCase() === colour.toLowerCase());
+    if (match) {
+      setActiveImage(match);
+      setImgError(false);
+    }
+  };
 
   const handleSelectSize = (size: string) => {
     if (!variants.length) return;
     const match =
       variants.find((v) => v.size === size && v.colour === selectedVariant?.colour) ||
       variants.find((v) => v.size === size);
-    if (match) setSelectedVariant(match);
+    if (match) {
+      setSelectedVariant(match);
+      syncImageForColour(match.colour);
+    }
   };
 
   const handleSelectColour = (colour: string) => {
@@ -65,7 +102,10 @@ export const ProductDetailsPage: React.FC = () => {
     const match =
       variants.find((v) => v.colour === colour && v.size === selectedVariant?.size) ||
       variants.find((v) => v.colour === colour);
-    if (match) setSelectedVariant(match);
+    if (match) {
+      setSelectedVariant(match);
+      syncImageForColour(colour);
+    }
   };
 
   const isVariantSelectable = Boolean(
@@ -82,7 +122,7 @@ export const ProductDetailsPage: React.FC = () => {
       slug: product.slug,
       name: product.name,
       sku: product.sku,
-      imageUrl: product.image_url,
+      imageUrl: activeImage?.image_url || product.image_url,
       variantId: selectedVariant.id,
       size: selectedVariant.size,
       colour: selectedVariant.colour,
@@ -128,6 +168,13 @@ export const ProductDetailsPage: React.FC = () => {
   const productMetaTitle = `${product.name}${product.fabric_details ? ` (${product.fabric_details})` : ''} - ${product.sku} | Hardik Enterprises`;
   const productMetaDesc = `Buy ${product.name} (${product.sku}) at ₹${Number(product.price).toFixed(2)}. ${[product.short_description, product.category_name].filter(Boolean).join(' · ')}.`;
 
+  const mainImageUrl = activeImage?.image_url || product.image_url;
+  const mainImageAlt = activeImage?.image_alt || product.image_alt || `${displayName} (${product.sku})`;
+  const hasExactColourPhoto =
+    !selectedVariant ||
+    images.length === 0 ||
+    images.some((im) => im.colour?.toLowerCase() === selectedVariant.colour.toLowerCase());
+
   return (
     <div className="bg-white/40 py-10">
       <SeoHead
@@ -141,6 +188,7 @@ export const ProductDetailsPage: React.FC = () => {
             '@type': 'Product',
             name: product.name,
             sku: product.sku,
+            ...(mainImageUrl ? { image: mainImageUrl.startsWith('http') ? mainImageUrl : `${window.location.origin}${mainImageUrl}` } : {}),
             description: productMetaDesc,
             category: product.category_name || 'Medical Apparel',
             brand: { '@type': 'Brand', name: 'Hardik Enterprises' },
@@ -166,6 +214,7 @@ export const ProductDetailsPage: React.FC = () => {
           },
         ]}
       />
+
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <nav aria-label="Breadcrumb" className="mb-8 flex flex-wrap items-center gap-2 text-xs text-[#647878]">
           <Link to="/" className="hover:text-[#208080]">{t.common.home}</Link>
@@ -184,21 +233,77 @@ export const ProductDetailsPage: React.FC = () => {
         </nav>
 
         <div className="grid gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-6">
-            <div className="overflow-hidden rounded-[22px] border border-[#E8EEEE] bg-[#F8FAFA]">
-              {product.image_url ? (
-                <img src={product.image_url} alt={displayName} className="aspect-[4/3] w-full object-cover" />
+          {/* Gallery */}
+          <div className="space-y-4 lg:col-span-6">
+            <div className="relative overflow-hidden rounded-[22px] border border-[#E8EEEE] bg-white shadow-card">
+              {mainImageUrl && !imgError ? (
+                <>
+                  <img
+                    src={mainImageUrl}
+                    alt={mainImageAlt}
+                    width={800}
+                    height={640}
+                    onError={() => setImgError(true)}
+                    className="aspect-[5/4] w-full cursor-zoom-in object-cover"
+                    onClick={() => setZoomOpen(true)}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setZoomOpen(true)}
+                    aria-label="Zoom product image"
+                    className="absolute bottom-3 right-3 rounded-xl bg-white/90 p-2 text-[#243B3B] shadow-sm hover:bg-white"
+                  >
+                    <Maximize2 className="h-4 w-4" />
+                  </button>
+                </>
               ) : (
-                <div className="flex aspect-[4/3] flex-col items-center justify-center bg-gradient-to-br from-[#F8FAFA] to-[#E0F0F0]/60 p-10 text-center">
+                <div className="flex aspect-[5/4] flex-col items-center justify-center bg-gradient-to-br from-[#F8FAFA] to-[#E0F0F0]/60 p-10 text-center">
                   <PackageCheck className="mb-3 h-16 w-16 text-[#30B0C0]" />
                   <p className="font-heading text-base font-semibold text-[#208080]">{displayName}</p>
                   <p className="mt-1 text-xs text-[#647878]">SKU: {product.sku}</p>
                 </div>
               )}
             </div>
+
+            {!hasExactColourPhoto && selectedVariant && (
+              <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                Dedicated photo for <strong>{selectedVariant.colour}</strong> is pending; showing primary reference photograph.
+              </p>
+            )}
+
+            {images.length > 1 && (
+              <div className="flex flex-wrap gap-3">
+                {images.map((img) => {
+                  const isActive = activeImage?.image_id === img.image_id;
+                  return (
+                    <button
+                      key={img.image_id}
+                      type="button"
+                      onClick={() => {
+                        setActiveImage(img);
+                        setImgError(false);
+                      }}
+                      className={`overflow-hidden rounded-xl border-2 transition-all ${
+                        isActive ? 'border-[#30B0C0] ring-2 ring-[#30B0C0]/30' : 'border-[#E8EEEE] hover:border-[#30B0C0]/60'
+                      }`}
+                    >
+                      <img
+                        src={img.image_url}
+                        alt={img.image_alt}
+                        width={80}
+                        height={64}
+                        loading="lazy"
+                        className="h-16 w-20 object-cover"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
-          <div className="lg:col-span-6">
+          {/* Details */}
+          <div className="medical-card p-6 sm:p-8 lg:col-span-6">
             <div className="mb-2 flex flex-wrap items-center gap-3">
               <span className="rounded-full bg-[#E0F0F0] px-3 py-1 text-xs font-semibold text-[#208080]">
                 {displayCategory}
@@ -253,17 +358,22 @@ export const ProductDetailsPage: React.FC = () => {
                   <div className="flex flex-wrap gap-2">
                     {uniqueColours.map((colour) => {
                       const active = selectedVariant?.colour === colour;
+                      const swatchHex = COLOUR_SWATCH_MAP[colour.toLowerCase()] || '#CBD5E1';
                       return (
                         <button
                           key={colour}
                           type="button"
                           onClick={() => handleSelectColour(colour)}
-                          className={`rounded-xl border px-4 py-2 text-xs font-semibold transition-colors ${
+                          className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
                             active
                               ? 'border-[#30B0C0] bg-[#30B0C0] text-white'
                               : 'border-[#E8EEEE] bg-white text-[#243B3B] hover:border-[#30B0C0]'
                           }`}
                         >
+                          <span
+                            className="h-3.5 w-3.5 rounded-full border border-black/15"
+                            style={{ backgroundColor: swatchHex }}
+                          />
                           {colour}
                         </button>
                       );
@@ -347,13 +457,19 @@ export const ProductDetailsPage: React.FC = () => {
               </div>
             )}
 
-            {(product.fabric_details || product.wash_care || (product.min_order_quantity ?? 1) > 1) && (
+            {(product.fabric_details || product.short_description || product.wash_care || (product.min_order_quantity ?? 1) > 1) && (
               <div className="space-y-3 border-t border-[#E8EEEE] pt-6 text-sm">
                 <h2 className="font-heading text-base font-semibold text-[#243B3B]">{t.product.specsTitle}</h2>
                 {product.fabric_details && (
                   <div>
                     <span className="font-semibold text-[#243B3B]">{t.product.fabric}: </span>
                     <span className="text-[#647878]">{product.fabric_details}</span>
+                  </div>
+                )}
+                {product.short_description && (
+                  <div>
+                    <span className="font-semibold text-[#243B3B]">Details: </span>
+                    <span className="text-[#647878]">{product.short_description}</span>
                   </div>
                 )}
                 {product.wash_care && (
@@ -383,6 +499,28 @@ export const ProductDetailsPage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Zoom Lightbox Modal */}
+      {zoomOpen && mainImageUrl && (
+        <div
+          role="dialog"
+          aria-label="Image preview"
+          onClick={() => setZoomOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+        >
+          <div className="relative max-w-3xl" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              onClick={() => setZoomOpen(false)}
+              aria-label="Close preview"
+              className="absolute -right-3 -top-3 rounded-full bg-white p-2 text-[#243B3B] shadow-md"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <img src={mainImageUrl} alt={mainImageAlt} className="max-h-[85vh] rounded-2xl bg-white object-contain" />
+          </div>
+        </div>
+      )}
     </div>
   );
 };

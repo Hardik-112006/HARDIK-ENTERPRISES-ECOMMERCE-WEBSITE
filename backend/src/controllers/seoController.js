@@ -51,8 +51,14 @@ export async function getSitemapXml(_req, res) {
       ORDER BY pc.category_id ASC
     `),
     pool.query(`
-      SELECT ${PRODUCT_SLUG_EXPR} AS slug, p.updated_at, p.created_at
+      SELECT ${PRODUCT_SLUG_EXPR} AS slug, p.updated_at, p.created_at,
+             pi.image_url, pi.image_alt, p.product_name
       FROM products p
+      LEFT JOIN LATERAL (
+        SELECT image_url, image_alt FROM product_images
+        WHERE product_id = p.product_id
+        ORDER BY is_primary DESC, display_order ASC LIMIT 1
+      ) pi ON TRUE
       WHERE p.is_active = TRUE
       ORDER BY p.product_id ASC
     `),
@@ -92,12 +98,20 @@ export async function getSitemapXml(_req, res) {
   for (const p of prodsRes.rows) {
     const dt = p.updated_at || p.created_at;
     const lastmod = dt ? new Date(dt).toISOString().slice(0, 10) : '';
+    const imgLoc = p.image_url
+      ? p.image_url.startsWith('http')
+        ? p.image_url
+        : `${baseUrl}${p.image_url}`
+      : '';
+    const imgTag = imgLoc
+      ? `\n    <image:image>\n      <image:loc>${escapeXml(imgLoc)}</image:loc>\n      <image:title>${escapeXml(p.image_alt || p.product_name)}</image:title>\n    </image:image>`
+      : '';
     urls.push(
-      `  <url>\n    <loc>${escapeXml(`${baseUrl}/products/${p.slug}`)}</loc>${lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ''}\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`
+      `  <url>\n    <loc>${escapeXml(`${baseUrl}/products/${p.slug}`)}</loc>${lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ''}\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>${imgTag}\n  </url>`
     );
   }
 
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.join('\n')}\n</urlset>\n`;
 
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=1800');

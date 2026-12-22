@@ -383,3 +383,128 @@ export async function adminUpdateSettings(req, res) {
   );
   return res.json({ settings: upd.rows[0] });
 }
+
+// PRODUCT IMAGES
+const imageSchema = z.object({
+  image_url: z.string().trim().min(1),
+  image_alt: z.string().trim().min(2).max(240),
+  image_type: z.string().trim().max(40).default('primary'),
+  colour: z.string().trim().max(60).optional().nullable(),
+  is_primary: z.boolean().optional().default(false),
+  display_order: z.coerce.number().int().min(0).default(0),
+  image_source: z.string().trim().max(160).optional().nullable(),
+  usage_license: z.string().trim().max(160).optional().nullable(),
+});
+
+export async function adminListProductImages(req, res) {
+  const { productId } = req.params;
+  const result = await pool.query(
+    `SELECT * FROM product_images WHERE product_id = $1 ORDER BY is_primary DESC, display_order ASC, image_id ASC`,
+    [Number(productId)]
+  );
+  res.json({ images: result.rows });
+}
+
+export async function adminCreateProductImage(req, res) {
+  const { productId } = req.params;
+  const parsed = imageSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: 'VALIDATION_ERROR', message: parsed.error.issues[0]?.message });
+  }
+  const d = parsed.data;
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    if (d.is_primary) {
+      await client.query(`UPDATE product_images SET is_primary = FALSE WHERE product_id = $1`, [Number(productId)]);
+    }
+    const ins = await client.query(
+      `INSERT INTO product_images (product_id, image_url, image_alt, image_type, colour, is_primary, display_order, image_source, usage_license)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+       RETURNING *`,
+      [
+        Number(productId),
+        d.image_url,
+        d.image_alt,
+        d.image_type,
+        d.colour || null,
+        d.is_primary,
+        d.display_order,
+        d.image_source || null,
+        d.usage_license || null,
+      ]
+    );
+    await client.query('COMMIT');
+    return res.status(201).json({ image: ins.rows[0] });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    if (err.code === '23505') {
+      return res.status(409).json({ error: 'DUPLICATE_IMAGE', message: 'This image URL is already mapped to the product.' });
+    }
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+export async function adminUpdateProductImage(req, res) {
+  const { imageId } = req.params;
+  const parsed = imageSchema.partial().safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: 'VALIDATION_ERROR', message: parsed.error.issues[0]?.message });
+  }
+  const d = parsed.data;
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const existing = await client.query(`SELECT * FROM product_images WHERE image_id = $1`, [Number(imageId)]);
+    if (existing.rowCount === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'NOT_FOUND', message: 'Image not found.' });
+    }
+    const cur = existing.rows[0];
+    if (d.is_primary === true) {
+      await client.query(`UPDATE product_images SET is_primary = FALSE WHERE product_id = $1`, [cur.product_id]);
+    }
+    const upd = await client.query(
+      `UPDATE product_images
+       SET image_url = COALESCE($1, image_url),
+           image_alt = COALESCE($2, image_alt),
+           image_type = COALESCE($3, image_type),
+           colour = $4,
+           is_primary = COALESCE($5, is_primary),
+           display_order = COALESCE($6, display_order),
+           image_source = COALESCE($7, image_source),
+           usage_license = COALESCE($8, usage_license)
+       WHERE image_id = $9
+       RETURNING *`,
+      [
+        d.image_url || null,
+        d.image_alt || null,
+        d.image_type || null,
+        d.colour !== undefined ? d.colour : cur.colour,
+        d.is_primary !== undefined ? d.is_primary : null,
+        d.display_order !== undefined ? d.display_order : null,
+        d.image_source !== undefined ? d.image_source : null,
+        d.usage_license !== undefined ? d.usage_license : null,
+        Number(imageId),
+      ]
+    );
+    await client.query('COMMIT');
+    return res.json({ image: upd.rows[0] });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+export async function adminDeleteProductImage(req, res) {
+  const { imageId } = req.params;
+  const del = await pool.query(`DELETE FROM product_images WHERE image_id = $1 RETURNING image_id`, [Number(imageId)]);
+  if (del.rowCount === 0) {
+    return res.status(404).json({ error: 'NOT_FOUND', message: 'Image not found.' });
+  }
+  return res.json({ message: 'Image deleted.' });
+}
