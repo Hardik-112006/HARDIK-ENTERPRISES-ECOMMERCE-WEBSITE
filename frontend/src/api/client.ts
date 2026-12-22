@@ -72,3 +72,39 @@ export async function submitEnquiry(payload: EnquirySubmissionPayload): Promise<
   const { data } = await apiClient.post<EnquiryResult>('/enquiries', payload);
   return data;
 }
+
+const SESSION_STORAGE_KEY = 'he_guest_session_id';
+
+export function getGuestSessionId(): string {
+  try {
+    let sid = localStorage.getItem(SESSION_STORAGE_KEY);
+    if (!sid) {
+      sid = `he_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+      localStorage.setItem(SESSION_STORAGE_KEY, sid);
+    }
+    return sid;
+  } catch {
+    return `he_mem_${Date.now()}`;
+  }
+}
+
+export async function syncGuestCart(
+  items: Array<{ productId: number; variantId?: number; size?: string; colour?: string; quantity: number }>
+) {
+  const sessionId = getGuestSessionId();
+  const { data } = await apiClient.post('/cart/sync', { sessionId, items });
+  return data;
+}
+
+export async function submitContactEnquiry(payload: {
+  name: string;
+  phone: string;
+  email?: string;
+  message: string;
+}) {
+  const { data } = await apiClient.post<{
+    enquiry: { id: number; referenceCode: string; status: string; createdAt: string };
+    whatsappUrl: string;
+  }>('/contact', payload);
+  return data;
+}

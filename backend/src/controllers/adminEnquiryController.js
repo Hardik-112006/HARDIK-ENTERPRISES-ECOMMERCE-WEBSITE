@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { pool } from '../config/db.js';
 
 export const VALID_STATUSES = [
+  'cart_added',
   'new',
   'contacted',
   'quotation_created',
@@ -16,6 +17,7 @@ export const VALID_STATUSES = [
 
 const statusSchema = z.object({
   status: z.enum([
+    'cart_added',
     'new',
     'contacted',
     'quotation_created',
@@ -91,6 +93,7 @@ export async function adminGetDashboard(_req, res) {
     pool.query(`
       SELECT
         COUNT(*)::int AS total_enquiries,
+        COUNT(*) FILTER (WHERE e.status = 'cart_added')::int AS cart_added_enquiries,
         COUNT(*) FILTER (WHERE e.status = 'new')::int AS new_enquiries,
         COUNT(*) FILTER (WHERE e.status = 'contacted')::int AS contacted_enquiries,
         COUNT(*) FILTER (WHERE e.status = 'quotation_created')::int AS quotation_created_enquiries,
@@ -102,7 +105,7 @@ export async function adminGetDashboard(_req, res) {
         COUNT(*) FILTER (WHERE e.status = 'rejected')::int AS rejected_enquiries,
         COUNT(*) FILTER (WHERE e.status = 'cancelled')::int AS cancelled_enquiries,
         COALESCE(SUM(
-          CASE WHEN e.status = 'cancelled' THEN 0
+          CASE WHEN e.status IN ('cancelled', 'cart_added') THEN 0
                ELSE COALESCE(lq.grand_total, e.subtotal)
           END
         ), 0)::float8 AS total_quoted_value
@@ -123,11 +126,11 @@ export async function adminGetDashboard(_req, res) {
     pool.query(`
       SELECT e.id, e.reference_code, e.status,
              COALESCE(lq.grand_total, e.subtotal)::float8 AS original_quotation_value,
-             (CASE WHEN e.status = 'cancelled' THEN 0 ELSE COALESCE(lq.grand_total, e.subtotal) END)::float8 AS effective_quoted_value,
+             (CASE WHEN e.status IN ('cancelled', 'cart_added') THEN 0 ELSE COALESCE(lq.grand_total, e.subtotal) END)::float8 AS effective_quoted_value,
              e.created_at,
-             c.name AS customer_name, c.business_name, c.phone
+             COALESCE(c.name, 'Guest Visitor (Cart)') AS customer_name, c.business_name, c.phone
       FROM enquiries e
-      JOIN customers c ON c.id = e.customer_id
+      LEFT JOIN customers c ON c.id = e.customer_id
       ${LATEST_QUOTATION_LATERAL}
       ORDER BY e.created_at DESC
       LIMIT 5
@@ -156,7 +159,7 @@ function buildEnquiryFilters(query) {
   if (q && String(q).trim()) {
     params.push(`%${String(q).trim()}%`);
     const idx = params.length;
-    conditions.push(`(e.reference_code ILIKE $${idx} OR c.name ILIKE $${idx} OR COALESCE(c.business_name, '') ILIKE $${idx} OR c.phone ILIKE $${idx})`);
+    conditions.push(`(e.reference_code ILIKE $${idx} OR COALESCE(c.name, 'Guest Visitor (Cart)') ILIKE $${idx} OR COALESCE(c.business_name, '') ILIKE $${idx} OR COALESCE(c.phone, '') ILIKE $${idx})`);
   }
   if (from) {
     params.push(from);
@@ -179,15 +182,15 @@ export async function adminListEnquiries(req, res) {
     `SELECT
       e.id, e.reference_code, e.status, e.enquiry_type, e.subtotal::float8 AS subtotal,
       e.customer_message, e.email_status, e.created_at, e.updated_at,
-      c.id AS customer_id, c.name AS customer_name, c.business_name, c.phone, c.email, c.city,
+      c.id AS customer_id, COALESCE(c.name, 'Guest Visitor (Cart)') AS customer_name, c.business_name, c.phone, c.email, c.city,
       COALESCE(SUM(ei.quantity), 0)::int AS total_quantity,
       STRING_AGG(ei.product_name_snapshot || ' x ' || ei.quantity, '; ' ORDER BY ei.id) AS product_summary,
       lq.id AS latest_quotation_id,
       lq.quotation_number AS quotation_number,
       COALESCE(lq.grand_total, e.subtotal)::float8 AS original_quotation_value,
-      (CASE WHEN e.status = 'cancelled' THEN 0 ELSE COALESCE(lq.grand_total, e.subtotal) END)::float8 AS effective_quoted_value
+      (CASE WHEN e.status IN ('cancelled', 'cart_added') THEN 0 ELSE COALESCE(lq.grand_total, e.subtotal) END)::float8 AS effective_quoted_value
      FROM enquiries e
-     JOIN customers c ON c.id = e.customer_id
+     LEFT JOIN customers c ON c.id = e.customer_id
      LEFT JOIN enquiry_items ei ON ei.enquiry_id = e.id
      ${LATEST_QUOTATION_LATERAL}
      ${whereSql}
@@ -204,13 +207,13 @@ export async function adminGetEnquiryById(req, res) {
     `SELECT
       e.id, e.reference_code, e.status, e.enquiry_type, e.subtotal::float8 AS subtotal,
       e.customer_message, e.email_status, e.email_error, e.created_at, e.updated_at,
-      c.id AS customer_id, c.name AS customer_name, c.business_name, c.phone, c.email, c.city,
+      c.id AS customer_id, COALESCE(c.name, 'Guest Visitor (Cart)') AS customer_name, c.business_name, c.phone, c.email, c.city,
       lq.id AS latest_quotation_id,
       lq.quotation_number AS quotation_number,
       COALESCE(lq.grand_total, e.subtotal)::float8 AS original_quotation_value,
-      (CASE WHEN e.status = 'cancelled' THEN 0 ELSE COALESCE(lq.grand_total, e.subtotal) END)::float8 AS effective_quoted_value
+      (CASE WHEN e.status IN ('cancelled', 'cart_added') THEN 0 ELSE COALESCE(lq.grand_total, e.subtotal) END)::float8 AS effective_quoted_value
      FROM enquiries e
-     JOIN customers c ON c.id = e.customer_id
+     LEFT JOIN customers c ON c.id = e.customer_id
      ${LATEST_QUOTATION_LATERAL}
      WHERE e.id = $1`,
     [Number(id)]
@@ -321,14 +324,14 @@ export async function adminExportEnquiriesCsv(req, res) {
   const result = await pool.query(
     `SELECT
       e.reference_code, e.status, e.enquiry_type, e.subtotal::float8 AS subtotal, e.created_at,
-      c.name AS customer_name, c.business_name, c.phone, c.email, c.city,
+      COALESCE(c.name, 'Guest Visitor (Cart)') AS customer_name, c.business_name, c.phone, c.email, c.city,
       COALESCE(SUM(ei.quantity), 0)::int AS total_quantity,
       STRING_AGG(ei.product_name_snapshot || ' x ' || ei.quantity, '; ' ORDER BY ei.id) AS product_summary,
       lq.quotation_number,
       COALESCE(lq.grand_total, e.subtotal)::float8 AS original_quotation_value,
-      (CASE WHEN e.status = 'cancelled' THEN 0 ELSE COALESCE(lq.grand_total, e.subtotal) END)::float8 AS effective_quoted_value
+      (CASE WHEN e.status IN ('cancelled', 'cart_added') THEN 0 ELSE COALESCE(lq.grand_total, e.subtotal) END)::float8 AS effective_quoted_value
      FROM enquiries e
-     JOIN customers c ON c.id = e.customer_id
+     LEFT JOIN customers c ON c.id = e.customer_id
      LEFT JOIN enquiry_items ei ON ei.enquiry_id = e.id
      ${LATEST_QUOTATION_LATERAL}
      ${whereSql}

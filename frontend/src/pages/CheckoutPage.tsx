@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, ExternalLink, Loader2, MessageCircle, ShieldCheck } from 'lucide-react';
-import { submitEnquiry } from '../api/client';
+import { getGuestSessionId, submitEnquiry } from '../api/client';
 import { SeoHead } from '../components/SeoHead';
 import { useCart } from '../context/CartContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -53,10 +53,13 @@ export const CheckoutPage: React.FC = () => {
         city: city.trim(),
         customerMessage: customerMessage.trim(),
         enquiryType: 'standard',
+        sessionId: getGuestSessionId(),
         idempotencyKey,
         items: items.map((item) => ({
           productId: item.productId,
           variantId: item.variantId,
+          size: item.size,
+          colour: item.colour,
           quantity: item.quantity,
         })),
       });

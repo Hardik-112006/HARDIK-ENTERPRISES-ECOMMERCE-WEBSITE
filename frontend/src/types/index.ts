@@ -90,10 +90,13 @@ export interface EnquirySubmissionPayload {
   city?: string;
   customerMessage?: string;
   enquiryType?: 'standard' | 'bulk';
+  sessionId?: string;
   idempotencyKey: string;
   items: Array<{
     productId: number;
     variantId?: number;
+    size?: string;
+    colour?: string;
     quantity: number;
   }>;
 }

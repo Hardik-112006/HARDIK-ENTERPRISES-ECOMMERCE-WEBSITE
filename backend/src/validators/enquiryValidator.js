@@ -3,6 +3,8 @@ import { z } from 'zod';
 export const enquiryItemSchema = z.object({
   productId: z.coerce.number().int().positive(),
   variantId: z.coerce.number().int().positive().optional(),
+  size: z.string().trim().max(60).optional(),
+  colour: z.string().trim().max(60).optional(),
   quantity: z.coerce.number().int().min(1).max(100000),
 });
 
@@ -25,6 +27,7 @@ export const createEnquirySchema = z.object({
   city: z.string().trim().max(120).optional().or(z.literal('')),
   customerMessage: z.string().trim().max(2000).optional().or(z.literal('')),
   enquiryType: z.enum(['standard', 'bulk']).optional().default('standard'),
+  sessionId: z.string().trim().max(120).optional(),
   idempotencyKey: z.string().trim().min(8).max(120).optional(),
   items: z.array(enquiryItemSchema).min(1, 'At least one product item is required').max(100),
 });

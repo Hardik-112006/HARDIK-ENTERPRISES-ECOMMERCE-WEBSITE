@@ -902,6 +902,7 @@ export const AdminDashboardPage: React.FC = () => {
                   className="medical-input max-w-[200px]"
                 >
                   <option value="">All Statuses</option>
+                  <option value="cart_added">Cart Added</option>
                   <option value="new">New</option>
                   <option value="contacted">Contacted</option>
                   <option value="quotation_created">Quotation Created</option>
@@ -969,6 +970,7 @@ export const AdminDashboardPage: React.FC = () => {
                             }}
                             className="rounded-lg border border-[#E8EEEE] bg-white px-2 py-1 text-xs"
                           >
+                            <option value="cart_added">Cart Added</option>
                             <option value="new">New</option>
                             <option value="contacted">Contacted</option>
                             <option value="quotation_created">Quotation Created</option>
@@ -1184,22 +1186,32 @@ export const AdminDashboardPage: React.FC = () => {
                     <th className="py-2.5 pr-4">Name</th>
                     <th className="py-2.5 pr-4">Hospital / Business</th>
                     <th className="py-2.5 pr-4">Phone</th>
+                    <th className="py-2.5 pr-4">Email</th>
                     <th className="py-2.5 pr-4">City</th>
                     <th className="py-2.5 pr-4">Enquiries</th>
                     <th className="py-2.5">Total Quoted</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E8EEEE]">
-                  {customers.map((c) => (
-                    <tr key={c.id}>
-                      <td className="py-3 pr-4 font-semibold text-[#243B3B]">{c.name}</td>
-                      <td className="py-3 pr-4">{c.business_name || '—'}</td>
-                      <td className="py-3 pr-4">{c.phone}</td>
-                      <td className="py-3 pr-4">{c.city || '—'}</td>
-                      <td className="py-3 pr-4">{c.enquiry_count}</td>
-                      <td className="py-3 font-semibold">₹{Number(c.total_quoted_value).toFixed(2)}</td>
+                  {customers.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="py-8 text-center text-sm text-[#647878]">
+                        No customer records yet. Customers appear automatically when visitors submit an enquiry, contact form, or checkout.
+                      </td>
                     </tr>
-                  ))}
+                  ) : (
+                    customers.map((c) => (
+                      <tr key={c.id}>
+                        <td className="py-3 pr-4 font-semibold text-[#243B3B]">{c.name}</td>
+                        <td className="py-3 pr-4">{c.business_name || '—'}</td>
+                        <td className="py-3 pr-4">{c.phone}</td>
+                        <td className="py-3 pr-4">{c.email || '—'}</td>
+                        <td className="py-3 pr-4">{c.city || '—'}</td>
+                        <td className="py-3 pr-4">{c.enquiry_count}</td>
+                        <td className="py-3 font-semibold">₹{Number(c.total_quoted_value).toFixed(2)}</td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>

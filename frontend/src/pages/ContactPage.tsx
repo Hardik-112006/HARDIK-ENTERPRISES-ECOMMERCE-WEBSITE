@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Mail, MapPin, MessageCircle, Phone, Send } from 'lucide-react';
-import { fetchPublicSettings } from '../api/client';
+import { fetchPublicSettings, submitContactEnquiry } from '../api/client';
 import { SeoHead } from '../components/SeoHead';
 import { useLanguage } from '../context/LanguageContext';
 import type { SiteSettings } from '../types';
@@ -11,6 +11,9 @@ export const ContactPage: React.FC = () => {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [message, setMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
     fetchPublicSettings().then(setSettings).catch(() => {});
@@ -20,15 +23,30 @@ export const ContactPage: React.FC = () => {
   const displayPhone = settings?.business_phone || '+91 87562 63490';
   const displayEmail = settings?.business_email || 'surabhaitalwar1979@gmail.com';
 
-  const handleQuickWhatsAppContact = (e: React.FormEvent) => {
+  const handleQuickWhatsAppContact = async (e: React.FormEvent) => {
     e.preventDefault();
-    const text = [
-      `Hello Hardik Enterprises,`,
-      `Name: ${name.trim()}`,
-      `Phone: ${phone.trim()}`,
-      `Message: ${message.trim()}`,
-    ].join('\n');
-    window.open(`https://wa.me/${waDigits}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    setSubmitting(true);
+    setSubmitError(null);
+    let waUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(
+      `Hello Hardik Enterprises,\nName: ${name.trim()}\nPhone: ${phone.trim()}\nMessage: ${message.trim()}`
+    )}`;
+    try {
+      const res = await submitContactEnquiry({
+        name: name.trim(),
+        phone: phone.trim(),
+        message: message.trim(),
+      });
+      setSubmittedRef(res.enquiry.referenceCode);
+      if (res.whatsappUrl) waUrl = res.whatsappUrl;
+      setName('');
+      setPhone('');
+      setMessage('');
+    } catch (err: any) {
+      setSubmitError(err?.response?.data?.message || 'Could not save enquiry, opening WhatsApp.');
+    } finally {
+      setSubmitting(false);
+    }
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -133,9 +151,19 @@ export const ContactPage: React.FC = () => {
                 className="medical-input"
               />
             </div>
-            <button type="submit" className="btn-primary w-full gap-2">
+            {submittedRef && (
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
+                Enquiry saved! Reference: <strong className="font-mono">{submittedRef}</strong>
+              </div>
+            )}
+            {submitError && (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                {submitError}
+              </div>
+            )}
+            <button type="submit" disabled={submitting} className="btn-primary w-full gap-2">
               <Send className="h-4 w-4" />
-              {t.contact.sendWhatsapp}
+              {submitting ? 'Saving...' : t.contact.sendWhatsapp}
             </button>
           </form>
         </div>

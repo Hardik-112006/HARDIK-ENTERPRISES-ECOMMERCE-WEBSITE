@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { syncGuestCart } from '../api/client';
 import type { CartItem } from '../types';
 
 const CART_STORAGE_KEY = 'he_guest_cart_v1';
@@ -28,6 +29,7 @@ function loadStoredCart(): CartItem[] {
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [items, setItems] = useState<CartItem[]>(() => loadStoredCart());
+  const skipSyncRef = useRef(true);
 
   useEffect(() => {
     try {
@@ -35,6 +37,23 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch {
       // Ignore storage quota errors
     }
+
+    if (skipSyncRef.current) {
+      skipSyncRef.current = false;
+      return;
+    }
+
+    syncGuestCart(
+      items.map((i) => ({
+        productId: i.productId,
+        variantId: i.variantId,
+        size: i.size,
+        colour: i.colour,
+        quantity: i.quantity,
+      }))
+    ).catch(() => {
+      // Offline / test fallback: keep localStorage cart intact
+    });
   }, [items]);
 
   const addItem = (incoming: CartItem) => {

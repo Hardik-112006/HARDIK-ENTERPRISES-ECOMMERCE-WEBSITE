@@ -1,9 +1,11 @@
+import { z } from 'zod';
 import { pool } from '../config/db.js';
 import { env } from '../config/env.js';
 import { validateEnquiryPayload } from '../validators/enquiryValidator.js';
 import { calculateLineTotal, calculateSubtotal } from '../services/pricingService.js';
 import { buildWhatsAppUrl } from '../services/whatsappService.js';
 import { sendEnquiryNotificationEmail } from '../services/emailService.js';
+import { upsertCustomer } from '../services/customerService.js';
 
 export async function createEnquiry(req, res) {
   const parsed = validateEnquiryPayload(req.body);
@@ -23,6 +25,7 @@ export async function createEnquiry(req, res) {
     city,
     customerMessage,
     enquiryType,
+    sessionId,
     idempotencyKey,
     items,
   } = parsed.data;
@@ -65,9 +68,11 @@ export async function createEnquiry(req, res) {
 
     for (const item of items) {
       const prodRes = await client.query(
-        `SELECT id, name, sku, price::float8 AS price, is_active, min_order_quantity
+        `SELECT product_id AS id, product_name AS name, product_code AS sku,
+                price_inr::float8 AS price, is_active, 1 AS min_order_quantity,
+                size_options, color_options, size_label
          FROM products
-         WHERE id = $1`,
+         WHERE product_id = $1`,
         [item.productId]
       );
 
@@ -90,7 +95,31 @@ export async function createEnquiry(req, res) {
       }
 
       let variantSnapshot = 'Standard';
-      if (item.variantId && item.variantId > 0) {
+      const hasArrayVariants =
+        product.size_options !== undefined || product.color_options !== undefined;
+
+      if (hasArrayVariants) {
+        if (item.size || item.colour) {
+          variantSnapshot = `${item.size || product.size_label || 'Standard'} / ${item.colour || 'Standard'}`;
+        } else {
+          const sizes =
+            Array.isArray(product.size_options) && product.size_options.length
+              ? product.size_options.map(String)
+              : [product.size_label || 'Standard'];
+          const colours =
+            Array.isArray(product.color_options) && product.color_options.length
+              ? product.color_options
+              : ['Standard'];
+          const idx = (item.variantId || 1) - 1;
+          const sIdx = Math.floor(idx / colours.length);
+          const cIdx = idx % colours.length;
+          if (sIdx >= 0 && sIdx < sizes.length && cIdx >= 0 && cIdx < colours.length) {
+            variantSnapshot = `${sizes[sIdx]} / ${colours[cIdx]}`;
+          } else {
+            variantSnapshot = `${sizes[0]} / ${colours[0]}`;
+          }
+        }
+      } else if (item.variantId && item.variantId > 0) {
         const varRes = await client.query(
           `SELECT id, size, colour, stock_quantity, is_available
            FROM product_variants
@@ -143,30 +172,66 @@ export async function createEnquiry(req, res) {
     const subtotal = calculateSubtotal(resolvedItems);
     const totalQuantity = resolvedItems.reduce((sum, i) => sum + i.quantity, 0);
 
-    const customerRes = await client.query(
-      `INSERT INTO customers (name, business_name, phone, email, city)
-       VALUES ($1, $2, $3, $4, $5)
-       RETURNING id`,
-      [name, businessName || null, phone, email || null, city || null]
-    );
-    const customerId = customerRes.rows[0].id;
+    const customerId = await upsertCustomer(client, {
+      name,
+      businessName,
+      phone,
+      email,
+      city,
+    });
 
-    const tempRef = `TMP-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
-    const enquiryRes = await client.query(
-      `INSERT INTO enquiries (reference_code, customer_id, status, subtotal, customer_message, enquiry_type, idempotency_key)
-       VALUES ($1, $2, 'new', $3, $4, $5, $6)
-       RETURNING id, status, subtotal::float8 AS subtotal, created_at`,
-      [tempRef, customerId, subtotal, customerMessage || null, enquiryType, idempotencyKey || null]
-    );
+    let enquiryRow;
+    let referenceCode;
+    let upgradedFromCart = false;
 
-    const enquiryRow = enquiryRes.rows[0];
-    const year = new Date().getFullYear();
-    const referenceCode = `HE-${year}-${String(enquiryRow.id).padStart(4, '0')}`;
+    if (sessionId) {
+      const cartLeadRes = await client.query(
+        `SELECT e.id, c.id AS cart_id
+         FROM carts c
+         JOIN enquiries e ON e.cart_id = c.id AND e.status = 'cart_added'
+         WHERE c.session_id = $1
+         LIMIT 1`,
+        [sessionId]
+      );
+      if (cartLeadRes.rows[0]?.id) {
+        upgradedFromCart = true;
+        const year = new Date().getFullYear();
+        referenceCode = `HE-${year}-${String(cartLeadRes.rows[0].id).padStart(4, '0')}`;
+        const updEnq = await client.query(
+          `UPDATE enquiries
+           SET reference_code = $1, customer_id = $2, status = 'new', subtotal = $3,
+               customer_message = $4, enquiry_type = $5, idempotency_key = $6, updated_at = NOW()
+           WHERE id = $7
+           RETURNING id, status, subtotal::float8 AS subtotal, created_at`,
+          [referenceCode, customerId, subtotal, customerMessage || null, enquiryType, idempotencyKey || null, cartLeadRes.rows[0].id]
+        );
+        enquiryRow = updEnq.rows[0];
+        await client.query(`DELETE FROM enquiry_items WHERE enquiry_id = $1`, [enquiryRow.id]);
+        await client.query(`UPDATE carts SET customer_id = $1, status = 'converted', updated_at = NOW() WHERE id = $2`, [
+          customerId,
+          cartLeadRes.rows[0].cart_id,
+        ]);
+      }
+    }
 
-    await client.query(`UPDATE enquiries SET reference_code = $1 WHERE id = $2`, [
-      referenceCode,
-      enquiryRow.id,
-    ]);
+    if (!upgradedFromCart) {
+      const tempRef = `TMP-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+      const enquiryRes = await client.query(
+        `INSERT INTO enquiries (reference_code, customer_id, status, subtotal, customer_message, enquiry_type, idempotency_key)
+         VALUES ($1, $2, 'new', $3, $4, $5, $6)
+         RETURNING id, status, subtotal::float8 AS subtotal, created_at`,
+        [tempRef, customerId, subtotal, customerMessage || null, enquiryType, idempotencyKey || null]
+      );
+
+      enquiryRow = enquiryRes.rows[0];
+      const year = new Date().getFullYear();
+      referenceCode = `HE-${year}-${String(enquiryRow.id).padStart(4, '0')}`;
+
+      await client.query(`UPDATE enquiries SET reference_code = $1 WHERE id = $2`, [
+        referenceCode,
+        enquiryRow.id,
+      ]);
+    }
 
     for (const line of resolvedItems) {
       await client.query(
@@ -246,4 +311,93 @@ export async function createEnquiry(req, res) {
       status: emailResult.status,
     },
   });
+}
+
+const contactSchema = z.object({
+  name: z.string().trim().min(2, 'Name is required').max(160),
+  phone: z
+    .string()
+    .trim()
+    .min(7, 'Phone number is required')
+    .max(30)
+    .regex(/^[+\d\s()-]{7,30}$/, 'Enter a valid phone number'),
+  email: z.string().trim().email().max(255).optional().or(z.literal('')),
+  message: z.string().trim().min(2, 'Message is required').max(2000),
+});
+
+export async function createContactEnquiry(req, res) {
+  const parsed = contactSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({
+      error: 'VALIDATION_ERROR',
+      message: parsed.error.issues[0]?.message || 'Invalid contact details.',
+    });
+  }
+
+  const { name, phone, email, message } = parsed.data;
+  const client = await pool.connect();
+
+  try {
+    await client.query('BEGIN');
+    const customerId = await upsertCustomer(client, {
+      name,
+      phone,
+      email: email || null,
+    });
+
+    const tempRef = `TMP-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+    const enqRes = await client.query(
+      `INSERT INTO enquiries (reference_code, customer_id, status, subtotal, customer_message, enquiry_type)
+       VALUES ($1, $2, 'new', 0, $3, 'contact')
+       RETURNING id, status, subtotal::float8 AS subtotal, created_at`,
+      [tempRef, customerId, message]
+    );
+    const row = enqRes.rows[0];
+    const year = new Date().getFullYear();
+    const referenceCode = `HE-${year}-${String(row.id).padStart(4, '0')}`;
+    await client.query(`UPDATE enquiries SET reference_code = $1 WHERE id = $2`, [referenceCode, row.id]);
+    await client.query('COMMIT');
+
+    const settingsRes = await pool.query(`SELECT whatsapp_number, business_email FROM site_settings ORDER BY id ASC LIMIT 1`);
+    const effectiveWhatsapp = settingsRes.rows[0]?.whatsapp_number || env.whatsappNumber;
+    const effectiveBusinessEmail = settingsRes.rows[0]?.business_email || env.businessEmail;
+
+    const whatsappUrl = buildWhatsAppUrl({
+      whatsappNumber: effectiveWhatsapp,
+      referenceCode,
+      customerName: name,
+      phone,
+      items: [],
+      subtotal: 0,
+      customerMessage: message,
+    });
+
+    const emailResult = await sendEnquiryNotificationEmail({
+      recipientEmail: effectiveBusinessEmail,
+      referenceCode,
+      customer: { name, phone, email, customerMessage: message },
+      items: [],
+      subtotal: 0,
+      totalQuantity: 0,
+      enquiryType: 'contact',
+      submittedAt: row.created_at,
+    });
+
+    await pool.query(`UPDATE enquiries SET email_status = $1, email_error = $2 WHERE id = $3`, [
+      emailResult.status,
+      emailResult.error,
+      row.id,
+    ]);
+
+    return res.status(201).json({
+      enquiry: { id: row.id, referenceCode, status: row.status, createdAt: row.created_at },
+      whatsappUrl,
+      emailNotification: { sent: emailResult.sent, status: emailResult.status },
+    });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
 }
