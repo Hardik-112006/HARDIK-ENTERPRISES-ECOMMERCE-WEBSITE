@@ -49,7 +49,10 @@ export interface Product {
   sleeve_type?: string | null;
   sleeve_options?: string[] | null;
   size_options?: number[] | null;
+  length_options?: string[] | null;
+  option_label?: string | null;
   color_options?: string[] | null;
+  trim_detail?: string | null;
   size_pricing?: Record<string, number> | null;
   sleeve_size_pricing?: Record<string, Record<string, number>> | null;
   min_order_quantity?: number;

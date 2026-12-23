@@ -76,6 +76,8 @@ export async function getCategoryBySlug(req, res) {
       p.sleeve_options,
       p.trim_detail,
       p.size_options,
+      p.length_options,
+      p.option_label,
       p.size_pricing,
       p.sleeve_size_pricing,
       p.color_options,
@@ -211,6 +213,8 @@ export async function listProducts(req, res) {
       p.sleeve_options,
       p.trim_detail,
       p.size_options,
+      p.length_options,
+      p.option_label,
       p.size_pricing,
       p.sleeve_size_pricing,
       p.color_options,
@@ -290,6 +294,8 @@ export async function getProductBySlugOrId(req, res) {
       p.sleeve_options,
       p.trim_detail,
       p.size_options,
+      p.length_options,
+      p.option_label,
       p.size_pricing,
       p.sleeve_size_pricing,
       p.color_options,
@@ -316,9 +322,11 @@ export async function getProductBySlugOrId(req, res) {
 
   const product = productRes.rows[0];
   const sizes =
-    Array.isArray(product.size_options) && product.size_options.length > 0
-      ? product.size_options.map(String)
-      : [product.size_label || 'One Size'];
+    Array.isArray(product.length_options) && product.length_options.length > 0
+      ? product.length_options
+      : Array.isArray(product.size_options) && product.size_options.length > 0
+        ? product.size_options.map(String)
+        : [product.size_label || 'One Size'];
   const colours =
     Array.isArray(product.color_options) && product.color_options.length > 0
       ? product.color_options

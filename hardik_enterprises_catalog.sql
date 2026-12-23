@@ -1,7 +1,5 @@
--- Hardik Enterprises: PostgreSQL product catalogue
--- Run this script in pgAdmin 4's Query Tool after connecting to your database.
--- If you have not created a database yet, create one named hardik_enterprises first.
--- pgAdmin: Databases > Create > Database... > hardik_enterprises, then open Query Tool.
+-- Hardik Enterprises: PostgreSQL product catalogue (Synchronized Latest Source of Truth)
+-- Safe and idempotent: can be re-run without duplicating records or reverting latest updates.
 
 BEGIN;
 
@@ -18,18 +16,30 @@ CREATE TABLE IF NOT EXISTS products (
     product_name VARCHAR(150) NOT NULL,
     material VARCHAR(100),
     sleeve_type VARCHAR(40),
+    sleeve_options TEXT[],
     trim_detail VARCHAR(100),
     size_options INTEGER[] NOT NULL DEFAULT '{}',
+    length_options TEXT[],
+    option_label VARCHAR(40),
     color_options VARCHAR(40)[] NOT NULL DEFAULT '{}',
     length_m NUMERIC(5,2),
     weight_kg NUMERIC(5,2),
     size_label VARCHAR(60),
     price_inr NUMERIC(10,2) NOT NULL CHECK (price_inr >= 0),
+    size_pricing JSONB,
+    sleeve_size_pricing JSONB,
     source_note TEXT,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE products
+    ADD COLUMN IF NOT EXISTS sleeve_options TEXT[],
+    ADD COLUMN IF NOT EXISTS length_options TEXT[],
+    ADD COLUMN IF NOT EXISTS option_label VARCHAR(40),
+    ADD COLUMN IF NOT EXISTS size_pricing JSONB,
+    ADD COLUMN IF NOT EXISTS sleeve_size_pricing JSONB;
 
 CREATE INDEX IF NOT EXISTS idx_products_category_id ON products(category_id);
 CREATE INDEX IF NOT EXISTS idx_products_name ON products(product_name);
@@ -43,154 +53,139 @@ INSERT INTO product_categories (category_name) VALUES
     ('Accessories')
 ON CONFLICT (category_name) DO NOTHING;
 
--- Re-running the script updates the catalogue rows instead of duplicating them.
+-- Active Catalogue (19 products)
 INSERT INTO products
-(product_code, category_id, product_name, material, sleeve_type, trim_detail,
- size_options, color_options, length_m, weight_kg, size_label, price_inr, source_note)
+(product_code, category_id, product_name, material, sleeve_type, sleeve_options, trim_detail,
+ size_options, length_options, option_label, color_options, length_m, weight_kg, size_label,
+ price_inr, size_pricing, sleeve_size_pricing, source_note, is_active)
 VALUES
 ('HE-APR-001', (SELECT category_id FROM product_categories WHERE category_name='Aprons'),
- 'Apron', 'Cotton', 'Full Sleeve', NULL,
- ARRAY[28,30,32,34,36,38,44], ARRAY['White'], NULL, NULL, NULL, 400,
- 'Handwritten size list appears to include 28, 30, 32, 34, 36, 38 and 44.'),
+ 'Apron Cotton', 'Cotton', 'Half Sleeve, Full Sleeve', ARRAY['Half Sleeve', 'Full Sleeve'], NULL,
+ ARRAY[32,34,36,38,40,42,44,46,48], NULL, NULL, ARRAY['White'], NULL, NULL, NULL, 350.00,
+ '{"32":400,"34":400,"36":400,"38":400,"40":400,"42":450,"44":450,"46":500,"48":500}'::jsonb,
+ '{"Half Sleeve":{"32":350,"34":350,"36":350,"38":350,"40":350,"42":400,"44":400,"46":450,"48":450},"Full Sleeve":{"32":400,"34":400,"36":400,"38":400,"40":400,"42":450,"44":450,"46":500,"48":500}}'::jsonb,
+ 'Cotton medical apron available in Half Sleeve and Full Sleeve across sizes 32-48.', TRUE),
 
 ('HE-APR-002', (SELECT category_id FROM product_categories WHERE category_name='Aprons'),
- 'Apron', 'T/C (Terycot)', 'Full Sleeve', NULL,
- ARRAY[28,30,32,34,36,38], ARRAY['White','Green','Blue','Maroon'], NULL, NULL, NULL, 350,
- 'Sizes and colour list transcribed from the handwritten sheet.'),
+ 'Apron Terrycot', 'T/C (Terrycot)', 'Half Sleeve, Full Sleeve', ARRAY['Half Sleeve', 'Full Sleeve'], NULL,
+ ARRAY[32,34,36,38,40,42,44,46,48], NULL, NULL, ARRAY['White','Green','Blue','Maroon'], NULL, NULL, NULL, 320.00,
+ '{"32":350,"34":350,"36":350,"38":350,"40":350,"42":400,"44":400,"46":450,"48":450}'::jsonb,
+ '{"Half Sleeve":{"32":320,"34":320,"36":320,"38":320,"40":320,"42":370,"44":370,"46":420,"48":420},"Full Sleeve":{"32":350,"34":350,"36":350,"38":350,"40":350,"42":400,"44":400,"46":450,"48":450}}'::jsonb,
+ 'T/C (Terrycot) medical apron available in Half Sleeve and Full Sleeve across sizes 32-48.', TRUE),
 
 ('HE-APR-003', (SELECT category_id FROM product_categories WHERE category_name='Aprons'),
- 'Apron', 'T/C (Terycot)', 'Full Sleeve', 'Black Trim',
- ARRAY[28,30,32,34,36,38,40,42,44,46,48], ARRAY['White'], NULL, NULL, NULL, 230,
- NULL),
-
-('HE-APR-004', (SELECT category_id FROM product_categories WHERE category_name='Aprons'),
- 'Apron', 'T/C (Terycot)', 'Full Sleeve', NULL,
- ARRAY[40,42,44,46,48], ARRAY['White','Green','Blue','Maroon'], NULL, NULL, NULL, 400,
- NULL),
-
-('HE-APR-005', (SELECT category_id FROM product_categories WHERE category_name='Aprons'),
- 'Apron', 'Cotton', 'Full Sleeve', NULL,
- ARRAY[46,48], ARRAY['White'], NULL, NULL, NULL, 420,
- NULL),
-
-('HE-APR-006', (SELECT category_id FROM product_categories WHERE category_name='Aprons'),
- 'Apron', 'Cotton', 'Half Sleeve', NULL,
- ARRAY[28,30,32,34,36,40,44], ARRAY['White'], NULL, NULL, NULL, 350,
- 'The handwritten size sequence is slightly unclear; verify before publishing.'),
-
-('HE-APR-007', (SELECT category_id FROM product_categories WHERE category_name='Aprons'),
- 'Apron', 'T/C (Terycot)', 'Half Sleeve', NULL,
- ARRAY[28,30,32,34,36,38], ARRAY['White','Green','Blue','Maroon'], NULL, NULL, NULL, 320,
- NULL),
-
-('HE-APR-008', (SELECT category_id FROM product_categories WHERE category_name='Aprons'),
- 'Apron', 'T/C (Terycot)', 'Half Sleeve', 'Black Trim',
- ARRAY[28,30,32,34,36,38,40,42,44,46,48], ARRAY['White'], NULL, NULL, NULL, 210,
- NULL),
-
-('HE-APR-009', (SELECT category_id FROM product_categories WHERE category_name='Aprons'),
- 'Apron', 'T/C (Terycot)', 'Half Sleeve', NULL,
- ARRAY[40,42,44,46,48], ARRAY['White','Green','Blue','Maroon'], NULL, NULL, NULL, 350,
- NULL),
+ 'Apron Terrycot Black Trim', 'T/C (Terrycot)', 'Half Sleeve, Full Sleeve', ARRAY['Half Sleeve', 'Full Sleeve'], 'Black Trim',
+ ARRAY[32,34,36,38,40,42,44,46,48], NULL, NULL, ARRAY['White'], NULL, NULL, NULL, 210.00,
+ '{"32":250,"34":250,"36":250,"38":250,"40":250,"42":300,"44":300,"46":350,"48":350}'::jsonb,
+ '{"Half Sleeve":{"32":210,"34":210,"36":210,"38":210,"40":210,"42":260,"44":260,"46":310,"48":310},"Full Sleeve":{"32":250,"34":250,"36":250,"38":250,"40":250,"42":300,"44":300,"46":350,"48":350}}'::jsonb,
+ NULL, TRUE),
 
 ('HE-SCR-010', (SELECT category_id FROM product_categories WHERE category_name='Scrubs & Uniforms'),
- 'Kurta Pajama Scrub', NULL, NULL, NULL,
- ARRAY[32,34,36,38,40,42,44], ARRAY['Light Blue','Dark Blue','Green'], NULL, NULL, NULL, 260,
- 'Handwritten note mentions drawstring (naada). Confirm whether all listed colours apply.'),
+ 'Kurta Pajama Scrub', NULL, NULL, NULL, NULL,
+ ARRAY[32,34,36,38,40,42,44], NULL, NULL, ARRAY['Light Blue','Dark Blue','Green'], NULL, NULL, NULL, 260.00,
+ NULL, NULL, 'Handwritten note mentions drawstring (naada).', TRUE),
 
 ('HE-SCR-011', (SELECT category_id FROM product_categories WHERE category_name='Scrubs & Uniforms'),
- 'Scrub Kurta Pajama', NULL, NULL, 'Elastic Waist',
- ARRAY[32,34,36,38,40,42,44], ARRAY['Dark Blue','Navy Blue','Maroon'], NULL, NULL, NULL, 460,
- 'Colour wording on the handwritten sheet is not fully clear; verify before publishing.'),
+ 'OT Scrub (Kurta Pyjama)', NULL, NULL, NULL, 'Elastic Waist',
+ ARRAY[32,34,36,38,40,42,44], NULL, NULL, ARRAY['Dark Blue','Navy Blue','Maroon'], NULL, NULL, NULL, 460.00,
+ NULL, NULL, 'OT Scrub (Kurta Pyjama) with elastic waist.', TRUE),
+
+('HE-SCR-012', (SELECT category_id FROM product_categories WHERE category_name='Scrubs & Uniforms'),
+ 'OT Scrub (Kurta Pyjama)', NULL, NULL, NULL, 'Standard Waist',
+ ARRAY[32,34,36,38,40,42,44], NULL, NULL, ARRAY['Dark Blue','Navy Blue','Maroon'], NULL, NULL, NULL, 360.00,
+ NULL, NULL, 'OT Scrub (Kurta Pyjama) standard edition.', TRUE),
 
 ('HE-UNI-012', (SELECT category_id FROM product_categories WHERE category_name='Scrubs & Uniforms'),
- 'Doctor Gown', NULL, NULL, NULL,
- ARRAY[]::INTEGER[], ARRAY['Green','Blue'], NULL, NULL, 'Regular Size', 260,
- 'The sheet also has an unclear short note that may read OT.'),
+ 'Doctor Gown', NULL, NULL, NULL, NULL,
+ ARRAY[]::INTEGER[], NULL, NULL, ARRAY['Green','Blue'], NULL, NULL, 'Regular Size', 260.00,
+ NULL, NULL, NULL, TRUE),
 
 ('HE-UNI-013', (SELECT category_id FROM product_categories WHERE category_name='Scrubs & Uniforms'),
- 'Maxi / Patient Gown', NULL, NULL, NULL,
- ARRAY[]::INTEGER[], ARRAY['Blue'], NULL, NULL, 'Regular Size', 240,
- 'Product wording after Maxi is unclear on the handwritten sheet.'),
+ 'Patient Gown', NULL, NULL, NULL, NULL,
+ ARRAY[]::INTEGER[], NULL, NULL, ARRAY['Blue'], NULL, NULL, 'Regular Size', 240.00,
+ NULL, NULL, NULL, TRUE),
+
+('HE-UNI-014', (SELECT category_id FROM product_categories WHERE category_name='Scrubs & Uniforms'),
+ 'Maxi', NULL, NULL, NULL, NULL,
+ ARRAY[]::INTEGER[], NULL, NULL, ARRAY['Sky Blue'], NULL, NULL, 'Regular Size', 225.00,
+ NULL, NULL, NULL, TRUE),
+
+('HE-UNI-015', (SELECT category_id FROM product_categories WHERE category_name='Scrubs & Uniforms'),
+ 'Patient Male Dress', NULL, NULL, NULL, NULL,
+ ARRAY[]::INTEGER[], NULL, NULL, ARRAY['Blue Check'], NULL, NULL, 'Regular Size', 240.00,
+ NULL, NULL, NULL, TRUE),
+
+('HE-UNI-016', (SELECT category_id FROM product_categories WHERE category_name='Scrubs & Uniforms'),
+ 'Patient Female Dress', NULL, NULL, NULL, NULL,
+ ARRAY[]::INTEGER[], NULL, NULL, ARRAY['Pink Check'], NULL, NULL, 'Regular Size', 240.00,
+ NULL, NULL, NULL, TRUE),
 
 ('HE-LIN-014', (SELECT category_id FROM product_categories WHERE category_name='Bedding & Linen'),
- 'Curtain', NULL, NULL, NULL,
- ARRAY[]::INTEGER[], ARRAY['Green'], NULL, NULL, '3-Fold', 240,
- NULL),
+ 'Curtain', NULL, NULL, NULL, NULL,
+ ARRAY[]::INTEGER[], NULL, NULL, ARRAY['Green'], NULL, NULL, '3-Fold', 240.00,
+ NULL, NULL, NULL, TRUE),
 
 ('HE-LIN-015', (SELECT category_id FROM product_categories WHERE category_name='Bedding & Linen'),
- 'Bedsheet', NULL, NULL, NULL,
- ARRAY[]::INTEGER[], ARRAY['Blue','Green','White','Maroon','Pink','Red'], NULL, NULL, NULL, 250,
- NULL),
+ 'Bedsheet', NULL, NULL, NULL, NULL,
+ ARRAY[]::INTEGER[], NULL, NULL, ARRAY['Blue','Green','White','Maroon','Pink','Red'], NULL, NULL, NULL, 250.00,
+ NULL, NULL, NULL, TRUE),
 
 ('HE-LIN-016', (SELECT category_id FROM product_categories WHERE category_name='Bedding & Linen'),
- 'Cut Sheet', NULL, NULL, NULL,
- ARRAY[]::INTEGER[], ARRAY['Green'], 1.50, NULL, NULL, 100,
- NULL),
-
-('HE-LIN-017', (SELECT category_id FROM product_categories WHERE category_name='Bedding & Linen'),
- 'Cut Sheet', NULL, NULL, NULL,
- ARRAY[]::INTEGER[], ARRAY['Green'], 2.00, NULL, NULL, 130,
- NULL),
+ 'Cut Sheet', NULL, NULL, NULL, NULL,
+ ARRAY[]::INTEGER[], ARRAY['1.5 Metre','2 Metre'], 'Length', ARRAY['Green'], NULL, NULL, NULL, 100.00,
+ '{"1.5 Metre":100,"2 Metre":130}'::jsonb, NULL, NULL, TRUE),
 
 ('HE-LIN-018', (SELECT category_id FROM product_categories WHERE category_name='Bedding & Linen'),
- 'Plain Sheet', NULL, NULL, NULL,
- ARRAY[]::INTEGER[], ARRAY[]::VARCHAR(40)[], 1.50, NULL, NULL, 95,
- NULL),
-
-('HE-LIN-019', (SELECT category_id FROM product_categories WHERE category_name='Bedding & Linen'),
- 'Plain Sheet', NULL, NULL, NULL,
- ARRAY[]::INTEGER[], ARRAY[]::VARCHAR(40)[], 2.00, NULL, NULL, 120,
- NULL),
-
-('HE-ACC-020', (SELECT category_id FROM product_categories WHERE category_name='Accessories'),
- 'Cap', NULL, NULL, NULL,
- ARRAY[]::INTEGER[], ARRAY['Green'], NULL, NULL, NULL, 12,
- NULL),
-
-('HE-ACC-021', (SELECT category_id FROM product_categories WHERE category_name='Accessories'),
- 'Mask', NULL, NULL, NULL,
- ARRAY[]::INTEGER[], ARRAY['Green','Blue'], NULL, NULL, NULL, 10,
- NULL),
+ 'Plain Sheet', NULL, NULL, NULL, NULL,
+ ARRAY[]::INTEGER[], ARRAY['1.5 Metre','2 Metre'], 'Length', ARRAY[]::VARCHAR(40)[], NULL, NULL, NULL, 95.00,
+ '{"1.5 Metre":95,"2 Metre":120}'::jsonb, NULL, NULL, TRUE),
 
 ('HE-LIN-022', (SELECT category_id FROM product_categories WHERE category_name='Bedding & Linen'),
- 'Blanket', NULL, NULL, NULL,
- ARRAY[]::INTEGER[], ARRAY['Red','Maroon'], NULL, 1.50, NULL, 450,
- NULL),
+ 'Blanket', NULL, NULL, NULL, NULL,
+ ARRAY[]::INTEGER[], ARRAY['1.5 Metre','2 Metre'], 'Length', ARRAY['Red','Maroon'], NULL, NULL, NULL, 450.00,
+ '{"1.5 Metre":450,"2 Metre":490}'::jsonb, NULL, NULL, TRUE),
 
 ('HE-LIN-023', (SELECT category_id FROM product_categories WHERE category_name='Bedding & Linen'),
- 'Pillow Cover', NULL, NULL, NULL,
- ARRAY[]::INTEGER[], ARRAY['White','Green','Maroon','Blue'], NULL, NULL, NULL, 75,
- NULL),
+ 'Pillow Cover', NULL, NULL, NULL, NULL,
+ ARRAY[]::INTEGER[], NULL, NULL, ARRAY['White','Green','Maroon','Blue'], NULL, NULL, NULL, 75.00,
+ NULL, NULL, NULL, TRUE),
 
-('HE-LIN-024', (SELECT category_id FROM product_categories WHERE category_name='Bedding & Linen'),
- 'Blanket', NULL, NULL, NULL,
- ARRAY[]::INTEGER[], ARRAY['Red','Maroon'], NULL, 2.00, NULL, 490,
- NULL)
+('HE-ACC-020', (SELECT category_id FROM product_categories WHERE category_name='Accessories'),
+ 'Cap', NULL, NULL, NULL, NULL,
+ ARRAY[]::INTEGER[], NULL, NULL, ARRAY['Green'], NULL, NULL, NULL, 12.00,
+ NULL, NULL, NULL, TRUE),
+
+('HE-ACC-021', (SELECT category_id FROM product_categories WHERE category_name='Accessories'),
+ 'Mask', NULL, NULL, NULL, NULL,
+ ARRAY[]::INTEGER[], NULL, NULL, ARRAY['Green','Blue'], NULL, NULL, NULL, 10.00,
+ NULL, NULL, NULL, TRUE)
 ON CONFLICT (product_code) DO UPDATE SET
     category_id = EXCLUDED.category_id,
     product_name = EXCLUDED.product_name,
     material = EXCLUDED.material,
     sleeve_type = EXCLUDED.sleeve_type,
+    sleeve_options = EXCLUDED.sleeve_options,
     trim_detail = EXCLUDED.trim_detail,
     size_options = EXCLUDED.size_options,
+    length_options = EXCLUDED.length_options,
+    option_label = EXCLUDED.option_label,
     color_options = EXCLUDED.color_options,
     length_m = EXCLUDED.length_m,
     weight_kg = EXCLUDED.weight_kg,
     size_label = EXCLUDED.size_label,
     price_inr = EXCLUDED.price_inr,
+    size_pricing = EXCLUDED.size_pricing,
+    sleeve_size_pricing = EXCLUDED.sleeve_size_pricing,
     source_note = EXCLUDED.source_note,
+    is_active = EXCLUDED.is_active,
     updated_at = NOW();
 
-COMMIT;
+-- Keep consolidated legacy product codes inactive so historical foreign keys remain valid
+UPDATE products
+SET is_active = FALSE, updated_at = NOW()
+WHERE product_code IN (
+    'HE-APR-004', 'HE-APR-005', 'HE-APR-006', 'HE-APR-007', 'HE-APR-008', 'HE-APR-009',
+    'HE-LIN-017', 'HE-LIN-019', 'HE-LIN-024'
+);
 
--- Useful checks after running:
--- SELECT product_code, product_name, material, sleeve_type, trim_detail,
---        size_options, color_options, length_m, weight_kg, size_label, price_inr
--- FROM products ORDER BY product_code;
---
--- Website/API examples:
--- SELECT * FROM products WHERE 'White' = ANY(color_options);
--- SELECT * FROM products WHERE 40 = ANY(size_options);
--- SELECT * FROM products WHERE category_id =
---   (SELECT category_id FROM product_categories WHERE category_name='Aprons');
+COMMIT;

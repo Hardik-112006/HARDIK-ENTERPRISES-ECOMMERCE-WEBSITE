@@ -38,32 +38,32 @@ export const SEO_GUIDES: SeoGuide[] = [
     relatedLinks: [
       { label: 'Browse All Medical Aprons', to: '/categories/aprons' },
       { label: 'Cotton Full-Sleeve Apron (HE-APR-001)', to: '/products/he-apr-001' },
-      { label: 'T/C Terycot Apron (HE-APR-002)', to: '/products/he-apr-002' },
+      { label: 'T/C Terrycot Apron (HE-APR-002)', to: '/products/he-apr-002' },
     ],
   },
   {
     slug: 'cotton-vs-tc-aprons',
     title: 'Cotton vs T/C Aprons: Which Is Better for Hospitals and Clinics?',
-    metaTitle: 'Cotton vs T/C (Terycot) Medical Aprons | Hardik Enterprises',
+    metaTitle: 'Cotton vs T/C (Terrycot) Medical Aprons | Hardik Enterprises',
     metaDescription:
-      'Compare 100% Cotton vs T/C (Terycot) medical aprons on breathability, shrinkage, wrinkle resistance, and cost for doctors, students, and hospitals.',
+      'Compare 100% Cotton vs T/C (Terrycot) medical aprons on breathability, shrinkage, wrinkle resistance, and cost for doctors, students, and hospitals.',
     categoryLabel: 'Fabric Comparison',
     readTime: '4 min read',
     intro:
-      'Hospitals and medical colleges frequently compare 100% Cotton aprons against T/C (Terycot) aprons when standardising staff and student uniforms.',
+      'Hospitals and medical colleges frequently compare 100% Cotton aprons against T/C (Terrycot) aprons when standardising staff and student uniforms.',
     sections: [
       {
         heading: 'Breathability and Comfort (Cotton)',
         body: 'Cotton medical aprons absorb moisture naturally and remain cool during non-air-conditioned rounds, making them popular for individual clinicians and medical students.',
       },
       {
-        heading: 'Durability and Easy Care (T/C Terycot)',
+        heading: 'Durability and Easy Care (T/C Terrycot)',
         body: 'T/C blends resist creasing, hold their crisp silhouette after repeated industrial washes, and offer lower unit cost for bulk institutional procurement.',
       },
     ],
     relatedLinks: [
-      { label: 'Cotton Apron — ₹400 (HE-APR-001)', to: '/products/he-apr-001' },
-      { label: 'T/C Terycot Apron — ₹350 (HE-APR-002)', to: '/products/he-apr-002' },
+      { label: 'Cotton Apron — ₹350 (HE-APR-001)', to: '/products/he-apr-001' },
+      { label: 'T/C Terrycot Apron — ₹320 (HE-APR-002)', to: '/products/he-apr-002' },
       { label: 'Request Bulk Apron Quote', to: '/bulk-orders' },
     ],
   },

@@ -70,7 +70,7 @@ export async function createEnquiry(req, res) {
       const prodRes = await client.query(
         `SELECT product_id AS id, product_name AS name, product_code AS sku,
                 price_inr::float8 AS price, is_active, 1 AS min_order_quantity,
-                size_options, size_pricing, sleeve_size_pricing, sleeve_options, color_options, size_label
+                size_options, length_options, size_pricing, sleeve_size_pricing, sleeve_options, color_options, size_label
          FROM products
          WHERE product_id = $1`,
         [item.productId]
@@ -97,13 +97,15 @@ export async function createEnquiry(req, res) {
       let variantSnapshot = 'Standard';
       let resolvedSize = item.size ? String(item.size) : '';
       const hasArrayVariants =
-        product.size_options !== undefined || product.color_options !== undefined;
+        product.size_options !== undefined || product.color_options !== undefined || product.length_options !== undefined;
 
       if (hasArrayVariants) {
         const sizes =
-          Array.isArray(product.size_options) && product.size_options.length
-            ? product.size_options.map(String)
-            : [product.size_label || 'Standard'];
+          Array.isArray(product.length_options) && product.length_options.length
+            ? product.length_options
+            : Array.isArray(product.size_options) && product.size_options.length
+              ? product.size_options.map(String)
+              : [product.size_label || 'Standard'];
         const colours =
           Array.isArray(product.color_options) && product.color_options.length
             ? product.color_options
@@ -153,7 +155,12 @@ export async function createEnquiry(req, res) {
         variantSnapshot = `${variant.size} / ${variant.colour}`;
       }
 
-      const lookupSize = resolvedSize ? resolvedSize.split(/[–-]/)[0].trim() : '';
+      const lookupSize =
+        resolvedSize && product.size_pricing && product.size_pricing[resolvedSize] !== undefined
+          ? resolvedSize
+          : resolvedSize
+            ? resolvedSize.split(/[–-]/)[0].trim()
+            : '';
       const sleevePricingMap =
         item.sleeveType && product.sleeve_size_pricing && product.sleeve_size_pricing[item.sleeveType]
           ? product.sleeve_size_pricing[item.sleeveType]

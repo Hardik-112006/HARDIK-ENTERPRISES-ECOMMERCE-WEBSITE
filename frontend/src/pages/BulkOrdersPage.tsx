@@ -87,10 +87,11 @@ export const BulkOrdersPage: React.FC = () => {
         }
       } else {
         const unitPrice = Number(p.price);
+        const detailTag = p.trim_detail ? ` – ${p.trim_detail}` : '';
         opts.push({
           key: String(p.id),
           productId: p.id,
-          label: `${displayName} (${p.sku}) — ₹${unitPrice.toLocaleString('en-IN')}`,
+          label: `${displayName}${detailTag} (${p.sku}) — ₹${unitPrice.toLocaleString('en-IN')}`,
           price: unitPrice,
         });
       }
@@ -130,9 +131,11 @@ export const BulkOrdersPage: React.FC = () => {
       return;
     }
     const firstSize =
-      selectedProduct.size_options && selectedProduct.size_options.length > 0
-        ? String(selectedProduct.size_options[0])
-        : '';
+      selectedProduct.length_options && selectedProduct.length_options.length > 0
+        ? selectedProduct.length_options[0]
+        : selectedProduct.size_options && selectedProduct.size_options.length > 0
+          ? String(selectedProduct.size_options[0])
+          : '';
     setSelectedSize(firstSize);
     setSelectedSleeve(selectedProduct.sleeve_options?.[0] || '');
   }, [selectedOption, selectedProduct]);
@@ -317,6 +320,7 @@ export const BulkOrdersPage: React.FC = () => {
           {selectedProduct &&
             !selectedOption?.isApronRange &&
             ((selectedProduct.sleeve_options && selectedProduct.sleeve_options.length > 0) ||
+              (selectedProduct.length_options && selectedProduct.length_options.length > 0) ||
               (selectedProduct.size_options && selectedProduct.size_options.length > 0)) && (
               <div className="grid gap-4 rounded-xl border border-[#E8EEEE] bg-[#F8FAFA] p-4 sm:grid-cols-3">
                 {selectedProduct.sleeve_options && selectedProduct.sleeve_options.length > 0 && (
@@ -339,7 +343,31 @@ export const BulkOrdersPage: React.FC = () => {
                   </div>
                 )}
 
-                {selectedProduct.size_options && selectedProduct.size_options.length > 0 && (
+                {(selectedProduct.length_options && selectedProduct.length_options.length > 0) ? (
+                  <div>
+                    <label htmlFor="bulk-size" className="mb-1.5 block text-xs font-semibold uppercase text-[#243B3B]">
+                      {selectedProduct.option_label || 'Length'} *
+                    </label>
+                    <select
+                      id="bulk-size"
+                      value={selectedSize}
+                      onChange={(e) => setSelectedSize(e.target.value)}
+                      className="medical-input"
+                    >
+                      {selectedProduct.length_options.map((lenOpt) => {
+                        const lenPrice =
+                          selectedProduct.size_pricing?.[lenOpt] !== undefined
+                            ? selectedProduct.size_pricing[lenOpt]
+                            : selectedProduct.price;
+                        return (
+                          <option key={lenOpt} value={lenOpt}>
+                            {lenOpt} — ₹{Number(lenPrice).toLocaleString('en-IN')}
+                          </option>
+                        );
+                      })}
+                    </select>
+                  </div>
+                ) : selectedProduct.size_options && selectedProduct.size_options.length > 0 && (
                   <div>
                     <label htmlFor="bulk-size" className="mb-1.5 block text-xs font-semibold uppercase text-[#243B3B]">
                       Size *

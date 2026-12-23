@@ -16,6 +16,8 @@ const COLOUR_SWATCH_MAP: Record<string, string> = {
   'light blue': '#60A5FA',
   'dark blue': '#1E3A8A',
   'navy blue': '#172554',
+  'blue check': '#60A5FA',
+  'pink check': '#F472B6',
   maroon: '#800000',
   red: '#DC2626',
   pink: '#EC4899',
@@ -391,7 +393,7 @@ export const ProductDetailsPage: React.FC = () => {
 
                 <div>
                   <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#243B3B]">
-                    {t.product.size}: <span className="text-[#208080]">{selectedVariant?.size}</span>
+                    {product.option_label || t.product.size}: <span className="text-[#208080]">{selectedVariant?.size}</span>
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {uniqueSizes.map((size) => {
