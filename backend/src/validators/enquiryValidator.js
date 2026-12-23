@@ -30,6 +30,18 @@ export const createEnquirySchema = z.object({
   sessionId: z.string().trim().max(120).optional(),
   idempotencyKey: z.string().trim().min(8).max(120).optional(),
   items: z.array(enquiryItemSchema).min(1, 'At least one product item is required').max(100),
+}).superRefine((data, ctx) => {
+  if (data.enquiryType === 'bulk') {
+    data.items.forEach((item, idx) => {
+      if (item.quantity < 10) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['items', idx, 'quantity'],
+          message: 'Minimum order quantity must be 10 units.',
+        });
+      }
+    });
+  }
 });
 
 export function validateEnquiryPayload(payload) {

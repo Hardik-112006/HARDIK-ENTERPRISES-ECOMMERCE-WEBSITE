@@ -15,7 +15,7 @@ export function validateBulkQuantity(rawValue: string, messages: { qtyRequired: 
   if (!Number.isFinite(num) || !Number.isInteger(num)) {
     return { valid: false as const, error: messages.qtyInteger };
   }
-  if (num < 1) {
+  if (num < 10) {
     return { valid: false as const, error: messages.qtyPositive };
   }
   return { valid: true as const, quantity: num };
@@ -191,7 +191,8 @@ export const BulkOrdersPage: React.FC = () => {
               <input
                 id="bulk-quantity"
                 type="number"
-                step="any"
+                min={10}
+                step={1}
                 value={quantityInput}
                 onChange={(e) => setQuantityInput(e.target.value)}
                 className="medical-input"

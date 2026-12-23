@@ -422,12 +422,14 @@ describe('Frontend Cart, Redesign & i18n', () => {
 
   it('validates all 6 BulkOrdersPage quantity cases and submits quantity=50 without variantId: 0', async () => {
     const msgs = {
-      qtyRequired: 'Estimated quantity is required.',
-      qtyInteger: 'Estimated quantity must be a whole number.',
-      qtyPositive: 'Estimated quantity must be at least 1.',
+      qtyRequired: 'Minimum order quantity is required.',
+      qtyInteger: 'Minimum order quantity must be a whole number.',
+      qtyPositive: 'Minimum order quantity must be 10 units.',
     };
     expect(validateBulkQuantity('50', msgs)).toEqual({ valid: true, quantity: 50 });
-    expect(validateBulkQuantity('1', msgs)).toEqual({ valid: true, quantity: 1 });
+    expect(validateBulkQuantity('10', msgs)).toEqual({ valid: true, quantity: 10 });
+    expect(validateBulkQuantity('11', msgs)).toEqual({ valid: true, quantity: 11 });
+    expect(validateBulkQuantity('9', msgs)).toEqual({ valid: false, error: msgs.qtyPositive });
     expect(validateBulkQuantity('0', msgs)).toEqual({ valid: false, error: msgs.qtyPositive });
     expect(validateBulkQuantity('-5', msgs)).toEqual({ valid: false, error: msgs.qtyPositive });
     expect(validateBulkQuantity('', msgs)).toEqual({ valid: false, error: msgs.qtyRequired });
@@ -481,13 +483,13 @@ describe('Frontend Cart, Redesign & i18n', () => {
     fireEvent.change(screen.getByLabelText('Hospital / Organisation Name *'), { target: { value: 'City Hospital' } });
     fireEvent.change(screen.getByLabelText('Phone *'), { target: { value: '8756263490' } });
 
-    // Invalid: 0
-    fireEvent.change(screen.getByLabelText('Estimated Quantity *'), { target: { value: '0' } });
+    // Invalid: 9
+    fireEvent.change(screen.getByLabelText('Minimum Order Quantity *'), { target: { value: '9' } });
     fireEvent.click(screen.getByText('Submit Bulk Quote Request'));
-    expect(screen.getByRole('alert')).toHaveTextContent('Estimated quantity must be at least 1.');
+    expect(screen.getByRole('alert')).toHaveTextContent('Minimum order quantity must be 10 units.');
 
     // Valid: 50
-    fireEvent.change(screen.getByLabelText('Estimated Quantity *'), { target: { value: '50' } });
+    fireEvent.change(screen.getByLabelText('Minimum Order Quantity *'), { target: { value: '50' } });
     fireEvent.click(screen.getByText('Submit Bulk Quote Request'));
 
     await waitFor(() => {
