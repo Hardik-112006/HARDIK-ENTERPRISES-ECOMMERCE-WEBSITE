@@ -21,10 +21,27 @@ export function validateBulkQuantity(rawValue: string, messages: { qtyRequired: 
   return { valid: true as const, quantity: num };
 }
 
+interface BulkDropdownOption {
+  key: string;
+  productId: number;
+  label: string;
+  size?: string;
+  sleeveType?: string;
+  price: number;
+  isApronRange?: boolean;
+}
+
+const APRON_SLEEVE_OPTIONS = ['Half Sleeve', 'Full Sleeve'] as const;
+const APRON_SIZE_RANGES: Array<{ label: string; lookupKey: string }> = [
+  { label: '32–40', lookupKey: '32' },
+  { label: '42–44', lookupKey: '42' },
+  { label: '46–48', lookupKey: '46' },
+];
+
 export const BulkOrdersPage: React.FC = () => {
   const { lang, t } = useLanguage();
   const [products, setProducts] = useState<Product[]>([]);
-  const [selectedProductId, setSelectedProductId] = useState<number>(0);
+  const [selectedOptionKey, setSelectedOptionKey] = useState<string>('');
   const [selectedSize, setSelectedSize] = useState<string>('');
   const [selectedSleeve, setSelectedSleeve] = useState<string>('');
   const [quantityInput, setQuantityInput] = useState<string>('50');
@@ -45,43 +62,91 @@ export const BulkOrdersPage: React.FC = () => {
     return `he-bulk-${Date.now()}`;
   }, []);
 
+  const dropdownOptions = useMemo<BulkDropdownOption[]>(() => {
+    const opts: BulkDropdownOption[] = [];
+    for (const p of products) {
+      const displayName = translateCatalogText(p.name, lang);
+      if (p.sku?.startsWith('HE-APR-') && p.size_pricing) {
+        for (const sleeve of APRON_SLEEVE_OPTIONS) {
+          for (const range of APRON_SIZE_RANGES) {
+            const unitPrice = Number(p.size_pricing[range.lookupKey] ?? p.price);
+            opts.push({
+              key: `${p.id}|${sleeve}|${range.label}`,
+              productId: p.id,
+              label: `${displayName} – ${sleeve} (${range.label}) — ₹${unitPrice.toLocaleString('en-IN')}`,
+              size: range.label,
+              sleeveType: sleeve,
+              price: unitPrice,
+              isApronRange: true,
+            });
+          }
+        }
+      } else {
+        const unitPrice = Number(p.price);
+        opts.push({
+          key: String(p.id),
+          productId: p.id,
+          label: `${displayName} (${p.sku}) — ₹${unitPrice.toLocaleString('en-IN')}`,
+          price: unitPrice,
+        });
+      }
+    }
+    return opts;
+  }, [products, lang]);
+
   useEffect(() => {
     fetchProducts({ limit: 50 })
       .then((res) => {
         setProducts(res.products);
-        if (res.products.length > 0) {
-          setSelectedProductId(res.products[0].id);
-        }
       })
       .catch(() => {});
   }, []);
 
+  useEffect(() => {
+    if (dropdownOptions.length > 0 && !dropdownOptions.some((o) => o.key === selectedOptionKey)) {
+      setSelectedOptionKey(dropdownOptions[0].key);
+    }
+  }, [dropdownOptions, selectedOptionKey]);
+
+  const selectedOption = useMemo(
+    () => dropdownOptions.find((o) => o.key === selectedOptionKey) || null,
+    [dropdownOptions, selectedOptionKey]
+  );
+
   const selectedProduct = useMemo(
-    () => products.find((p) => p.id === selectedProductId) || null,
-    [products, selectedProductId]
+    () => products.find((p) => p.id === selectedOption?.productId) || null,
+    [products, selectedOption]
   );
 
   useEffect(() => {
-    if (!selectedProduct) return;
+    if (!selectedOption || !selectedProduct) return;
+    if (selectedOption.isApronRange) {
+      setSelectedSize(selectedOption.size || '');
+      setSelectedSleeve(selectedOption.sleeveType || '');
+      return;
+    }
     const firstSize =
       selectedProduct.size_options && selectedProduct.size_options.length > 0
         ? String(selectedProduct.size_options[0])
         : '';
     setSelectedSize(firstSize);
     setSelectedSleeve(selectedProduct.sleeve_options?.[0] || '');
-  }, [selectedProduct]);
+  }, [selectedOption, selectedProduct]);
 
   const effectiveUnitPrice = useMemo(() => {
+    if (selectedOption?.isApronRange) {
+      return selectedOption.price;
+    }
     if (!selectedProduct) return 0;
     if (selectedSize && selectedProduct.size_pricing && selectedProduct.size_pricing[selectedSize] !== undefined) {
       return Number(selectedProduct.size_pricing[selectedSize]);
     }
     return Number(selectedProduct.price || 0);
-  }, [selectedProduct, selectedSize]);
+  }, [selectedOption, selectedProduct, selectedSize]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (submitting || !selectedProductId) return;
+    if (submitting || !selectedOption) return;
     setError(null);
 
     if (!businessName.trim()) {
@@ -108,7 +173,7 @@ export const BulkOrdersPage: React.FC = () => {
         idempotencyKey,
         items: [
           {
-            productId: selectedProductId,
+            productId: selectedOption.productId,
             ...(selectedSize ? { size: selectedSize } : {}),
             ...(selectedSleeve ? { sleeveType: selectedSleeve } : {}),
             quantity: qtyCheck.quantity,
@@ -205,13 +270,13 @@ export const BulkOrdersPage: React.FC = () => {
               </label>
               <select
                 id="bulk-product"
-                value={selectedProductId}
-                onChange={(e) => setSelectedProductId(Number(e.target.value))}
+                value={selectedOptionKey}
+                onChange={(e) => setSelectedOptionKey(e.target.value)}
                 className="medical-input"
               >
-                {products.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {translateCatalogText(p.name, lang)} ({p.sku}) — ₹{Number(p.price).toLocaleString('en-IN')}
+                {dropdownOptions.map((opt) => (
+                  <option key={opt.key} value={opt.key}>
+                    {opt.label}
                   </option>
                 ))}
               </select>
@@ -246,6 +311,7 @@ export const BulkOrdersPage: React.FC = () => {
           </div>
 
           {selectedProduct &&
+            !selectedOption?.isApronRange &&
             ((selectedProduct.sleeve_options && selectedProduct.sleeve_options.length > 0) ||
               (selectedProduct.size_options && selectedProduct.size_options.length > 0)) && (
               <div className="grid gap-4 rounded-xl border border-[#E8EEEE] bg-[#F8FAFA] p-4 sm:grid-cols-3">
@@ -319,7 +385,7 @@ export const BulkOrdersPage: React.FC = () => {
             />
           </div>
 
-          <button type="submit" disabled={submitting || !selectedProductId} className="btn-primary w-full gap-2 py-3.5 font-semibold">
+          <button type="submit" disabled={submitting || !selectedOption} className="btn-primary w-full gap-2 py-3.5 font-semibold">
             {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : t.bulk.submitBtn}
           </button>
         </form>

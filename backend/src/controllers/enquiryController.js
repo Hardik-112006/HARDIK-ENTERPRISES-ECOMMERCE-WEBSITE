@@ -153,9 +153,10 @@ export async function createEnquiry(req, res) {
         variantSnapshot = `${variant.size} / ${variant.colour}`;
       }
 
+      const lookupSize = resolvedSize ? resolvedSize.split(/[–-]/)[0].trim() : '';
       const sizePrice =
-        resolvedSize && product.size_pricing && product.size_pricing[resolvedSize] !== undefined
-          ? Number(product.size_pricing[resolvedSize])
+        lookupSize && product.size_pricing && product.size_pricing[lookupSize] !== undefined
+          ? Number(product.size_pricing[lookupSize])
           : Number(product.price);
       const unitPrice = sizePrice;
       const lineTotal = calculateLineTotal(unitPrice, item.quantity);
