@@ -65,14 +65,43 @@ export const ProductDetailsPage: React.FC = () => {
           !sleeveLc ||
           im.image_url.toLowerCase().includes(sleeveSlug) ||
           im.image_alt?.toLowerCase().includes(sleeveLc);
+        const firstSizeLc = (firstAvailable?.size || '').toLowerCase();
+        const matchesSize = (im: ProductImage) => {
+          if (!firstSizeLc) return false;
+          if (firstSizeLc === 'string' || firstSizeLc === 'elastic') {
+            return (
+              im.image_url.toLowerCase().includes(firstSizeLc) ||
+              (im.image_alt?.toLowerCase().includes(firstSizeLc) ?? false)
+            );
+          }
+          if (firstSizeLc.includes('door') || firstSizeLc.includes('6/3')) {
+            return (
+              im.image_url.toLowerCase().includes('track') ||
+              im.image_url.toLowerCase().includes('door') ||
+              (im.image_alt?.toLowerCase().includes('track') ?? false)
+            );
+          }
+          if (firstSizeLc.includes('3-fold')) {
+            return (
+              im.image_url.toLowerCase().includes('three-fold') ||
+              (im.image_alt?.toLowerCase().includes('3-fold') ?? false)
+            );
+          }
+          return false;
+        };
         const colourImgs = firstAvailable
-          ? imgs.filter((im) => im.colour?.toLowerCase() === firstAvailable.colour.toLowerCase())
+          ? imgs.filter(
+              (im) =>
+                im.colour?.toLowerCase() === firstAvailable.colour.toLowerCase() ||
+                (firstAvailable.colour.toLowerCase() === 'standard' && imgs.length > 0)
+            )
           : imgs;
+        const pool = colourImgs.length > 0 ? colourImgs : imgs;
         const matchedImg =
-          colourImgs.find(matchesSleeve) ||
-          colourImgs[0] ||
-          imgs.find(matchesSleeve) ||
-          imgs[0] ||
+          pool.find((im) => matchesSleeve(im) && matchesSize(im)) ||
+          pool.find(matchesSize) ||
+          pool.find(matchesSleeve) ||
+          pool[0] ||
           null;
         setActiveImage(matchedImg);
         setImgError(false);
@@ -96,14 +125,40 @@ export const ProductDetailsPage: React.FC = () => {
   const uniqueSizes = useMemo(() => [...new Set(variants.map((v) => v.size))], [variants]);
   const uniqueColours = useMemo(() => [...new Set(variants.map((v) => v.colour))], [variants]);
 
-  const findImageForSelection = (colour: string, sleeve?: string) => {
+  const findImageForSelection = (colour: string, sleeve?: string, size?: string) => {
     const lc = colour.toLowerCase();
     const sleeveLc = (sleeve || '').toLowerCase();
     const sleeveSlug = sleeveLc.replace(/\s+/g, '-');
+    const sizeLc = (size || '').toLowerCase();
+
     const matchesSleeve = (im: ProductImage) =>
       !sleeveLc ||
       im.image_url.toLowerCase().includes(sleeveSlug) ||
-      im.image_alt?.toLowerCase().includes(sleeveLc);
+      (im.image_alt?.toLowerCase().includes(sleeveLc) ?? false);
+
+    const matchesSize = (im: ProductImage) => {
+      if (!sizeLc) return false;
+      if (sizeLc === 'string' || sizeLc === 'elastic') {
+        return (
+          im.image_url.toLowerCase().includes(sizeLc) ||
+          (im.image_alt?.toLowerCase().includes(sizeLc) ?? false)
+        );
+      }
+      if (sizeLc.includes('door') || sizeLc.includes('6/3')) {
+        return (
+          im.image_url.toLowerCase().includes('track') ||
+          im.image_url.toLowerCase().includes('door') ||
+          (im.image_alt?.toLowerCase().includes('track') ?? false)
+        );
+      }
+      if (sizeLc.includes('3-fold')) {
+        return (
+          im.image_url.toLowerCase().includes('three-fold') ||
+          (im.image_alt?.toLowerCase().includes('3-fold') ?? false)
+        );
+      }
+      return false;
+    };
 
     const colourMatches = images.filter(
       (im) =>
@@ -111,8 +166,29 @@ export const ProductDetailsPage: React.FC = () => {
         (lc === 'navy blue' && im.colour?.toLowerCase() === 'dark blue') ||
         (lc === 'dark blue' && im.colour?.toLowerCase() === 'navy blue')
     );
-    if (colourMatches.length > 0) {
-      return colourMatches.find(matchesSleeve) || colourMatches[0];
+
+    const pool =
+      colourMatches.length > 0
+        ? colourMatches
+        : lc === 'standard' && images.length > 0
+          ? images
+          : [];
+
+    if (pool.length > 0) {
+      const exactBoth = sleeveLc && sizeLc ? pool.find((im) => matchesSleeve(im) && matchesSize(im)) : undefined;
+      if (exactBoth) return exactBoth;
+      if (sizeLc) {
+        const bySize = pool.find(matchesSize);
+        if (bySize) return bySize;
+        if ((sizeLc.includes('door') || sizeLc.includes('6/3')) && pool.length > 1) {
+          return pool[1];
+        }
+      }
+      if (sleeveLc) {
+        const bySleeve = pool.find(matchesSleeve);
+        if (bySleeve) return bySleeve;
+      }
+      return pool[0];
     }
     if (sleeveLc) {
       return images.find(matchesSleeve);
@@ -120,8 +196,8 @@ export const ProductDetailsPage: React.FC = () => {
     return undefined;
   };
 
-  const syncImageForSelection = (colour: string, sleeve?: string) => {
-    const match = findImageForSelection(colour, sleeve);
+  const syncImageForSelection = (colour: string, sleeve?: string, size?: string) => {
+    const match = findImageForSelection(colour, sleeve, size);
     if (match) {
       setActiveImage(match);
       setImgError(false);
@@ -135,7 +211,7 @@ export const ProductDetailsPage: React.FC = () => {
       variants.find((v) => v.size === size);
     if (match) {
       setSelectedVariant(match);
-      syncImageForSelection(match.colour, selectedSleeve);
+      syncImageForSelection(match.colour, selectedSleeve, match.size);
     }
   };
 
@@ -146,13 +222,13 @@ export const ProductDetailsPage: React.FC = () => {
       variants.find((v) => v.colour === colour);
     if (match) {
       setSelectedVariant(match);
-      syncImageForSelection(colour, selectedSleeve);
+      syncImageForSelection(colour, selectedSleeve, match.size);
     }
   };
 
   const handleSelectSleeve = (sleeve: string) => {
     setSelectedSleeve(sleeve);
-    syncImageForSelection(selectedVariant?.colour || '', sleeve);
+    syncImageForSelection(selectedVariant?.colour || '', sleeve, selectedVariant?.size);
   };
 
   const isVariantSelectable = Boolean(
@@ -238,7 +314,7 @@ export const ProductDetailsPage: React.FC = () => {
   const hasExactColourPhoto =
     !selectedVariant ||
     images.length === 0 ||
-    Boolean(findImageForSelection(selectedVariant.colour, selectedSleeve));
+    Boolean(findImageForSelection(selectedVariant.colour, selectedSleeve, selectedVariant.size));
 
   return (
     <div className="bg-white/40 py-10">
