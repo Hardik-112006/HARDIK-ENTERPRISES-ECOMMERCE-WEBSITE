@@ -9,8 +9,8 @@ interface CartContextValue {
   totalItems: number;
   subtotal: number;
   addItem: (item: CartItem) => void;
-  updateQuantity: (productId: number, variantId: number, quantity: number) => void;
-  removeItem: (productId: number, variantId: number) => void;
+  updateQuantity: (productId: number, variantId: number, quantity: number, sleeveType?: string) => void;
+  removeItem: (productId: number, variantId: number, sleeveType?: string) => void;
   clearCart: () => void;
 }
 
@@ -60,13 +60,17 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const addItem = (incoming: CartItem) => {
     setItems((prev) => {
       const idx = prev.findIndex(
-        (item) => item.productId === incoming.productId && item.variantId === incoming.variantId
+        (item) =>
+          item.productId === incoming.productId &&
+          item.variantId === incoming.variantId &&
+          (item.sleeveType || '') === (incoming.sleeveType || '')
       );
       if (idx >= 0) {
         const updated = [...prev];
         const nextQty = updated[idx].quantity + incoming.quantity;
         updated[idx] = {
           ...updated[idx],
+          imageUrl: incoming.imageUrl ?? updated[idx].imageUrl,
           quantity: incoming.maxStock > 0 ? Math.min(nextQty, incoming.maxStock) : nextQty,
         };
         return updated;
@@ -75,11 +79,17 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
   };
 
-  const updateQuantity = (productId: number, variantId: number, quantity: number) => {
+  const updateQuantity = (productId: number, variantId: number, quantity: number, sleeveType?: string) => {
     setItems((prev) =>
       prev
         .map((item) => {
-          if (item.productId !== productId || item.variantId !== variantId) return item;
+          if (
+            item.productId !== productId ||
+            item.variantId !== variantId ||
+            (sleeveType !== undefined && (item.sleeveType || '') !== (sleeveType || ''))
+          ) {
+            return item;
+          }
           const clamped = Math.max(1, quantity);
           return {
             ...item,
@@ -89,9 +99,16 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     );
   };
 
-  const removeItem = (productId: number, variantId: number) => {
+  const removeItem = (productId: number, variantId: number, sleeveType?: string) => {
     setItems((prev) =>
-      prev.filter((item) => !(item.productId === productId && item.variantId === variantId))
+      prev.filter(
+        (item) =>
+          !(
+            item.productId === productId &&
+            item.variantId === variantId &&
+            (sleeveType === undefined || (item.sleeveType || '') === (sleeveType || ''))
+          )
+      )
     );
   };
 

@@ -55,12 +55,23 @@ export const ProductDetailsPage: React.FC = () => {
         const firstAvailable =
           variants.find((v) => v.is_available && v.stock_quantity > 0) || variants[0] || null;
         setSelectedVariant(firstAvailable);
-        setSelectedSleeve(data.sleeve_options?.[0] || '');
+        const firstSleeve = data.sleeve_options?.[0] || '';
+        setSelectedSleeve(firstSleeve);
 
         const imgs = data.images || [];
+        const sleeveLc = firstSleeve.toLowerCase();
+        const sleeveSlug = sleeveLc.replace(/\s+/g, '-');
+        const matchesSleeve = (im: ProductImage) =>
+          !sleeveLc ||
+          im.image_url.toLowerCase().includes(sleeveSlug) ||
+          im.image_alt?.toLowerCase().includes(sleeveLc);
+        const colourImgs = firstAvailable
+          ? imgs.filter((im) => im.colour?.toLowerCase() === firstAvailable.colour.toLowerCase())
+          : imgs;
         const matchedImg =
-          (firstAvailable &&
-            imgs.find((im) => im.colour?.toLowerCase() === firstAvailable.colour.toLowerCase())) ||
+          colourImgs.find(matchesSleeve) ||
+          colourImgs[0] ||
+          imgs.find(matchesSleeve) ||
           imgs[0] ||
           null;
         setActiveImage(matchedImg);
@@ -85,17 +96,32 @@ export const ProductDetailsPage: React.FC = () => {
   const uniqueSizes = useMemo(() => [...new Set(variants.map((v) => v.size))], [variants]);
   const uniqueColours = useMemo(() => [...new Set(variants.map((v) => v.colour))], [variants]);
 
-  const findImageForColour = (colour: string) => {
+  const findImageForSelection = (colour: string, sleeve?: string) => {
     const lc = colour.toLowerCase();
-    return (
-      images.find((im) => im.colour?.toLowerCase() === lc) ||
-      (lc === 'navy blue' ? images.find((im) => im.colour?.toLowerCase() === 'dark blue') : undefined) ||
-      (lc === 'dark blue' ? images.find((im) => im.colour?.toLowerCase() === 'navy blue') : undefined)
+    const sleeveLc = (sleeve || '').toLowerCase();
+    const sleeveSlug = sleeveLc.replace(/\s+/g, '-');
+    const matchesSleeve = (im: ProductImage) =>
+      !sleeveLc ||
+      im.image_url.toLowerCase().includes(sleeveSlug) ||
+      im.image_alt?.toLowerCase().includes(sleeveLc);
+
+    const colourMatches = images.filter(
+      (im) =>
+        im.colour?.toLowerCase() === lc ||
+        (lc === 'navy blue' && im.colour?.toLowerCase() === 'dark blue') ||
+        (lc === 'dark blue' && im.colour?.toLowerCase() === 'navy blue')
     );
+    if (colourMatches.length > 0) {
+      return colourMatches.find(matchesSleeve) || colourMatches[0];
+    }
+    if (sleeveLc) {
+      return images.find(matchesSleeve);
+    }
+    return undefined;
   };
 
-  const syncImageForColour = (colour: string) => {
-    const match = findImageForColour(colour);
+  const syncImageForSelection = (colour: string, sleeve?: string) => {
+    const match = findImageForSelection(colour, sleeve);
     if (match) {
       setActiveImage(match);
       setImgError(false);
@@ -109,7 +135,7 @@ export const ProductDetailsPage: React.FC = () => {
       variants.find((v) => v.size === size);
     if (match) {
       setSelectedVariant(match);
-      syncImageForColour(match.colour);
+      syncImageForSelection(match.colour, selectedSleeve);
     }
   };
 
@@ -120,8 +146,13 @@ export const ProductDetailsPage: React.FC = () => {
       variants.find((v) => v.colour === colour);
     if (match) {
       setSelectedVariant(match);
-      syncImageForColour(colour);
+      syncImageForSelection(colour, selectedSleeve);
     }
+  };
+
+  const handleSelectSleeve = (sleeve: string) => {
+    setSelectedSleeve(sleeve);
+    syncImageForSelection(selectedVariant?.colour || '', sleeve);
   };
 
   const isVariantSelectable = Boolean(
@@ -207,7 +238,7 @@ export const ProductDetailsPage: React.FC = () => {
   const hasExactColourPhoto =
     !selectedVariant ||
     images.length === 0 ||
-    Boolean(findImageForColour(selectedVariant.colour));
+    Boolean(findImageForSelection(selectedVariant.colour, selectedSleeve));
 
   return (
     <div className="bg-white/40 py-10">
@@ -378,7 +409,7 @@ export const ProductDetailsPage: React.FC = () => {
                           <button
                             key={slv}
                             type="button"
-                            onClick={() => setSelectedSleeve(slv)}
+                            onClick={() => handleSelectSleeve(slv)}
                             className={`rounded-xl border px-4 py-2 text-xs font-semibold transition-colors ${
                               active
                                 ? 'border-[#30B0C0] bg-[#30B0C0] text-white'

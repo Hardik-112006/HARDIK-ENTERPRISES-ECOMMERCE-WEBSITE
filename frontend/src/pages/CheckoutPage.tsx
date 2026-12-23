@@ -284,12 +284,21 @@ export const CheckoutPage: React.FC = () => {
               </h2>
               <div className="divide-y divide-[#E8EEEE]">
                 {items.map((item) => (
-                  <div key={`${item.productId}-${item.variantId}`} className="flex justify-between gap-3 py-3 text-sm">
-                    <div>
-                      <p className="font-medium text-[#243B3B]">{translateCatalogText(item.name, lang)}</p>
-                      <p className="text-xs text-[#647878]">
-                        {item.size} / {item.colour} &times; {item.quantity}
-                      </p>
+                  <div key={`${item.productId}-${item.variantId}-${item.sleeveType || ''}`} className="flex items-center justify-between gap-3 py-3 text-sm">
+                    <div className="flex items-center gap-3">
+                      {item.imageUrl && (
+                        <img
+                          src={item.imageUrl}
+                          alt={translateCatalogText(item.name, lang)}
+                          className="h-12 w-12 shrink-0 rounded-lg border border-[#E8EEEE] bg-white object-contain p-0.5"
+                        />
+                      )}
+                      <div>
+                        <p className="font-medium text-[#243B3B]">{translateCatalogText(item.name, lang)}</p>
+                        <p className="text-xs text-[#647878]">
+                          {item.size} / {item.colour}{item.sleeveType ? ` / ${item.sleeveType}` : ''} &times; {item.quantity}
+                        </p>
+                      </div>
                     </div>
                     <p className="shrink-0 font-semibold text-[#243B3B]">
                       ₹{(item.unitPrice * item.quantity).toLocaleString('en-IN', { minimumFractionDigits: 2 })}

@@ -42,7 +42,7 @@ export const CartPage: React.FC = () => {
               const displayName = translateCatalogText(item.name, lang);
               return (
                 <div
-                  key={`${item.productId}-${item.variantId}`}
+                  key={`${item.productId}-${item.variantId}-${item.sleeveType || ''}`}
                   className="medical-card flex flex-col gap-4 p-5 sm:flex-row sm:items-center"
                 >
                   <div className="h-20 w-24 shrink-0 overflow-hidden rounded-xl border border-[#E8EEEE] bg-white p-1">
@@ -70,6 +70,11 @@ export const CartPage: React.FC = () => {
                       <span className="rounded-md bg-[#F8FAFA] px-2 py-0.5 font-medium text-[#243B3B]">
                         {t.product.colour}: {item.colour}
                       </span>
+                      {item.sleeveType && (
+                        <span className="rounded-md bg-[#E0F0F0]/70 px-2 py-0.5 font-medium text-[#208080]">
+                          {item.sleeveType}
+                        </span>
+                      )}
                     </div>
                   </div>
 
@@ -92,7 +97,8 @@ export const CartPage: React.FC = () => {
                             updateQuantity(
                               item.productId,
                               item.variantId,
-                              Math.max(item.minOrderQuantity || 1, item.quantity - 1)
+                              Math.max(item.minOrderQuantity || 1, item.quantity - 1),
+                              item.sleeveType
                             )
                           }
                           className="p-2 text-[#243B3B] hover:bg-[#F8FAFA]"
@@ -105,7 +111,7 @@ export const CartPage: React.FC = () => {
                         <button
                           type="button"
                           aria-label={`Increase quantity for ${displayName}`}
-                          onClick={() => updateQuantity(item.productId, item.variantId, item.quantity + 1)}
+                          onClick={() => updateQuantity(item.productId, item.variantId, item.quantity + 1, item.sleeveType)}
                           className="p-2 text-[#243B3B] hover:bg-[#F8FAFA]"
                         >
                           <Plus className="h-3.5 w-3.5" />
@@ -115,7 +121,7 @@ export const CartPage: React.FC = () => {
                       <button
                         type="button"
                         aria-label={`Remove ${displayName}`}
-                        onClick={() => removeItem(item.productId, item.variantId)}
+                        onClick={() => removeItem(item.productId, item.variantId, item.sleeveType)}
                         className="rounded-xl border border-[#E8EEEE] p-2 text-red-500 transition-colors hover:bg-red-50"
                       >
                         <Trash2 className="h-4 w-4" />
