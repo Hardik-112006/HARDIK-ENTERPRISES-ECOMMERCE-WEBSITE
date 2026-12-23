@@ -81,13 +81,13 @@ VALUES
  NULL, TRUE),
 
 ('HE-SCR-010', (SELECT category_id FROM product_categories WHERE category_name='Scrubs & Uniforms'),
- 'Kurta Pajama Scrub', NULL, NULL, NULL, NULL,
+ 'OT Scrub (Kurta Pyjama)', NULL, NULL, NULL, NULL,
  ARRAY[32,34,36,38,40,42,44], NULL, NULL, ARRAY['Light Blue','Dark Blue','Green'], NULL, NULL, NULL, 260.00,
  NULL, NULL, 'Handwritten note mentions drawstring (naada).', TRUE),
 
 ('HE-SCR-011', (SELECT category_id FROM product_categories WHERE category_name='Scrubs & Uniforms'),
  'OT Scrub (Kurta Pyjama)', NULL, NULL, NULL, 'Elastic Waist',
- ARRAY[32,34,36,38,40,42,44], NULL, NULL, ARRAY['Dark Blue','Navy Blue','Maroon'], NULL, NULL, NULL, 460.00,
+ ARRAY[32,34,36,38,40,42,44], NULL, NULL, ARRAY['Sky Blue','Navy Blue','Maroon'], NULL, NULL, NULL, 460.00,
  NULL, NULL, 'OT Scrub (Kurta Pyjama) with elastic waist.', TRUE),
 
 ('HE-SCR-012', (SELECT category_id FROM product_categories WHERE category_name='Scrubs & Uniforms'),
@@ -96,7 +96,7 @@ VALUES
  NULL, NULL, 'OT Scrub (Kurta Pyjama) standard edition.', TRUE),
 
 ('HE-UNI-012', (SELECT category_id FROM product_categories WHERE category_name='Scrubs & Uniforms'),
- 'Doctor Gown', NULL, NULL, NULL, NULL,
+ 'Doctor OT Gown', NULL, NULL, NULL, NULL,
  ARRAY[]::INTEGER[], NULL, NULL, ARRAY['Green','Blue'], NULL, NULL, 'Regular Size', 260.00,
  NULL, NULL, NULL, TRUE),
 
@@ -122,8 +122,8 @@ VALUES
 
 ('HE-LIN-014', (SELECT category_id FROM product_categories WHERE category_name='Bedding & Linen'),
  'Curtain', NULL, NULL, NULL, NULL,
- ARRAY[]::INTEGER[], NULL, NULL, ARRAY['Green'], NULL, NULL, '3-Fold', 240.00,
- NULL, NULL, NULL, TRUE),
+ ARRAY[]::INTEGER[], ARRAY['3-Fold','Door (6/3)'], 'Size', ARRAY['Green'], NULL, NULL, '3-Fold', 240.00,
+ '{"3-Fold":240}'::jsonb, NULL, NULL, TRUE),
 
 ('HE-LIN-015', (SELECT category_id FROM product_categories WHERE category_name='Bedding & Linen'),
  'Bedsheet', NULL, NULL, NULL, NULL,
@@ -142,8 +142,8 @@ VALUES
 
 ('HE-LIN-022', (SELECT category_id FROM product_categories WHERE category_name='Bedding & Linen'),
  'Blanket', NULL, NULL, NULL, NULL,
- ARRAY[]::INTEGER[], ARRAY['1.5 Metre','2 Metre'], 'Length', ARRAY['Red','Maroon'], NULL, NULL, NULL, 450.00,
- '{"1.5 Metre":450,"2 Metre":490}'::jsonb, NULL, NULL, TRUE),
+ ARRAY[]::INTEGER[], ARRAY['1.5 KG','2 KG'], 'Weight', ARRAY['Red','Maroon'], NULL, NULL, NULL, 450.00,
+ '{"1.5 KG":450,"2 KG":490}'::jsonb, NULL, NULL, TRUE),
 
 ('HE-LIN-023', (SELECT category_id FROM product_categories WHERE category_name='Bedding & Linen'),
  'Pillow Cover', NULL, NULL, NULL, NULL,
