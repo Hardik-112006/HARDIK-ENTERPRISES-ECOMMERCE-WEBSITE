@@ -73,8 +73,10 @@ export async function getCategoryBySlug(req, res) {
       NULL::text AS image_url,
       p.material AS fabric_details,
       p.sleeve_type,
+      p.sleeve_options,
       p.trim_detail,
       p.size_options,
+      p.size_pricing,
       p.color_options,
       p.size_label,
       p.is_active,
@@ -205,8 +207,10 @@ export async function listProducts(req, res) {
       NULL::text AS image_url,
       p.material AS fabric_details,
       p.sleeve_type,
+      p.sleeve_options,
       p.trim_detail,
       p.size_options,
+      p.size_pricing,
       p.color_options,
       p.size_label,
       p.is_active,
@@ -281,8 +285,10 @@ export async function getProductBySlugOrId(req, res) {
       NULL::text AS image_url,
       p.material AS fabric_details,
       p.sleeve_type,
+      p.sleeve_options,
       p.trim_detail,
       p.size_options,
+      p.size_pricing,
       p.color_options,
       p.length_m::float8 AS length_m,
       p.weight_kg::float8 AS weight_kg,
@@ -318,12 +324,17 @@ export async function getProductBySlugOrId(req, res) {
   const variants = [];
   let vid = 1;
   for (const size of sizes) {
+    const sizePrice =
+      product.size_pricing && product.size_pricing[size] !== undefined
+        ? Number(product.size_pricing[size])
+        : Number(product.price);
     for (const colour of colours) {
       variants.push({
         id: product.id * 1000 + vid,
         product_id: product.id,
         size,
         colour,
+        price: sizePrice,
         stock_quantity: 50,
         is_available: true,
       });

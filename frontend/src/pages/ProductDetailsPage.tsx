@@ -31,6 +31,7 @@ export const ProductDetailsPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
+  const [selectedSleeve, setSelectedSleeve] = useState<string>('');
   const [activeImage, setActiveImage] = useState<ProductImage | null>(null);
   const [imgError, setImgError] = useState(false);
   const [zoomOpen, setZoomOpen] = useState(false);
@@ -50,6 +51,7 @@ export const ProductDetailsPage: React.FC = () => {
         const firstAvailable =
           variants.find((v) => v.is_available && v.stock_quantity > 0) || variants[0] || null;
         setSelectedVariant(firstAvailable);
+        setSelectedSleeve(data.sleeve_options?.[0] || '');
 
         const imgs = data.images || [];
         const matchedImg =
@@ -125,6 +127,17 @@ export const ProductDetailsPage: React.FC = () => {
   const minQty = Math.max(1, product?.min_order_quantity || 1);
   const maxStock = selectedVariant?.stock_quantity ?? 0;
 
+  const activeUnitPrice = useMemo(() => {
+    if (!product) return 0;
+    if (selectedVariant && product.size_pricing && product.size_pricing[selectedVariant.size] !== undefined) {
+      return Number(product.size_pricing[selectedVariant.size]);
+    }
+    if (selectedVariant?.price !== undefined) {
+      return Number(selectedVariant.price);
+    }
+    return Number(product.price);
+  }, [product, selectedVariant]);
+
   const handleAddToCart = () => {
     if (!product || !selectedVariant || !isVariantSelectable) return;
     addItem({
@@ -136,7 +149,8 @@ export const ProductDetailsPage: React.FC = () => {
       variantId: selectedVariant.id,
       size: selectedVariant.size,
       colour: selectedVariant.colour,
-      unitPrice: Number(product.price),
+      sleeveType: selectedSleeve || undefined,
+      unitPrice: activeUnitPrice,
       quantity: Math.max(minQty, quantity),
       minOrderQuantity: minQty,
       maxStock,
@@ -331,7 +345,7 @@ export const ProductDetailsPage: React.FC = () => {
 
             <div className="mb-5 flex items-baseline gap-3">
               <span className="font-heading text-3xl font-bold text-[#208080]">
-                ₹{Number(product.price).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                ₹{activeUnitPrice.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
               </span>
               <span className="text-xs text-[#647878]">{t.product.exclApplicableGst}</span>
             </div>
@@ -342,6 +356,33 @@ export const ProductDetailsPage: React.FC = () => {
 
             {variants.length > 0 && (
               <div className="mb-6 space-y-5 rounded-2xl border border-[#E8EEEE] bg-[#F8FAFA] p-5">
+                {product.sleeve_options && product.sleeve_options.length > 0 && (
+                  <div>
+                    <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#243B3B]">
+                      Sleeve Type: <span className="text-[#208080]">{selectedSleeve}</span>
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {product.sleeve_options.map((slv) => {
+                        const active = selectedSleeve === slv;
+                        return (
+                          <button
+                            key={slv}
+                            type="button"
+                            onClick={() => setSelectedSleeve(slv)}
+                            className={`rounded-xl border px-4 py-2 text-xs font-semibold transition-colors ${
+                              active
+                                ? 'border-[#30B0C0] bg-[#30B0C0] text-white'
+                                : 'border-[#E8EEEE] bg-white text-[#243B3B] hover:border-[#30B0C0]'
+                            }`}
+                          >
+                            {slv}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
                 <div>
                   <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#243B3B]">
                     {t.product.size}: <span className="text-[#208080]">{selectedVariant?.size}</span>

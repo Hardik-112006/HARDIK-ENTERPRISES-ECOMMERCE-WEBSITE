@@ -12,6 +12,7 @@ const syncCartSchema = z.object({
         variantId: z.coerce.number().int().nonnegative().optional(),
         size: z.string().trim().max(60).optional(),
         colour: z.string().trim().max(60).optional(),
+        sleeveType: z.string().trim().max(60).optional(),
         quantity: z.coerce.number().int().positive(),
       })
     )
@@ -28,27 +29,30 @@ const syncCartSchema = z.object({
 });
 
 function resolveCatalogueVariant(product, item) {
-  if (item.size || item.colour) {
-    return `${item.size || product.size_label || 'Standard'} / ${item.colour || 'Standard'}`;
-  }
-  const sizes =
-    Array.isArray(product.size_options) && product.size_options.length
-      ? product.size_options.map(String)
-      : [product.size_label || 'Standard'];
-  const colours =
-    Array.isArray(product.color_options) && product.color_options.length
-      ? product.color_options
-      : ['Standard'];
+  const base =
+    item.size || item.colour
+      ? `${item.size || product.size_label || 'Standard'} / ${item.colour || 'Standard'}`
+      : (() => {
+          const sizes =
+            Array.isArray(product.size_options) && product.size_options.length
+              ? product.size_options.map(String)
+              : [product.size_label || 'Standard'];
+          const colours =
+            Array.isArray(product.color_options) && product.color_options.length
+              ? product.color_options
+              : ['Standard'];
 
-  if (item.variantId && item.variantId > 0) {
-    const idx = item.variantId - 1;
-    const sIdx = Math.floor(idx / colours.length);
-    const cIdx = idx % colours.length;
-    if (sIdx >= 0 && sIdx < sizes.length && cIdx >= 0 && cIdx < colours.length) {
-      return `${sizes[sIdx]} / ${colours[cIdx]}`;
-    }
-  }
-  return `${sizes[0]} / ${colours[0]}`;
+          if (item.variantId && item.variantId > 0) {
+            const idx = item.variantId - 1;
+            const sIdx = Math.floor(idx / colours.length);
+            const cIdx = idx % colours.length;
+            if (sIdx >= 0 && sIdx < sizes.length && cIdx >= 0 && cIdx < colours.length) {
+              return `${sizes[sIdx]} / ${colours[cIdx]}`;
+            }
+          }
+          return `${sizes[0]} / ${colours[0]}`;
+        })();
+  return item.sleeveType ? `${base} / ${item.sleeveType}` : base;
 }
 
 export async function syncCart(req, res) {
@@ -75,7 +79,7 @@ export async function syncCart(req, res) {
     for (const item of items) {
       const prodRes = await client.query(
         `SELECT product_id, product_name, product_code, price_inr::float8 AS price,
-                size_options, color_options, size_label, is_active
+                size_options, size_pricing, color_options, size_label, is_active
          FROM products
          WHERE product_id = $1`,
         [item.productId]
@@ -85,7 +89,10 @@ export async function syncCart(req, res) {
       }
       const p = prodRes.rows[0];
       const variantDetails = resolveCatalogueVariant(p, item);
-      const unitPrice = Number(p.price);
+      const unitPrice =
+        item.size && p.size_pricing && p.size_pricing[String(item.size)] !== undefined
+          ? Number(p.size_pricing[String(item.size)])
+          : Number(p.price);
       const lineTotal = calculateLineTotal(unitPrice, item.quantity);
 
       resolvedItems.push({

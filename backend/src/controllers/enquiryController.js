@@ -70,7 +70,7 @@ export async function createEnquiry(req, res) {
       const prodRes = await client.query(
         `SELECT product_id AS id, product_name AS name, product_code AS sku,
                 price_inr::float8 AS price, is_active, 1 AS min_order_quantity,
-                size_options, color_options, size_label
+                size_options, size_pricing, sleeve_options, color_options, size_label
          FROM products
          WHERE product_id = $1`,
         [item.productId]
@@ -95,30 +95,28 @@ export async function createEnquiry(req, res) {
       }
 
       let variantSnapshot = 'Standard';
+      let resolvedSize = item.size ? String(item.size) : '';
       const hasArrayVariants =
         product.size_options !== undefined || product.color_options !== undefined;
 
       if (hasArrayVariants) {
-        if (item.size || item.colour) {
-          variantSnapshot = `${item.size || product.size_label || 'Standard'} / ${item.colour || 'Standard'}`;
-        } else {
-          const sizes =
-            Array.isArray(product.size_options) && product.size_options.length
-              ? product.size_options.map(String)
-              : [product.size_label || 'Standard'];
-          const colours =
-            Array.isArray(product.color_options) && product.color_options.length
-              ? product.color_options
-              : ['Standard'];
+        const sizes =
+          Array.isArray(product.size_options) && product.size_options.length
+            ? product.size_options.map(String)
+            : [product.size_label || 'Standard'];
+        const colours =
+          Array.isArray(product.color_options) && product.color_options.length
+            ? product.color_options
+            : ['Standard'];
+        if (!resolvedSize) {
           const idx = (item.variantId || 1) - 1;
           const sIdx = Math.floor(idx / colours.length);
-          const cIdx = idx % colours.length;
-          if (sIdx >= 0 && sIdx < sizes.length && cIdx >= 0 && cIdx < colours.length) {
-            variantSnapshot = `${sizes[sIdx]} / ${colours[cIdx]}`;
-          } else {
-            variantSnapshot = `${sizes[0]} / ${colours[0]}`;
-          }
+          resolvedSize = sIdx >= 0 && sIdx < sizes.length ? sizes[sIdx] : sizes[0];
         }
+        const resolvedColour = item.colour || colours[0];
+        const parts = [resolvedSize, resolvedColour];
+        if (item.sleeveType) parts.push(item.sleeveType);
+        variantSnapshot = parts.join(' / ');
       } else if (item.variantId && item.variantId > 0) {
         const varRes = await client.query(
           `SELECT id, size, colour, stock_quantity, is_available
@@ -155,7 +153,11 @@ export async function createEnquiry(req, res) {
         variantSnapshot = `${variant.size} / ${variant.colour}`;
       }
 
-      const unitPrice = Number(product.price);
+      const sizePrice =
+        resolvedSize && product.size_pricing && product.size_pricing[resolvedSize] !== undefined
+          ? Number(product.size_pricing[resolvedSize])
+          : Number(product.price);
+      const unitPrice = sizePrice;
       const lineTotal = calculateLineTotal(unitPrice, item.quantity);
 
       resolvedItems.push({

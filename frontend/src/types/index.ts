@@ -12,6 +12,7 @@ export interface ProductVariant {
   product_id: number;
   size: string;
   colour: string;
+  price?: number;
   stock_quantity: number;
   is_available: boolean;
 }
@@ -45,6 +46,11 @@ export interface Product {
   gallery_urls?: string[];
   fabric_details?: string | null;
   wash_care?: string | null;
+  sleeve_type?: string | null;
+  sleeve_options?: string[] | null;
+  size_options?: number[] | null;
+  color_options?: string[] | null;
+  size_pricing?: Record<string, number> | null;
   min_order_quantity?: number;
   gst_note?: string | null;
   is_featured?: boolean;
@@ -76,6 +82,7 @@ export interface CartItem {
   variantId: number;
   size: string;
   colour: string;
+  sleeveType?: string;
   unitPrice: number;
   quantity: number;
   minOrderQuantity: number;
@@ -97,6 +104,7 @@ export interface EnquirySubmissionPayload {
     variantId?: number;
     size?: string;
     colour?: string;
+    sleeveType?: string;
     quantity: number;
   }>;
 }

@@ -49,6 +49,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         variantId: i.variantId,
         size: i.size,
         colour: i.colour,
+        sleeveType: i.sleeveType,
         quantity: i.quantity,
       }))
     ).catch(() => {

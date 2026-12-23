@@ -25,6 +25,8 @@ export const BulkOrdersPage: React.FC = () => {
   const { lang, t } = useLanguage();
   const [products, setProducts] = useState<Product[]>([]);
   const [selectedProductId, setSelectedProductId] = useState<number>(0);
+  const [selectedSize, setSelectedSize] = useState<string>('');
+  const [selectedSleeve, setSelectedSleeve] = useState<string>('');
   const [quantityInput, setQuantityInput] = useState<string>('50');
   const [name, setName] = useState('');
   const [businessName, setBusinessName] = useState('');
@@ -54,6 +56,29 @@ export const BulkOrdersPage: React.FC = () => {
       .catch(() => {});
   }, []);
 
+  const selectedProduct = useMemo(
+    () => products.find((p) => p.id === selectedProductId) || null,
+    [products, selectedProductId]
+  );
+
+  useEffect(() => {
+    if (!selectedProduct) return;
+    const firstSize =
+      selectedProduct.size_options && selectedProduct.size_options.length > 0
+        ? String(selectedProduct.size_options[0])
+        : '';
+    setSelectedSize(firstSize);
+    setSelectedSleeve(selectedProduct.sleeve_options?.[0] || '');
+  }, [selectedProduct]);
+
+  const effectiveUnitPrice = useMemo(() => {
+    if (!selectedProduct) return 0;
+    if (selectedSize && selectedProduct.size_pricing && selectedProduct.size_pricing[selectedSize] !== undefined) {
+      return Number(selectedProduct.size_pricing[selectedSize]);
+    }
+    return Number(selectedProduct.price || 0);
+  }, [selectedProduct, selectedSize]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submitting || !selectedProductId) return;
@@ -81,7 +106,14 @@ export const BulkOrdersPage: React.FC = () => {
         customerMessage: customerMessage.trim(),
         enquiryType: 'bulk',
         idempotencyKey,
-        items: [{ productId: selectedProductId, quantity: qtyCheck.quantity }],
+        items: [
+          {
+            productId: selectedProductId,
+            ...(selectedSize ? { size: selectedSize } : {}),
+            ...(selectedSleeve ? { sleeveType: selectedSleeve } : {}),
+            quantity: qtyCheck.quantity,
+          },
+        ],
       });
       setResult(res);
     } catch (err: any) {
@@ -212,6 +244,66 @@ export const BulkOrdersPage: React.FC = () => {
               />
             </div>
           </div>
+
+          {selectedProduct &&
+            ((selectedProduct.sleeve_options && selectedProduct.sleeve_options.length > 0) ||
+              (selectedProduct.size_options && selectedProduct.size_options.length > 0)) && (
+              <div className="grid gap-4 rounded-xl border border-[#E8EEEE] bg-[#F8FAFA] p-4 sm:grid-cols-3">
+                {selectedProduct.sleeve_options && selectedProduct.sleeve_options.length > 0 && (
+                  <div>
+                    <label htmlFor="bulk-sleeve" className="mb-1.5 block text-xs font-semibold uppercase text-[#243B3B]">
+                      Sleeve Type *
+                    </label>
+                    <select
+                      id="bulk-sleeve"
+                      value={selectedSleeve}
+                      onChange={(e) => setSelectedSleeve(e.target.value)}
+                      className="medical-input"
+                    >
+                      {selectedProduct.sleeve_options.map((slv) => (
+                        <option key={slv} value={slv}>
+                          {slv}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                {selectedProduct.size_options && selectedProduct.size_options.length > 0 && (
+                  <div>
+                    <label htmlFor="bulk-size" className="mb-1.5 block text-xs font-semibold uppercase text-[#243B3B]">
+                      Size *
+                    </label>
+                    <select
+                      id="bulk-size"
+                      value={selectedSize}
+                      onChange={(e) => setSelectedSize(e.target.value)}
+                      className="medical-input"
+                    >
+                      {selectedProduct.size_options.map((sz) => {
+                        const szStr = String(sz);
+                        const szPrice =
+                          selectedProduct.size_pricing?.[szStr] !== undefined
+                            ? selectedProduct.size_pricing[szStr]
+                            : selectedProduct.price;
+                        return (
+                          <option key={szStr} value={szStr}>
+                            Size {szStr} — ₹{Number(szPrice).toLocaleString('en-IN')}
+                          </option>
+                        );
+                      })}
+                    </select>
+                  </div>
+                )}
+
+                <div className="flex flex-col justify-center">
+                  <span className="text-[11px] font-semibold uppercase text-[#647878]">Unit Price</span>
+                  <span className="font-heading text-lg font-bold text-[#208080]">
+                    ₹{effectiveUnitPrice.toLocaleString('en-IN')}
+                  </span>
+                </div>
+              </div>
+            )}
 
           <div>
             <label htmlFor="bulk-customisation" className="mb-1.5 block text-xs font-semibold uppercase text-[#243B3B]">

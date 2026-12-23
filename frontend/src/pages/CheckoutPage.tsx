@@ -60,6 +60,7 @@ export const CheckoutPage: React.FC = () => {
           variantId: item.variantId,
           size: item.size,
           colour: item.colour,
+          sleeveType: item.sleeveType,
           quantity: item.quantity,
         })),
       });
