@@ -84,17 +84,17 @@ export const HomePage: React.FC = () => {
         jsonLd={homeJsonLd}
       />
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#F8FAFA]/40 to-white/35 py-16 sm:py-24">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#F8FAFA]/40 to-white/35 py-10 sm:py-14">
+        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
           <div className="lg:col-span-7">
-            <span className="mb-4 inline-flex items-center gap-2 rounded-full bg-[#E0F0F0] px-3.5 py-1.5 text-xs font-semibold text-[#208080]">
+            <span className="mb-3 inline-flex items-center gap-2 rounded-full bg-[#E0F0F0] px-3.5 py-1.5 text-xs font-semibold text-[#208080]">
               <ShieldCheck className="h-4 w-4" />
               {t.home.badge}
             </span>
-            <h1 className="mb-5 font-heading text-[36px] font-bold leading-tight text-[#243B3B] sm:text-[46px]">
+            <h1 className="mb-3 font-heading text-[36px] font-bold leading-tight text-[#243B3B] sm:text-[46px]">
               {t.home.heroTitle}
             </h1>
-            <p className="mb-8 max-w-2xl text-base leading-relaxed text-[#647878] sm:text-lg">
+            <p className="mb-5 max-w-2xl text-base leading-relaxed text-[#647878] sm:text-lg">
               {t.home.heroSubtitle}
             </p>
             <div className="flex flex-wrap items-center gap-4">
@@ -106,7 +106,7 @@ export const HomePage: React.FC = () => {
                 {t.home.bulkCta}
               </Link>
             </div>
-            <div className="mt-10 grid grid-cols-1 gap-4 border-t border-[#E8EEEE] pt-6 sm:grid-cols-3 sm:gap-6">
+            <div className="mt-7 grid grid-cols-1 gap-4 border-t border-[#E8EEEE] pt-5 sm:grid-cols-3 sm:gap-6">
               <div>
                 <p className="font-heading text-2xl font-bold text-[#243B3B]">8</p>
                 <p className="text-xs text-[#647878]">{t.home.statCategories}</p>
@@ -123,9 +123,9 @@ export const HomePage: React.FC = () => {
           </div>
 
           <div className="lg:col-span-5">
-            <div className="relative overflow-hidden rounded-[22px] border border-[#E8EEEE] bg-gradient-to-br from-[#E0F0F0] via-white to-[#F8FAFA] p-8 shadow-card">
-              <div className="space-y-4">
-                <div className="flex items-center gap-3 rounded-2xl border border-[#E8EEEE] bg-white p-4">
+            <div className="relative overflow-hidden rounded-[22px] border border-[#E8EEEE] bg-gradient-to-br from-[#E0F0F0] via-white to-[#F8FAFA] p-5 shadow-card sm:p-6">
+              <div className="space-y-3">
+                <div className="flex items-center gap-3 rounded-2xl border border-[#E8EEEE] bg-white p-3.5">
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E0F0F0] text-[#208080]">
                     <Factory className="h-5 w-5" />
                   </div>
@@ -134,7 +134,7 @@ export const HomePage: React.FC = () => {
                     <p className="text-xs text-[#647878]">{t.home.feature1Desc}</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-3 rounded-2xl border border-[#E8EEEE] bg-white p-4">
+                <div className="flex items-center gap-3 rounded-2xl border border-[#E8EEEE] bg-white p-3.5">
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E0F0F0] text-[#208080]">
                     <Building2 className="h-5 w-5" />
                   </div>
@@ -143,7 +143,7 @@ export const HomePage: React.FC = () => {
                     <p className="text-xs text-[#647878]">{t.home.feature2Desc}</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-3 rounded-2xl border border-[#E8EEEE] bg-white p-4">
+                <div className="flex items-center gap-3 rounded-2xl border border-[#E8EEEE] bg-white p-3.5">
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E0F0F0] text-[#208080]">
                     <MessageSquareText className="h-5 w-5" />
                   </div>
@@ -159,9 +159,9 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Category Shortcuts */}
-      <section className="bg-white/35 py-16">
+      <section className="bg-white/35 py-10 sm:py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>
               <h2 className="font-heading text-[30px] font-bold text-[#243B3B] sm:text-[34px]">
                 {t.home.categoriesTitle}
@@ -198,9 +198,9 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Featured Products */}
-      <section className="bg-[#F8FAFA]/40 py-16">
+      <section className="bg-[#F8FAFA]/40 py-10 sm:py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>
               <h2 className="font-heading text-[30px] font-bold text-[#243B3B] sm:text-[34px]">
                 {t.home.featuredTitle}
@@ -213,9 +213,9 @@ export const HomePage: React.FC = () => {
           </div>
 
           {loading ? (
-            <ProductGridSkeleton count={8} columnsClass="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4" />
+            <ProductGridSkeleton count={8} columnsClass="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4" />
           ) : featuredProducts.length > 0 ? (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {featuredProducts.slice(0, 8).map((product) => {
                 const displayName = translateCatalogText(product.name, lang);
                 const displayCategory = translateCatalogText(product.category_name, lang) || 'Medical Apparel';
@@ -258,16 +258,16 @@ export const HomePage: React.FC = () => {
                       )}
                     </Link>
 
-                    <div className="flex flex-1 flex-col p-5">
+                    <div className="flex flex-1 flex-col p-4">
                       <span className="mb-1.5 inline-block w-fit rounded-full bg-[#E0F0F0] px-2.5 py-0.5 text-[11px] font-semibold text-[#208080]">
                         {displayCategory}
                       </span>
                       <Link to={`/products/${product.slug}`}>
-                        <h3 className="mb-2 font-heading text-[18px] font-semibold leading-snug text-[#243B3B] transition-colors group-hover:text-[#208080]">
+                        <h3 className="mb-1.5 font-heading text-[18px] font-semibold leading-snug text-[#243B3B] transition-colors group-hover:text-[#208080]">
                           {cardTitle}
                         </h3>
                       </Link>
-                      <p className="mb-5 line-clamp-2 text-sm leading-relaxed text-[#647878]">
+                      <p className="mb-4 line-clamp-2 text-sm leading-relaxed text-[#647878]">
                         {shortDesc}
                       </p>
                       <Link
@@ -291,29 +291,29 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Why Choose Us */}
-      <section className="bg-white/35 py-16">
+      <section className="bg-white/35 py-10 sm:py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-12 text-center">
+          <div className="mb-7 text-center">
             <h2 className="font-heading text-[30px] font-bold text-[#243B3B] sm:text-[34px]">
               {t.home.whyTitle}
             </h2>
-            <p className="mx-auto mt-2 max-w-2xl text-sm text-[#647878]">{t.home.whySubtitle}</p>
+            <p className="mx-auto mt-1.5 max-w-2xl text-sm text-[#647878]">{t.home.whySubtitle}</p>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-3">
-            <div className="medical-card p-6">
-              <Award className="mb-4 h-8 w-8 text-[#30B0C0]" />
-              <h3 className="mb-2 font-heading text-lg font-semibold text-[#243B3B]">{t.home.why1Title}</h3>
+          <div className="grid gap-5 md:grid-cols-3">
+            <div className="medical-card p-5">
+              <Award className="mb-3 h-8 w-8 text-[#30B0C0]" />
+              <h3 className="mb-1.5 font-heading text-lg font-semibold text-[#243B3B]">{t.home.why1Title}</h3>
               <p className="text-sm leading-relaxed text-[#647878]">{t.home.why1Desc}</p>
             </div>
-            <div className="medical-card p-6">
-              <CheckCircle2 className="mb-4 h-8 w-8 text-[#30B0C0]" />
-              <h3 className="mb-2 font-heading text-lg font-semibold text-[#243B3B]">{t.home.why2Title}</h3>
+            <div className="medical-card p-5">
+              <CheckCircle2 className="mb-3 h-8 w-8 text-[#30B0C0]" />
+              <h3 className="mb-1.5 font-heading text-lg font-semibold text-[#243B3B]">{t.home.why2Title}</h3>
               <p className="text-sm leading-relaxed text-[#647878]">{t.home.why2Desc}</p>
             </div>
-            <div className="medical-card p-6">
-              <Truck className="mb-4 h-8 w-8 text-[#30B0C0]" />
-              <h3 className="mb-2 font-heading text-lg font-semibold text-[#243B3B]">{t.home.why3Title}</h3>
+            <div className="medical-card p-5">
+              <Truck className="mb-3 h-8 w-8 text-[#30B0C0]" />
+              <h3 className="mb-1.5 font-heading text-lg font-semibold text-[#243B3B]">{t.home.why3Title}</h3>
               <p className="text-sm leading-relaxed text-[#647878]">{t.home.why3Desc}</p>
             </div>
           </div>
@@ -321,16 +321,16 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Manufacturing Overview */}
-      <section className="border-t border-[#E8EEEE] bg-white/35 py-16">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+      <section className="border-t border-[#E8EEEE] bg-white/35 py-10 sm:py-12">
+        <div className="mx-auto grid max-w-7xl items-center gap-7 px-4 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:px-8">
           <div className="lg:col-span-6">
-            <span className="mb-2 inline-block text-xs font-semibold uppercase tracking-wider text-[#208080]">
+            <span className="mb-1.5 inline-block text-xs font-semibold uppercase tracking-wider text-[#208080]">
               {t.home.mfgBadge}
             </span>
-            <h2 className="mb-4 font-heading text-[30px] font-bold text-[#243B3B] sm:text-[34px]">
+            <h2 className="mb-2.5 font-heading text-[30px] font-bold text-[#243B3B] sm:text-[34px]">
               {t.home.mfgTitle}
             </h2>
-            <p className="mb-6 text-sm leading-relaxed text-[#647878]">{t.home.mfgDesc}</p>
+            <p className="mb-4 text-sm leading-relaxed text-[#647878]">{t.home.mfgDesc}</p>
             <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
               <div className="rounded-xl border border-[#E8EEEE] bg-[#F8FAFA] p-4">
                 <p className="font-heading font-semibold text-[#243B3B]">{t.home.mfgBox1Title}</p>
@@ -343,9 +343,9 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
           <div className="lg:col-span-6">
-            <div className="rounded-[22px] border border-[#E8EEEE] bg-[#F8FAFA] p-8">
-              <h3 className="mb-4 font-heading text-lg font-semibold text-[#243B3B]">{t.home.workflowTitle}</h3>
-              <ol className="space-y-3 text-sm text-[#647878]">
+            <div className="rounded-[22px] border border-[#E8EEEE] bg-[#F8FAFA] p-6">
+              <h3 className="mb-3 font-heading text-lg font-semibold text-[#243B3B]">{t.home.workflowTitle}</h3>
+              <ol className="space-y-2.5 text-sm text-[#647878]">
                 <li className="flex gap-3">
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#30B0C0] text-xs font-bold text-white">1</span>
                   <span>{t.home.step1}</span>
@@ -369,9 +369,9 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Bulk Order CTA */}
-      <section className="bg-[#F8FAFA]/40 py-16">
+      <section className="bg-[#F8FAFA]/40 py-10 sm:py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col items-start justify-between gap-8 rounded-[22px] border border-[#E8EEEE] bg-white p-8 shadow-card md:flex-row md:items-center md:p-12">
+          <div className="flex flex-col items-start justify-between gap-6 rounded-[22px] border border-[#E8EEEE] bg-white p-6 shadow-card md:flex-row md:items-center md:p-8">
             <div className="max-w-2xl">
               <span className="mb-2 inline-block text-xs font-semibold uppercase tracking-wider text-[#208080]">
                 {t.home.bulkSectionBadge}
