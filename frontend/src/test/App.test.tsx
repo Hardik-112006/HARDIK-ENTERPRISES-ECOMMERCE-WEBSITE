@@ -1,7 +1,7 @@
 import React from 'react';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
 import { CartProvider, useCart } from '../context/CartContext';
 import { AdminAuthProvider } from '../context/AdminAuthContext';
 import { LanguageProvider } from '../context/LanguageContext';
@@ -14,6 +14,7 @@ import { ProductGridSkeleton } from '../components/LoadingSkeleton';
 import { Navbar } from '../components/Navbar';
 import { ProductCard } from '../components/ProductCard';
 import { ProductFilters } from '../components/ProductFilters';
+import { ScrollToTop } from '../components/ScrollToTop';
 import { CartPage } from '../pages/CartPage';
 import { BulkOrdersPage, validateBulkQuantity } from '../pages/BulkOrdersPage';
 import { CheckoutPage } from '../pages/CheckoutPage';
@@ -507,5 +508,42 @@ describe('Frontend Cart, Redesign & i18n', () => {
         items: [{ productId: 1, quantity: 50 }],
       })
     );
+  });
+
+  it('ScrollToTop scrolls to top on route change and preserves hash navigation (#contact)', () => {
+    const scrollToSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    const scrollIntoViewMock = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoViewMock;
+
+    render(
+      <MemoryRouter initialEntries={['/shop']}>
+        <ScrollToTop />
+        <Link to="/about">Go About</Link>
+        <Link to="/about#contact">Go Contact</Link>
+        <Routes>
+          <Route path="/shop" element={<div>Shop View</div>} />
+          <Route
+            path="/about"
+            element={
+              <div>
+                About View
+                <section id="contact">Contact Section</section>
+              </div>
+            }
+          />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    scrollToSpy.mockClear();
+    fireEvent.click(screen.getByText('Go About'));
+    expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'instant' });
+
+    scrollToSpy.mockClear();
+    fireEvent.click(screen.getByText('Go Contact'));
+    expect(scrollIntoViewMock).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+    expect(scrollToSpy).not.toHaveBeenCalled();
+
+    scrollToSpy.mockRestore();
   });
 });

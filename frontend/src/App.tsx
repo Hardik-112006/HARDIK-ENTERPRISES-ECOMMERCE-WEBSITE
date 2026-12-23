@@ -4,6 +4,7 @@ import { CartProvider } from './context/CartContext';
 import { AdminAuthProvider } from './context/AdminAuthContext';
 import { LanguageProvider } from './context/LanguageContext';
 import { Layout } from './components/Layout';
+import { ScrollToTop } from './components/ScrollToTop';
 import { ProtectedAdminRoute } from './components/ProtectedAdminRoute';
 import { AdminLoginPage } from './pages/admin/AdminLoginPage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
@@ -26,6 +27,7 @@ export const App: React.FC = () => {
       <AdminAuthProvider>
         <CartProvider>
           <BrowserRouter>
+          <ScrollToTop />
           <Routes>
           <Route
             path="/"
