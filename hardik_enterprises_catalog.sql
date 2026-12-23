@@ -160,7 +160,12 @@ VALUES
 ('HR-019', (SELECT category_id FROM product_categories WHERE category_name='Bedding & Linen'),
  'Cut Sheet', NULL, NULL, NULL, NULL,
  ARRAY[]::INTEGER[], ARRAY['1.5 Metre','2 Metre'], 'Length', ARRAY['Green'], NULL, NULL, NULL, 100.00,
- '{"1.5 Metre":100,"2 Metre":130}'::jsonb, NULL, NULL, 19, TRUE)
+ '{"1.5 Metre":100,"2 Metre":130}'::jsonb, NULL, NULL, 19, TRUE),
+
+('HR-020', (SELECT category_id FROM product_categories WHERE category_name='Aprons'),
+ 'Kitchen Apron', NULL, NULL, NULL, NULL,
+ ARRAY[]::INTEGER[], NULL, NULL, ARRAY['Red','Blue Check','Pink Check'], NULL, NULL, 'Regular', 200.00,
+ NULL, NULL, NULL, 20, TRUE)
 ON CONFLICT (product_code) DO UPDATE SET
     category_id = EXCLUDED.category_id,
     product_name = EXCLUDED.product_name,
