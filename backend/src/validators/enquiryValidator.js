@@ -33,11 +33,11 @@ export const createEnquirySchema = z.object({
 }).superRefine((data, ctx) => {
   if (data.enquiryType === 'bulk') {
     data.items.forEach((item, idx) => {
-      if (item.quantity < 10) {
+      if (item.quantity < 20) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ['items', idx, 'quantity'],
-          message: 'Minimum order quantity must be 10 units.',
+          message: 'Bulk orders start from 20 units. Please enter a minimum quantity of 20.',
         });
       }
     });
