@@ -148,7 +148,7 @@ VALUES
  NULL, NULL, NULL, 16, TRUE),
 
 ('HR-017', (SELECT category_id FROM product_categories WHERE category_name='Bedding & Linen'),
- 'Plain Sheet', NULL, NULL, NULL, NULL,
+ 'Plainsheet / Drawsheet / Towel', NULL, NULL, NULL, NULL,
  ARRAY[]::INTEGER[], ARRAY['1.5 Metre','2 Metre'], 'Length', ARRAY[]::VARCHAR(40)[], NULL, NULL, NULL, 95.00,
  '{"1.5 Metre":95,"2 Metre":120}'::jsonb, NULL, NULL, 17, TRUE),
 
