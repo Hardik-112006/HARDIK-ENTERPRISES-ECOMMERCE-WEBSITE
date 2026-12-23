@@ -4,7 +4,7 @@ export const translations = {
   en: {
     nav: {
       searchPlaceholder: 'Search scrubs, gowns, SKU...',
-      shop: 'Shop',
+      shop: 'Order Now',
       bulkOrders: 'Bulk Orders',
       about: 'About Us',
       contact: 'Contact',
@@ -290,7 +290,7 @@ export const translations = {
   hi: {
     nav: {
       searchPlaceholder: 'स्क्रब, गाउन, SKU खोजें...',
-      shop: 'दुकान',
+      shop: 'अभी ऑर्डर करें',
       bulkOrders: 'थोक ऑर्डर',
       about: 'हमारे बारे में',
       contact: 'संपर्क करें',

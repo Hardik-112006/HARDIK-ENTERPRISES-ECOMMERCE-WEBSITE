@@ -104,7 +104,7 @@ describe('Frontend Cart, Redesign & i18n', () => {
 
     expect(screen.getByText('Hardik Enterprises')).toBeInTheDocument();
     expect(screen.getByText('Medical Apparel & Linen')).toBeInTheDocument();
-    expect(screen.getByText('Shop')).toBeInTheDocument();
+    expect(screen.getByText('Order Now')).toBeInTheDocument();
     expect(screen.getByText('Bulk Orders')).toBeInTheDocument();
     expect(screen.getByText('About Us')).toBeInTheDocument();
     expect(screen.getByText('Contact')).toBeInTheDocument();
@@ -117,7 +117,7 @@ describe('Frontend Cart, Redesign & i18n', () => {
     // Switch to Hindi and verify persistence
     fireEvent.change(screen.getByLabelText('Language'), { target: { value: 'hi' } });
     expect(localStorage.getItem('he_lang_v1')).toBe('hi');
-    expect(screen.getByText('दुकान')).toBeInTheDocument();
+    expect(screen.getByText('अभी ऑर्डर करें')).toBeInTheDocument();
     expect(screen.getByText('मेरा कार्ट')).toBeInTheDocument();
   });
 
