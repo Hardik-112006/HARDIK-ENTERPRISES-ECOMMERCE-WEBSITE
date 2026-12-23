@@ -66,8 +66,7 @@ export function generateQuotationPdfBuffer({ quotation, items, settings }) {
     const companyName = settings?.company_name || 'Hardik Enterprises';
     const businessPhone = settings?.business_phone || '+91 87562 63490';
     const businessEmail = settings?.business_email || 'surabhaitalwar1979@gmail.com';
-    const businessAddress =
-      settings?.business_address || 'Medical Apparel & Healthcare Textile Division, India';
+    const businessAddress = settings?.business_address || '';
 
     // Header Banner
     doc.rect(42, 40, 511, 68).fill('#F8FAFA');

@@ -131,7 +131,7 @@ export async function listProducts(req, res) {
   const conditions = ['p.is_active = TRUE'];
   if (featured === 'true') {
     conditions.push(
-      `p.product_code IN ('HE-APR-001','HE-SCR-010','HE-SCR-011','HE-UNI-012','HE-UNI-013','HE-ACC-020','HE-ACC-021','HE-LIN-015')`
+      `p.product_code IN ('HR-001','HR-004','HR-006','HR-007','HR-015','HR-008','HR-009','HR-011')`
     );
   }
   const params = [];
@@ -380,7 +380,7 @@ export async function getPublicSettings(_req, res) {
     business_email: env.businessEmail || 'surabhaitalwar1979@gmail.com',
     whatsapp_number: env.whatsappNumber || '918756263490',
     business_phone: '+91 87562 63490',
-    business_address: 'Medical Apparel & Healthcare Textile Division, India',
+    business_address: null,
     gst_number: '',
     logo_url: '',
     gst_note: 'Prices exclude applicable GST unless stated',

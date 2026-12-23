@@ -66,7 +66,7 @@ export const BulkOrdersPage: React.FC = () => {
     const opts: BulkDropdownOption[] = [];
     for (const p of products) {
       const displayName = translateCatalogText(p.name, lang);
-      if (p.sku?.startsWith('HE-APR-') && p.size_pricing) {
+      if ((p.category_slug === 'aprons' || ['HR-001', 'HR-002', 'HR-003'].includes(p.sku) || p.sku?.startsWith('HE-APR-')) && p.size_pricing) {
         for (const sleeve of APRON_SLEEVE_OPTIONS) {
           for (const range of APRON_SIZE_RANGES) {
             const unitPrice = Number(

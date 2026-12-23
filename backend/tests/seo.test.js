@@ -28,7 +28,7 @@ describe('Technical SEO — Sitemap, Robots & Googlebot Prerender', () => {
       if (call === 1) {
         return { rows: [{ slug: 'aprons', created_at: new Date('2026-12-22') }], rowCount: 1 };
       }
-      return { rows: [{ slug: 'he-apr-001', updated_at: new Date('2026-12-22') }], rowCount: 1 };
+      return { rows: [{ slug: 'hr-001', updated_at: new Date('2026-12-22') }], rowCount: 1 };
     });
 
     const res = await request(app).get('/sitemap.xml');
@@ -36,18 +36,18 @@ describe('Technical SEO — Sitemap, Robots & Googlebot Prerender', () => {
     assert.match(res.headers['content-type'], /application\/xml/);
     assert.ok(res.text.includes('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'));
     assert.ok(res.text.includes('/categories/aprons</loc>'));
-    assert.ok(res.text.includes('/products/he-apr-001</loc>'));
+    assert.ok(res.text.includes('/products/hr-001</loc>'));
     assert.ok(res.text.includes('/guides/how-to-choose-medical-apron</loc>'));
   });
 
-  it('serves Googlebot prerendered HTML with Product JSON-LD on /products/he-apr-001', async () => {
+  it('serves Googlebot prerendered HTML with Product JSON-LD on /products/hr-001', async () => {
     mock.method(pool, 'query', async () => ({
       rows: [
         {
           product_id: 1,
-          product_code: 'HE-APR-001',
-          product_name: 'Apron',
-          slug: 'he-apr-001',
+          product_code: 'HR-001',
+          product_name: 'Apron Cotton',
+          slug: 'hr-001',
           material: 'Cotton',
           sleeve_type: 'Full Sleeve',
           price_inr: 400,
@@ -59,11 +59,11 @@ describe('Technical SEO — Sitemap, Robots & Googlebot Prerender', () => {
     }));
 
     const res = await request(app)
-      .get('/products/he-apr-001')
+      .get('/products/hr-001')
       .set('User-Agent', 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)');
 
     assert.equal(res.status, 200);
-    assert.ok(res.text.includes('<h1>Apron</h1>'));
+    assert.ok(res.text.includes('<h1>Apron Cotton</h1>'));
     assert.ok(res.text.includes('"@type":"Product"'));
     assert.ok(res.text.includes('"priceCurrency":"INR"'));
     assert.ok(res.text.includes('"price":"400.00"'));

@@ -82,12 +82,12 @@ export const Footer: React.FC = () => {
                   {displayEmail}
                 </a>
               </li>
-              <li className="flex items-start gap-2.5">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#30B0C0]" />
-                <span>
-                  {settings?.business_address || 'Medical Apparel & Healthcare Textile Division, India'}
-                </span>
-              </li>
+              {settings?.business_address && (
+                <li className="flex items-start gap-2.5">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#30B0C0]" />
+                  <span>{settings.business_address}</span>
+                </li>
+              )}
             </ul>
           </div>
         </div>

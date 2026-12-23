@@ -37,8 +37,8 @@ export const SEO_GUIDES: SeoGuide[] = [
     ],
     relatedLinks: [
       { label: 'Browse All Medical Aprons', to: '/categories/aprons' },
-      { label: 'Cotton Full-Sleeve Apron (HE-APR-001)', to: '/products/he-apr-001' },
-      { label: 'T/C Terrycot Apron (HE-APR-002)', to: '/products/he-apr-002' },
+      { label: 'Cotton Full-Sleeve Apron (HR-001)', to: '/products/hr-001' },
+      { label: 'T/C Terrycot Apron (HR-002)', to: '/products/hr-002' },
     ],
   },
   {
@@ -62,8 +62,8 @@ export const SEO_GUIDES: SeoGuide[] = [
       },
     ],
     relatedLinks: [
-      { label: 'Cotton Apron — ₹350 (HE-APR-001)', to: '/products/he-apr-001' },
-      { label: 'T/C Terrycot Apron — ₹320 (HE-APR-002)', to: '/products/he-apr-002' },
+      { label: 'Cotton Apron — ₹350 (HR-001)', to: '/products/hr-001' },
+      { label: 'T/C Terrycot Apron — ₹320 (HR-002)', to: '/products/hr-002' },
       { label: 'Request Bulk Apron Quote', to: '/bulk-orders' },
     ],
   },

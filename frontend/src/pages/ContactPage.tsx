@@ -88,15 +88,15 @@ export const ContactPage: React.FC = () => {
                   </a>
                 </div>
               </div>
-              <div className="flex items-start gap-3">
-                <MapPin className="mt-1 h-5 w-5 text-[#30B0C0]" />
-                <div>
-                  <p className="text-xs font-semibold uppercase text-[#243B3B]">{t.contact.addressLabel}</p>
-                  <p className="text-sm text-[#647878]">
-                    {settings?.business_address || 'Medical Apparel & Healthcare Textile Division, India'}
-                  </p>
+              {settings?.business_address && (
+                <div className="flex items-start gap-3">
+                  <MapPin className="mt-1 h-5 w-5 text-[#30B0C0]" />
+                  <div>
+                    <p className="text-xs font-semibold uppercase text-[#243B3B]">{t.contact.addressLabel}</p>
+                    <p className="text-sm text-[#647878]">{settings.business_address}</p>
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
 
             <a

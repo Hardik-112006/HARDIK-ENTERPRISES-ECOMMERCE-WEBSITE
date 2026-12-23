@@ -156,7 +156,7 @@ SELECT
   'surabhaitalwar1979@gmail.com',
   '918756263490',
   '+91 87562 63490',
-  'Medical Apparel & Healthcare Textile Division, India',
+  NULL,
   'Prices exclude applicable GST unless stated'
 WHERE NOT EXISTS (SELECT 1 FROM site_settings);
 
