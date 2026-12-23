@@ -70,7 +70,7 @@ export async function createEnquiry(req, res) {
       const prodRes = await client.query(
         `SELECT product_id AS id, product_name AS name, product_code AS sku,
                 price_inr::float8 AS price, is_active, 1 AS min_order_quantity,
-                size_options, size_pricing, sleeve_options, color_options, size_label
+                size_options, size_pricing, sleeve_size_pricing, sleeve_options, color_options, size_label
          FROM products
          WHERE product_id = $1`,
         [item.productId]
@@ -154,10 +154,16 @@ export async function createEnquiry(req, res) {
       }
 
       const lookupSize = resolvedSize ? resolvedSize.split(/[–-]/)[0].trim() : '';
+      const sleevePricingMap =
+        item.sleeveType && product.sleeve_size_pricing && product.sleeve_size_pricing[item.sleeveType]
+          ? product.sleeve_size_pricing[item.sleeveType]
+          : null;
       const sizePrice =
-        lookupSize && product.size_pricing && product.size_pricing[lookupSize] !== undefined
-          ? Number(product.size_pricing[lookupSize])
-          : Number(product.price);
+        lookupSize && sleevePricingMap && sleevePricingMap[lookupSize] !== undefined
+          ? Number(sleevePricingMap[lookupSize])
+          : lookupSize && product.size_pricing && product.size_pricing[lookupSize] !== undefined
+            ? Number(product.size_pricing[lookupSize])
+            : Number(product.price);
       const unitPrice = sizePrice;
       const lineTotal = calculateLineTotal(unitPrice, item.quantity);
 

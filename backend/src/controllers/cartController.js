@@ -79,7 +79,7 @@ export async function syncCart(req, res) {
     for (const item of items) {
       const prodRes = await client.query(
         `SELECT product_id, product_name, product_code, price_inr::float8 AS price,
-                size_options, size_pricing, color_options, size_label, is_active
+                size_options, size_pricing, sleeve_size_pricing, color_options, size_label, is_active
          FROM products
          WHERE product_id = $1`,
         [item.productId]
@@ -89,10 +89,17 @@ export async function syncCart(req, res) {
       }
       const p = prodRes.rows[0];
       const variantDetails = resolveCatalogueVariant(p, item);
+      const lookupSize = item.size ? String(item.size).split(/[–-]/)[0].trim() : '';
+      const sleevePricingMap =
+        item.sleeveType && p.sleeve_size_pricing && p.sleeve_size_pricing[item.sleeveType]
+          ? p.sleeve_size_pricing[item.sleeveType]
+          : null;
       const unitPrice =
-        item.size && p.size_pricing && p.size_pricing[String(item.size)] !== undefined
-          ? Number(p.size_pricing[String(item.size)])
-          : Number(p.price);
+        lookupSize && sleevePricingMap && sleevePricingMap[lookupSize] !== undefined
+          ? Number(sleevePricingMap[lookupSize])
+          : lookupSize && p.size_pricing && p.size_pricing[lookupSize] !== undefined
+            ? Number(p.size_pricing[lookupSize])
+            : Number(p.price);
       const lineTotal = calculateLineTotal(unitPrice, item.quantity);
 
       resolvedItems.push({

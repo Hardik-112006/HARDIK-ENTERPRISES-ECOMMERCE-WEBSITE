@@ -69,7 +69,11 @@ export const BulkOrdersPage: React.FC = () => {
       if (p.sku?.startsWith('HE-APR-') && p.size_pricing) {
         for (const sleeve of APRON_SLEEVE_OPTIONS) {
           for (const range of APRON_SIZE_RANGES) {
-            const unitPrice = Number(p.size_pricing[range.lookupKey] ?? p.price);
+            const unitPrice = Number(
+              p.sleeve_size_pricing?.[sleeve]?.[range.lookupKey] ??
+                p.size_pricing?.[range.lookupKey] ??
+                p.price
+            );
             opts.push({
               key: `${p.id}|${sleeve}|${range.label}`,
               productId: p.id,

@@ -51,6 +51,7 @@ export interface Product {
   size_options?: number[] | null;
   color_options?: string[] | null;
   size_pricing?: Record<string, number> | null;
+  sleeve_size_pricing?: Record<string, Record<string, number>> | null;
   min_order_quantity?: number;
   gst_note?: string | null;
   is_featured?: boolean;

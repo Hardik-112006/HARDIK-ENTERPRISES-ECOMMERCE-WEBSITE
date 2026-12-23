@@ -129,14 +129,20 @@ export const ProductDetailsPage: React.FC = () => {
 
   const activeUnitPrice = useMemo(() => {
     if (!product) return 0;
-    if (selectedVariant && product.size_pricing && product.size_pricing[selectedVariant.size] !== undefined) {
-      return Number(product.size_pricing[selectedVariant.size]);
+    if (selectedVariant) {
+      const sleeveMap = selectedSleeve ? product.sleeve_size_pricing?.[selectedSleeve] : undefined;
+      if (sleeveMap && sleeveMap[selectedVariant.size] !== undefined) {
+        return Number(sleeveMap[selectedVariant.size]);
+      }
+      if (product.size_pricing && product.size_pricing[selectedVariant.size] !== undefined) {
+        return Number(product.size_pricing[selectedVariant.size]);
+      }
     }
     if (selectedVariant?.price !== undefined) {
       return Number(selectedVariant.price);
     }
     return Number(product.price);
-  }, [product, selectedVariant]);
+  }, [product, selectedVariant, selectedSleeve]);
 
   const handleAddToCart = () => {
     if (!product || !selectedVariant || !isVariantSelectable) return;
