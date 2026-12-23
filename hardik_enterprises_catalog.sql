@@ -114,7 +114,7 @@ VALUES
 
 ('HR-010', (SELECT category_id FROM product_categories WHERE category_name='Bedding & Linen'),
  'Pillow Cover', NULL, NULL, NULL, NULL,
- ARRAY[]::INTEGER[], NULL, NULL, ARRAY['White','Green','Maroon','Blue'], NULL, NULL, NULL, 75.00,
+ ARRAY[]::INTEGER[], NULL, NULL, ARRAY['White','Green','Maroon','Blue','Pink','Red'], NULL, NULL, NULL, 75.00,
  NULL, NULL, NULL, 10, TRUE),
 
 ('HR-011', (SELECT category_id FROM product_categories WHERE category_name='Bedding & Linen'),
