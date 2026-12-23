@@ -107,7 +107,7 @@ describe('Frontend Cart, Redesign & i18n', () => {
     expect(screen.getByText('Order Now')).toBeInTheDocument();
     expect(screen.getByText('Bulk Orders')).toBeInTheDocument();
     expect(screen.getByText('About Us')).toBeInTheDocument();
-    expect(screen.getByText('Contact')).toBeInTheDocument();
+    expect(screen.queryByText('Contact')).not.toBeInTheDocument();
     expect(screen.getByText('My Cart')).toBeInTheDocument();
     expect(screen.queryByText('Home')).not.toBeInTheDocument();
     expect(screen.queryByText('Categories')).not.toBeInTheDocument();

@@ -40,9 +40,6 @@ export const Navbar: React.FC = () => {
             <Link to="/about" className="text-sm font-medium text-[#243B3B] transition-colors hover:text-[#30B0C0]">
               {t.nav.about}
             </Link>
-            <Link to="/contact" className="text-sm font-medium text-[#243B3B] transition-colors hover:text-[#30B0C0]">
-              {t.nav.contact}
-            </Link>
           </nav>
 
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
@@ -97,9 +94,6 @@ export const Navbar: React.FC = () => {
             </Link>
             <Link to="/about" onClick={() => setMobileOpen(false)} className="rounded-lg px-3 py-2 text-sm font-medium text-[#243B3B] hover:bg-[#F8FAFA]">
               {t.nav.about}
-            </Link>
-            <Link to="/contact" onClick={() => setMobileOpen(false)} className="rounded-lg px-3 py-2 text-sm font-medium text-[#243B3B] hover:bg-[#F8FAFA]">
-              {t.nav.contact}
             </Link>
             <Link to="/cart" onClick={() => setMobileOpen(false)} className="rounded-lg px-3 py-2 text-sm font-medium text-[#208080] hover:bg-[#E0F0F0]/50">
               {t.nav.myCart} ({totalItems})

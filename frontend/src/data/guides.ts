@@ -165,7 +165,7 @@ export const SEO_GUIDES: SeoGuide[] = [
     relatedLinks: [
       { label: 'Browse All 24 Products', to: '/shop' },
       { label: 'Accessories Category', to: '/categories/accessories' },
-      { label: 'Contact Sales Team', to: '/contact' },
+      { label: 'Contact Sales Team', to: '/about#contact' },
     ],
   },
 ];

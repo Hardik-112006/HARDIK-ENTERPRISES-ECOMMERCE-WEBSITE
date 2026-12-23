@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { CartProvider } from './context/CartContext';
 import { AdminAuthProvider } from './context/AdminAuthContext';
 import { LanguageProvider } from './context/LanguageContext';
@@ -15,7 +15,6 @@ import { CartPage } from './pages/CartPage';
 import { CheckoutPage } from './pages/CheckoutPage';
 import { BulkOrdersPage } from './pages/BulkOrdersPage';
 import { AboutPage } from './pages/AboutPage';
-import { ContactPage } from './pages/ContactPage';
 import { GuidesPage } from './pages/GuidesPage';
 import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
 import { TermsPage } from './pages/TermsPage';
@@ -94,11 +93,7 @@ export const App: React.FC = () => {
           />
           <Route
             path="/contact"
-            element={
-              <Layout>
-                <ContactPage />
-              </Layout>
-            }
+            element={<Navigate to="/about#contact" replace />}
           />
           <Route
             path="/guides"
