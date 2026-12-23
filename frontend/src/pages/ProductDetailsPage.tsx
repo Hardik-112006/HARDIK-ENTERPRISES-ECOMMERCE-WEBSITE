@@ -12,7 +12,9 @@ import type { Product, ProductImage, ProductVariant } from '../types';
 const COLOUR_SWATCH_MAP: Record<string, string> = {
   white: '#FFFFFF',
   green: '#2E8B57',
+  'light green': '#86EFAC',
   blue: '#2563EB',
+  'sky blue': '#38BDF8',
   'light blue': '#60A5FA',
   'dark blue': '#1E3A8A',
   'navy blue': '#172554',

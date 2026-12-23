@@ -84,17 +84,17 @@ VALUES
 
 ('HR-004', (SELECT category_id FROM product_categories WHERE category_name='Scrubs & Uniforms'),
  'OT Scrub (Kurta Pyjama)', NULL, NULL, NULL, NULL,
- ARRAY[32,34,36,38,40,42,44], NULL, NULL, ARRAY['Light Blue','Dark Blue','Green'], NULL, NULL, NULL, 260.00,
+ ARRAY[32,34,36,38,40,42,44], NULL, NULL, ARRAY['Light Blue','Dark Blue','Green','Light Green'], NULL, NULL, NULL, 260.00,
  NULL, NULL, 'Handwritten note mentions drawstring (naada).', 4, TRUE),
 
 ('HR-005', (SELECT category_id FROM product_categories WHERE category_name='Scrubs & Uniforms'),
  'OT Scrub (Kurta Pyjama)', NULL, NULL, NULL, 'Standard Waist',
- ARRAY[32,34,36,38,40,42,44], NULL, NULL, ARRAY['Sky Blue','Navy Blue','Maroon'], NULL, NULL, NULL, 360.00,
+ ARRAY[32,34,36,38,40,42,44], NULL, NULL, ARRAY['Sky Blue','Navy Blue','Maroon','Light Green'], NULL, NULL, NULL, 360.00,
  NULL, NULL, 'OT Scrub (Kurta Pyjama) standard edition.', 5, TRUE),
 
 ('HR-006', (SELECT category_id FROM product_categories WHERE category_name='Scrubs & Uniforms'),
  'OT Scrub (Kurta Pyjama)', NULL, NULL, NULL, 'Elastic Waist',
- ARRAY[32,34,36,38,40,42,44], NULL, NULL, ARRAY['Sky Blue','Navy Blue','Maroon'], NULL, NULL, NULL, 460.00,
+ ARRAY[32,34,36,38,40,42,44], NULL, NULL, ARRAY['Sky Blue','Navy Blue','Maroon','Light Green'], NULL, NULL, NULL, 460.00,
  NULL, NULL, 'OT Scrub (Kurta Pyjama) with elastic waist.', 6, TRUE),
 
 ('HR-007', (SELECT category_id FROM product_categories WHERE category_name='Scrubs & Uniforms'),
