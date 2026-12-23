@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS products (
     size_pricing JSONB,
     sleeve_size_pricing JSONB,
     source_note TEXT,
+    display_order INTEGER NOT NULL DEFAULT 999,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -39,7 +40,8 @@ ALTER TABLE products
     ADD COLUMN IF NOT EXISTS length_options TEXT[],
     ADD COLUMN IF NOT EXISTS option_label VARCHAR(40),
     ADD COLUMN IF NOT EXISTS size_pricing JSONB,
-    ADD COLUMN IF NOT EXISTS sleeve_size_pricing JSONB;
+    ADD COLUMN IF NOT EXISTS sleeve_size_pricing JSONB,
+    ADD COLUMN IF NOT EXISTS display_order INTEGER NOT NULL DEFAULT 999;
 
 CREATE INDEX IF NOT EXISTS idx_products_category_id ON products(category_id);
 CREATE INDEX IF NOT EXISTS idx_products_name ON products(product_name);
@@ -187,5 +189,26 @@ WHERE product_code IN (
     'HE-APR-004', 'HE-APR-005', 'HE-APR-006', 'HE-APR-007', 'HE-APR-008', 'HE-APR-009',
     'HE-LIN-017', 'HE-LIN-019', 'HE-LIN-024'
 );
+
+-- Catalogue Display Order (Page 1: 1-12, Page 2: 13-19)
+UPDATE products SET display_order = 1  WHERE product_code = 'HE-APR-001';
+UPDATE products SET display_order = 2  WHERE product_code = 'HE-APR-002';
+UPDATE products SET display_order = 3  WHERE product_code = 'HE-APR-003';
+UPDATE products SET display_order = 4  WHERE product_code = 'HE-SCR-010';
+UPDATE products SET display_order = 5  WHERE product_code = 'HE-SCR-012';
+UPDATE products SET display_order = 6  WHERE product_code = 'HE-SCR-011';
+UPDATE products SET display_order = 7  WHERE product_code = 'HE-UNI-012';
+UPDATE products SET display_order = 8  WHERE product_code = 'HE-ACC-020';
+UPDATE products SET display_order = 9  WHERE product_code = 'HE-ACC-021';
+UPDATE products SET display_order = 10 WHERE product_code = 'HE-LIN-023';
+UPDATE products SET display_order = 11 WHERE product_code = 'HE-LIN-015';
+UPDATE products SET display_order = 12 WHERE product_code = 'HE-LIN-022';
+UPDATE products SET display_order = 13 WHERE product_code = 'HE-UNI-015';
+UPDATE products SET display_order = 14 WHERE product_code = 'HE-UNI-016';
+UPDATE products SET display_order = 15 WHERE product_code = 'HE-UNI-013';
+UPDATE products SET display_order = 16 WHERE product_code = 'HE-UNI-014';
+UPDATE products SET display_order = 17 WHERE product_code = 'HE-LIN-018';
+UPDATE products SET display_order = 18 WHERE product_code = 'HE-LIN-014';
+UPDATE products SET display_order = 19 WHERE product_code = 'HE-LIN-016';
 
 COMMIT;

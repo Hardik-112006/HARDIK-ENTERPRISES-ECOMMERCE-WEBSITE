@@ -102,7 +102,7 @@ export async function getCategoryBySlug(req, res) {
       LIMIT 1
     ) pi ON TRUE
     WHERE p.category_id = $1 AND p.is_active = TRUE
-    ORDER BY p.product_id ASC`,
+    ORDER BY COALESCE(p.display_order, 999) ASC, p.product_id ASC`,
     [category.id]
   );
 
@@ -183,10 +183,10 @@ export async function listProducts(req, res) {
   }
 
   const sortMap = {
-    newest: 'p.product_id ASC',
-    price_asc: 'p.price_inr ASC, p.product_id ASC',
-    price_desc: 'p.price_inr DESC, p.product_id ASC',
-    name_asc: 'p.product_name ASC, p.product_id ASC',
+    newest: 'COALESCE(p.display_order, 999) ASC, p.product_id ASC',
+    price_asc: 'p.price_inr ASC, COALESCE(p.display_order, 999) ASC, p.product_id ASC',
+    price_desc: 'p.price_inr DESC, COALESCE(p.display_order, 999) ASC, p.product_id ASC',
+    name_asc: 'p.product_name ASC, COALESCE(p.display_order, 999) ASC, p.product_id ASC',
   };
   const orderBy = sortMap[sort] || sortMap.newest;
 
