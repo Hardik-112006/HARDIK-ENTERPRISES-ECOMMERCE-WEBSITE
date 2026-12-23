@@ -53,7 +53,7 @@ export const translations = {
       mfgDesc:
         'From operating theatre scrub suits and surgical gowns to hospital bedsheets and nurse uniforms, Hardik Enterprises focuses on practical garment patterns, reinforced seams, and clear pre-order specification confirmation.',
       mfgBox1Title: 'Standardised Sizing',
-      mfgBox1Desc: 'Consistent S to XL & One-Size options.',
+      mfgBox1Desc: 'Small, Medium, Large, Extra Large, Double Extra Large & One-Size options.',
       mfgBox2Title: 'Direct Quotation',
       mfgBox2Desc: 'Transparent unit prices with bulk support.',
       workflowTitle: '4-Step Procurement Workflow',
@@ -339,7 +339,7 @@ export const translations = {
       mfgDesc:
         'ऑपरेशन थिएटर स्क्रब सूट और सर्जिकल गाउन से लेकर अस्पताल की चादरों और नर्स यूनिफॉर्म तक, हार्दिक एंटरप्राइजेज मजबूत सिलाई और स्पष्ट विनिर्देश पुष्टि पर ध्यान केंद्रित करता है।',
       mfgBox1Title: 'मानकीकृत साइजिंग',
-      mfgBox1Desc: 'S से XL और वन-साइज विकल्प उपलब्ध।',
+      mfgBox1Desc: 'स्मॉल, मीडियम, लार्ज, एक्स्ट्रा लार्ज, डबल एक्स्ट्रा लार्ज और वन-साइज विकल्प उपलब्ध।',
       mfgBox2Title: 'प्रत्यक्ष कोटेशन',
       mfgBox2Desc: 'थोक सहायता के साथ पारदर्शी इकाई मूल्य।',
       workflowTitle: '4-चरणीय खरीद प्रक्रिया',
