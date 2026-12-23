@@ -51,14 +51,20 @@ export const ProductDetailsPage: React.FC = () => {
         const data = await fetchProductBySlug(slug!);
         if (!active) return;
         setProduct(data);
+        const imgs = data.images || [];
+        const primaryColourLc = imgs[0]?.colour?.toLowerCase();
         const variants = data.variants || [];
         const firstAvailable =
-          variants.find((v) => v.is_available && v.stock_quantity > 0) || variants[0] || null;
+          (primaryColourLc &&
+            variants.find(
+              (v) => v.is_available && v.stock_quantity > 0 && v.colour.toLowerCase() === primaryColourLc
+            )) ||
+          variants.find((v) => v.is_available && v.stock_quantity > 0) ||
+          variants[0] ||
+          null;
         setSelectedVariant(firstAvailable);
         const firstSleeve = data.sleeve_options?.[0] || '';
         setSelectedSleeve(firstSleeve);
-
-        const imgs = data.images || [];
         const sleeveLc = firstSleeve.toLowerCase();
         const sleeveSlug = sleeveLc.replace(/\s+/g, '-');
         const matchesSleeve = (im: ProductImage) =>
