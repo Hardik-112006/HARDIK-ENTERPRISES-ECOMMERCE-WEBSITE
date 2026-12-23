@@ -63,7 +63,7 @@ INSERT INTO products
 VALUES
 ('HR-001', (SELECT category_id FROM product_categories WHERE category_name='Aprons'),
  'Apron Cotton', 'Cotton', 'Half Sleeve, Full Sleeve', ARRAY['Half Sleeve', 'Full Sleeve'], NULL,
- ARRAY[32,34,36,38,40,42,44,46,48], NULL, NULL, ARRAY['White'], NULL, NULL, NULL, 350.00,
+ ARRAY[32,34,36,38,40,42,44,46,48], NULL, NULL, ARRAY['White','Sky Blue','Navy Blue'], NULL, NULL, NULL, 350.00,
  '{"32":400,"34":400,"36":400,"38":400,"40":400,"42":450,"44":450,"46":500,"48":500}'::jsonb,
  '{"Half Sleeve":{"32":350,"34":350,"36":350,"38":350,"40":350,"42":400,"44":400,"46":450,"48":450},"Full Sleeve":{"32":400,"34":400,"36":400,"38":400,"40":400,"42":450,"44":450,"46":500,"48":500}}'::jsonb,
  'Cotton medical apron available in Half Sleeve and Full Sleeve across sizes 32-48.', 1, TRUE),
@@ -89,7 +89,7 @@ VALUES
 
 ('HR-005', (SELECT category_id FROM product_categories WHERE category_name='Scrubs & Uniforms'),
  'OT Scrub (Kurta Pyjama)', NULL, NULL, NULL, 'Standard Waist',
- ARRAY[32,34,36,38,40,42,44], NULL, NULL, ARRAY['Dark Blue','Navy Blue','Maroon'], NULL, NULL, NULL, 360.00,
+ ARRAY[32,34,36,38,40,42,44], NULL, NULL, ARRAY['Sky Blue','Navy Blue','Maroon'], NULL, NULL, NULL, 360.00,
  NULL, NULL, 'OT Scrub (Kurta Pyjama) standard edition.', 5, TRUE),
 
 ('HR-006', (SELECT category_id FROM product_categories WHERE category_name='Scrubs & Uniforms'),
@@ -104,7 +104,7 @@ VALUES
 
 ('HR-008', (SELECT category_id FROM product_categories WHERE category_name='Accessories'),
  'Cap', NULL, NULL, NULL, NULL,
- ARRAY[]::INTEGER[], NULL, NULL, ARRAY['Green'], NULL, NULL, NULL, 12.00,
+ ARRAY[]::INTEGER[], NULL, NULL, ARRAY['Green','Sky Blue'], NULL, NULL, NULL, 12.00,
  NULL, NULL, NULL, 8, TRUE),
 
 ('HR-009', (SELECT category_id FROM product_categories WHERE category_name='Accessories'),

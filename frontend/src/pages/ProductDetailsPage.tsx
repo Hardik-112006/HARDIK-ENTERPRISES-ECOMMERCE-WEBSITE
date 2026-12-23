@@ -445,17 +445,6 @@ export const ProductDetailsPage: React.FC = () => {
                     })}
                   </div>
                 </div>
-
-                <div className="flex items-center justify-between border-t border-[#E8EEEE] pt-3 text-xs">
-                  <span className="text-[#647878]">{t.product.availability}</span>
-                  {isVariantSelectable ? (
-                    <span className="font-semibold text-[#208080]">
-                      {t.product.inStockCount.replace('{count}', String(selectedVariant?.stock_quantity ?? 0))}
-                    </span>
-                  ) : (
-                    <span className="font-semibold text-amber-700">{t.product.currentlyUnavailable}</span>
-                  )}
-                </div>
               </div>
             )}
 

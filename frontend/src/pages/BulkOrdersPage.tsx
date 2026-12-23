@@ -43,6 +43,7 @@ export const BulkOrdersPage: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [selectedOptionKey, setSelectedOptionKey] = useState<string>('');
   const [selectedSize, setSelectedSize] = useState<string>('');
+  const [selectedColour, setSelectedColour] = useState<string>('');
   const [selectedSleeve, setSelectedSleeve] = useState<string>('');
   const [quantityInput, setQuantityInput] = useState<string>('50');
   const [name, setName] = useState('');
@@ -125,6 +126,7 @@ export const BulkOrdersPage: React.FC = () => {
 
   useEffect(() => {
     if (!selectedOption || !selectedProduct) return;
+    setSelectedColour(selectedProduct.color_options?.[0] || '');
     if (selectedOption.isApronRange) {
       setSelectedSize(selectedOption.size || '');
       setSelectedSleeve(selectedOption.sleeveType || '');
@@ -182,6 +184,7 @@ export const BulkOrdersPage: React.FC = () => {
           {
             productId: selectedOption.productId,
             ...(selectedSize ? { size: selectedSize } : {}),
+            ...(selectedColour ? { colour: selectedColour } : {}),
             ...(selectedSleeve ? { sleeveType: selectedSleeve } : {}),
             quantity: qtyCheck.quantity,
           },
@@ -318,12 +321,13 @@ export const BulkOrdersPage: React.FC = () => {
           </div>
 
           {selectedProduct &&
-            !selectedOption?.isApronRange &&
-            ((selectedProduct.sleeve_options && selectedProduct.sleeve_options.length > 0) ||
-              (selectedProduct.length_options && selectedProduct.length_options.length > 0) ||
-              (selectedProduct.size_options && selectedProduct.size_options.length > 0)) && (
+            ((!selectedOption?.isApronRange &&
+              ((selectedProduct.sleeve_options && selectedProduct.sleeve_options.length > 0) ||
+                (selectedProduct.length_options && selectedProduct.length_options.length > 0) ||
+                (selectedProduct.size_options && selectedProduct.size_options.length > 0))) ||
+              (selectedProduct.color_options && selectedProduct.color_options.length > 0)) && (
               <div className="grid gap-4 rounded-xl border border-[#E8EEEE] bg-[#F8FAFA] p-4 sm:grid-cols-3">
-                {selectedProduct.sleeve_options && selectedProduct.sleeve_options.length > 0 && (
+                {!selectedOption?.isApronRange && selectedProduct.sleeve_options && selectedProduct.sleeve_options.length > 0 && (
                   <div>
                     <label htmlFor="bulk-sleeve" className="mb-1.5 block text-xs font-semibold uppercase text-[#243B3B]">
                       Sleeve Type *
@@ -343,7 +347,7 @@ export const BulkOrdersPage: React.FC = () => {
                   </div>
                 )}
 
-                {(selectedProduct.length_options && selectedProduct.length_options.length > 0) ? (
+                {!selectedOption?.isApronRange && ((selectedProduct.length_options && selectedProduct.length_options.length > 0) ? (
                   <div>
                     <label htmlFor="bulk-size" className="mb-1.5 block text-xs font-semibold uppercase text-[#243B3B]">
                       {selectedProduct.option_label || 'Length'} *
@@ -390,6 +394,26 @@ export const BulkOrdersPage: React.FC = () => {
                           </option>
                         );
                       })}
+                    </select>
+                  </div>
+                ))}
+
+                {selectedProduct.color_options && selectedProduct.color_options.length > 0 && (
+                  <div>
+                    <label htmlFor="bulk-colour" className="mb-1.5 block text-xs font-semibold uppercase text-[#243B3B]">
+                      Colour *
+                    </label>
+                    <select
+                      id="bulk-colour"
+                      value={selectedColour}
+                      onChange={(e) => setSelectedColour(e.target.value)}
+                      className="medical-input"
+                    >
+                      {selectedProduct.color_options.map((col) => (
+                        <option key={col} value={col}>
+                          {col}
+                        </option>
+                      ))}
                     </select>
                   </div>
                 )}
