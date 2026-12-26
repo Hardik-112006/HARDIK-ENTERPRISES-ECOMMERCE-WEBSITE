@@ -14,10 +14,28 @@ export function createApp() {
  
 
   app.use(helmet());
-  
+
+  const allowedOrigins = new Set([
+    'http://localhost:5173',
+    'http://localhost:5174',
+    'http://127.0.0.1:5173',
+    'http://127.0.0.1:5174',
+    env.frontendUrl,
+    env.siteUrl,
+    ...env.corsOrigins,
+  ].filter(Boolean));
 
   app.use(
-    cors()
+    cors({
+      origin(origin, callback) {
+        if (!origin) return callback(null, true);
+        if (allowedOrigins.has(origin) || /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin)) {
+          return callback(null, true);
+        }
+        return callback(new Error(`CORS origin not allowed: ${origin}`));
+      },
+      credentials: true,
+    })
   );
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());

@@ -14,6 +14,10 @@ export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   siteUrl: process.env.SITE_URL || process.env.FRONTEND_URL || 'http://localhost:5174',
   frontendUrl: process.env.FRONTEND_URL || 'http://localhost:5173',
+  corsOrigins: (process.env.CORS_ORIGINS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean),
   databaseUrl: process.env.DATABASE_URL || '',
   pgHost: process.env.PGHOST || 'localhost',
   pgPort: Number(process.env.PGPORT || 5432),

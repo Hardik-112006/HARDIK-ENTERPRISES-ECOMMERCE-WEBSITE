@@ -12,7 +12,8 @@ export function notFoundHandler(req, res) {
 }
 
 export function errorHandler(err, req, res, _next) {
-  const status = err.statusCode || err.status || 500;
+  const isDbConnectionErr = ['ECONNREFUSED', 'ETIMEDOUT', 'ENOTFOUND', '57P01'].includes(err.code);
+  const status = isDbConnectionErr ? 503 : (err.statusCode || err.status || 500);
   const isServerError = status >= 500;
 
   if (isServerError) {
@@ -20,9 +21,12 @@ export function errorHandler(err, req, res, _next) {
   }
 
   res.status(status).json({
-    error: err.code || (isServerError ? 'INTERNAL_SERVER_ERROR' : 'REQUEST_ERROR'),
-    message:
-      isServerError && process.env.NODE_ENV === 'production'
+    error: isDbConnectionErr
+      ? 'DATABASE_UNAVAILABLE'
+      : (err.code || (isServerError ? 'INTERNAL_SERVER_ERROR' : 'REQUEST_ERROR')),
+    message: isDbConnectionErr
+      ? 'Database service is temporarily unavailable.'
+      : isServerError && process.env.NODE_ENV === 'production'
         ? 'An unexpected server error occurred.'
         : err.message || 'Request failed.',
     ...(err.details ? { details: err.details } : {}),

@@ -4,9 +4,15 @@ import { env } from './env.js';
 const { Pool } = pg;
 
 function buildPoolConfig() {
+  const isRemoteUrl =
+    env.databaseUrl &&
+    !/localhost|127\.0\.0\.1/i.test(env.databaseUrl);
+  const useSsl = process.env.PGSSL === 'true' || isRemoteUrl;
+
   if (env.databaseUrl) {
     return {
       connectionString: env.databaseUrl,
+      ...(useSsl ? { ssl: { rejectUnauthorized: false } } : {}),
       max: 15,
       idleTimeoutMillis: 30000,
       connectionTimeoutMillis: 5000,
@@ -18,6 +24,7 @@ function buildPoolConfig() {
     database: env.pgDatabase,
     user: env.pgUser,
     password: env.pgPassword,
+    ...(process.env.PGSSL === 'true' ? { ssl: { rejectUnauthorized: false } } : {}),
     max: 15,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 5000,
