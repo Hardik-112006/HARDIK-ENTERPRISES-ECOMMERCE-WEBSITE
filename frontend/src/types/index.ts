@@ -48,6 +48,7 @@ export interface Product {
   wash_care?: string | null;
   sleeve_type?: string | null;
   sleeve_options?: string[] | null;
+  fabric_options?: string[] | null;
   size_options?: number[] | null;
   length_options?: string[] | null;
   option_label?: string | null;
@@ -87,6 +88,7 @@ export interface CartItem {
   size: string;
   colour: string;
   sleeveType?: string;
+  fabricType?: string;
   unitPrice: number;
   quantity: number;
   minOrderQuantity: number;
@@ -109,6 +111,7 @@ export interface EnquirySubmissionPayload {
     size?: string;
     colour?: string;
     sleeveType?: string;
+    fabricType?: string;
     quantity: number;
   }>;
 }

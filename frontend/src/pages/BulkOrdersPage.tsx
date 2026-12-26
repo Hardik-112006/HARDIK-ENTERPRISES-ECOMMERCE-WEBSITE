@@ -45,6 +45,7 @@ export const BulkOrdersPage: React.FC = () => {
   const [selectedSize, setSelectedSize] = useState<string>('');
   const [selectedColour, setSelectedColour] = useState<string>('');
   const [selectedSleeve, setSelectedSleeve] = useState<string>('');
+  const [selectedFabric, setSelectedFabric] = useState<string>('');
   const [quantityInput, setQuantityInput] = useState<string>('50');
   const [name, setName] = useState('');
   const [businessName, setBusinessName] = useState('');
@@ -127,6 +128,7 @@ export const BulkOrdersPage: React.FC = () => {
   useEffect(() => {
     if (!selectedOption || !selectedProduct) return;
     setSelectedColour(selectedProduct.color_options?.[0] || '');
+    setSelectedFabric(selectedProduct.fabric_options?.[0] || '');
     if (selectedOption.isApronRange) {
       setSelectedSize(selectedOption.size || '');
       setSelectedSleeve(selectedOption.sleeveType || '');
@@ -186,6 +188,7 @@ export const BulkOrdersPage: React.FC = () => {
             ...(selectedSize ? { size: selectedSize } : {}),
             ...(selectedColour ? { colour: selectedColour } : {}),
             ...(selectedSleeve ? { sleeveType: selectedSleeve } : {}),
+            ...(selectedFabric ? { fabricType: selectedFabric } : {}),
             quantity: qtyCheck.quantity,
           },
         ],
@@ -322,11 +325,32 @@ export const BulkOrdersPage: React.FC = () => {
 
           {selectedProduct &&
             ((!selectedOption?.isApronRange &&
-              ((selectedProduct.sleeve_options && selectedProduct.sleeve_options.length > 0) ||
+              ((selectedProduct.fabric_options && selectedProduct.fabric_options.length > 0) ||
+                (selectedProduct.sleeve_options && selectedProduct.sleeve_options.length > 0) ||
                 (selectedProduct.length_options && selectedProduct.length_options.length > 0) ||
                 (selectedProduct.size_options && selectedProduct.size_options.length > 0))) ||
               (selectedProduct.color_options && selectedProduct.color_options.length > 0)) && (
               <div className="grid gap-4 rounded-xl border border-[#E8EEEE] bg-[#F8FAFA] p-4 sm:grid-cols-3">
+                {selectedProduct.fabric_options && selectedProduct.fabric_options.length > 0 && (
+                  <div>
+                    <label htmlFor="bulk-fabric" className="mb-1.5 block text-xs font-semibold uppercase text-[#243B3B]">
+                      Fabric / Type *
+                    </label>
+                    <select
+                      id="bulk-fabric"
+                      value={selectedFabric}
+                      onChange={(e) => setSelectedFabric(e.target.value)}
+                      className="medical-input"
+                    >
+                      {selectedProduct.fabric_options.map((fab) => (
+                        <option key={fab} value={fab}>
+                          {fab}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
                 {!selectedOption?.isApronRange && selectedProduct.sleeve_options && selectedProduct.sleeve_options.length > 0 && (
                   <div>
                     <label htmlFor="bulk-sleeve" className="mb-1.5 block text-xs font-semibold uppercase text-[#243B3B]">

@@ -61,6 +61,7 @@ export const CheckoutPage: React.FC = () => {
           size: item.size,
           colour: item.colour,
           sleeveType: item.sleeveType,
+          fabricType: item.fabricType,
           quantity: item.quantity,
         })),
       });
@@ -296,7 +297,7 @@ export const CheckoutPage: React.FC = () => {
                       <div>
                         <p className="font-medium text-[#243B3B]">{translateCatalogText(item.name, lang)}</p>
                         <p className="text-xs text-[#647878]">
-                          {item.size} / {item.colour}{item.sleeveType ? ` / ${item.sleeveType}` : ''} &times; {item.quantity}
+                          {item.size} / {item.colour}{item.sleeveType ? ` / ${item.sleeveType}` : ''}{item.fabricType ? ` / ${item.fabricType}` : ''} &times; {item.quantity}
                         </p>
                       </div>
                     </div>

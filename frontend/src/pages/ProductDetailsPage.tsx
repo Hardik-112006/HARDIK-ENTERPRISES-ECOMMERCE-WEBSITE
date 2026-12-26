@@ -36,6 +36,7 @@ export const ProductDetailsPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
   const [selectedSleeve, setSelectedSleeve] = useState<string>('');
+  const [selectedFabric, setSelectedFabric] = useState<string>('');
   const [activeImage, setActiveImage] = useState<ProductImage | null>(null);
   const [imgError, setImgError] = useState(false);
   const [zoomOpen, setZoomOpen] = useState(false);
@@ -65,6 +66,7 @@ export const ProductDetailsPage: React.FC = () => {
         setSelectedVariant(firstAvailable);
         const firstSleeve = data.sleeve_options?.[0] || '';
         setSelectedSleeve(firstSleeve);
+        setSelectedFabric(data.fabric_options?.[0] || '');
         const sleeveLc = firstSleeve.toLowerCase();
         const sleeveSlug = sleeveLc.replace(/\s+/g, '-');
         const matchesSleeve = (im: ProductImage) =>
@@ -273,6 +275,7 @@ export const ProductDetailsPage: React.FC = () => {
       size: selectedVariant.size,
       colour: selectedVariant.colour,
       sleeveType: selectedSleeve || undefined,
+      fabricType: selectedFabric || undefined,
       unitPrice: activeUnitPrice,
       quantity: Math.max(minQty, quantity),
       minOrderQuantity: minQty,
@@ -479,6 +482,33 @@ export const ProductDetailsPage: React.FC = () => {
 
             {variants.length > 0 && (
               <div className="mb-6 space-y-5 rounded-2xl border border-[#E8EEEE] bg-[#F8FAFA] p-5">
+                {product.fabric_options && product.fabric_options.length > 0 && (
+                  <div>
+                    <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#243B3B]">
+                      Fabric / Type: <span className="text-[#208080]">{selectedFabric}</span>
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {product.fabric_options.map((fab) => {
+                        const active = selectedFabric === fab;
+                        return (
+                          <button
+                            key={fab}
+                            type="button"
+                            onClick={() => setSelectedFabric(fab)}
+                            className={`rounded-xl border px-4 py-2 text-xs font-semibold transition-colors ${
+                              active
+                                ? 'border-[#30B0C0] bg-[#30B0C0] text-white'
+                                : 'border-[#E8EEEE] bg-white text-[#243B3B] hover:border-[#30B0C0]'
+                            }`}
+                          >
+                            {fab}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
                 {product.sleeve_options && product.sleeve_options.length > 0 && (
                   <div>
                     <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#243B3B]">

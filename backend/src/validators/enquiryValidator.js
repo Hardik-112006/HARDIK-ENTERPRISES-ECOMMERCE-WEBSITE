@@ -6,6 +6,7 @@ export const enquiryItemSchema = z.object({
   size: z.string().trim().max(60).optional(),
   colour: z.string().trim().max(60).optional(),
   sleeveType: z.string().trim().max(60).optional(),
+  fabricType: z.string().trim().max(60).optional(),
   quantity: z.coerce.number().int().min(1).max(100000),
 });
 

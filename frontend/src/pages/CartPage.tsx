@@ -75,6 +75,11 @@ export const CartPage: React.FC = () => {
                           {item.sleeveType}
                         </span>
                       )}
+                      {item.fabricType && (
+                        <span className="rounded-md bg-[#E0F0F0]/70 px-2 py-0.5 font-medium text-[#208080]">
+                          {item.fabricType}
+                        </span>
+                      )}
                     </div>
                   </div>
 

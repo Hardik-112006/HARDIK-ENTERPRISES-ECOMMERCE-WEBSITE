@@ -13,6 +13,7 @@ const syncCartSchema = z.object({
         size: z.string().trim().max(60).optional(),
         colour: z.string().trim().max(60).optional(),
         sleeveType: z.string().trim().max(60).optional(),
+        fabricType: z.string().trim().max(60).optional(),
         quantity: z.coerce.number().int().positive(),
       })
     )
@@ -52,7 +53,8 @@ function resolveCatalogueVariant(product, item) {
           }
           return `${sizes[0]} / ${colours[0]}`;
         })();
-  return item.sleeveType ? `${base} / ${item.sleeveType}` : base;
+  const withSleeve = item.sleeveType ? `${base} / ${item.sleeveType}` : base;
+  return item.fabricType ? `${withSleeve} / ${item.fabricType}` : withSleeve;
 }
 
 export async function syncCart(req, res) {

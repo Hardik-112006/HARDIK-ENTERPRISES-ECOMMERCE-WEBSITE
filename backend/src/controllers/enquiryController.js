@@ -118,6 +118,7 @@ export async function createEnquiry(req, res) {
         const resolvedColour = item.colour || colours[0];
         const parts = [resolvedSize, resolvedColour];
         if (item.sleeveType) parts.push(item.sleeveType);
+        if (item.fabricType) parts.push(item.fabricType);
         variantSnapshot = parts.join(' / ');
       } else if (item.variantId && item.variantId > 0) {
         const varRes = await client.query(

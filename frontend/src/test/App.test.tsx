@@ -15,6 +15,7 @@ import { Navbar } from '../components/Navbar';
 import { ProductCard } from '../components/ProductCard';
 import { ProductFilters } from '../components/ProductFilters';
 import { ScrollToTop } from '../components/ScrollToTop';
+import { WhatsAppFloatingButton } from '../components/WhatsAppFloatingButton';
 import { CartPage } from '../pages/CartPage';
 import { BulkOrdersPage, validateBulkQuantity } from '../pages/BulkOrdersPage';
 import { CheckoutPage } from '../pages/CheckoutPage';
@@ -545,5 +546,28 @@ describe('Frontend Cart, Redesign & i18n', () => {
     expect(scrollToSpy).not.toHaveBeenCalled();
 
     scrollToSpy.mockRestore();
+  });
+
+  it('WhatsAppFloatingButton renders owner WhatsApp URL and suppresses click after drag', () => {
+    render(<WhatsAppFloatingButton />);
+    const link = screen.getByRole('link', { name: /Chat with Hardik Enterprises on WhatsApp/i });
+    expect(link).toHaveAttribute(
+      'href',
+      expect.stringContaining('https://wa.me/918756263490?text=')
+    );
+    expect(link.getAttribute('href')).toContain(
+      encodeURIComponent(
+        'Hi, I found your website and I am interested in purchasing OT clothes and other products. Could you please share more details?'
+      )
+    );
+
+    // Simulate drag > 6px and verify click is prevented
+    Object.defineProperty(link, 'setPointerCapture', { value: vi.fn(), configurable: true });
+    Object.defineProperty(link, 'hasPointerCapture', { value: () => false, configurable: true });
+    fireEvent(link, new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX: 100, clientY: 100 }));
+    fireEvent(link, new MouseEvent('pointermove', { bubbles: true, clientX: 150, clientY: 140 }));
+    fireEvent(link, new MouseEvent('pointerup', { bubbles: true, clientX: 150, clientY: 140 }));
+    const notCancelled = fireEvent.click(link);
+    expect(notCancelled).toBe(false);
   });
 });
