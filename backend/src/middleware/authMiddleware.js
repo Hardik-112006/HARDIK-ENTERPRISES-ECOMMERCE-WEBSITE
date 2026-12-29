@@ -6,7 +6,12 @@ export const ADMIN_COOKIE_NAME = 'he_admin_token';
 
 export async function requireAdmin(req, res, next) {
   try {
-    const token = req.cookies?.[ADMIN_COOKIE_NAME];
+    const authHeader = req.headers.authorization;
+    const bearerToken =
+      typeof authHeader === 'string' && authHeader.startsWith('Bearer ')
+        ? authHeader.slice(7).trim()
+        : '';
+    const token = req.cookies?.[ADMIN_COOKIE_NAME] || bearerToken;
     if (!token) {
       return res.status(401).json({
         error: 'UNAUTHORIZED',

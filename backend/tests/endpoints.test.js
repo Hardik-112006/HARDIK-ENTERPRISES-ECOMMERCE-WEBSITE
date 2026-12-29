@@ -133,7 +133,7 @@ describe('Public & Admin REST API Endpoints', () => {
     const hash = await bcrypt.hash('StrongPass123!', 4);
 
     mock.method(pool, 'query', async (sql) => {
-      if (sql.includes('FROM admins') && sql.includes('LOWER(email)')) {
+      if (sql.includes('FROM admins') && sql.includes('LOWER(TRIM(email))')) {
         return { rows: [{ id: 1, email: 'admin@hardikenterprises.com', password_hash: hash, role: 'admin', is_active: true }], rowCount: 1 };
       }
       if (sql.includes('FROM admins') && sql.includes('WHERE id = $1')) {

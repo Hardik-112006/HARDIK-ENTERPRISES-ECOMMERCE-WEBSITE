@@ -11,10 +11,11 @@ const loginSchema = z.object({
 });
 
 function getCookieOptions() {
+  const isProd = env.nodeEnv === 'production';
   return {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: env.nodeEnv === 'production',
+    sameSite: isProd ? 'none' : 'lax',
+    secure: isProd,
     maxAge: 8 * 60 * 60 * 1000, // 8 hours
     path: '/',
   };
@@ -35,7 +36,7 @@ export async function loginAdmin(req, res) {
   const adminRes = await pool.query(
     `SELECT id, email, password_hash, role, is_active
      FROM admins
-     WHERE LOWER(email) = $1`,
+     WHERE LOWER(TRIM(email)) = $1`,
     [email]
   );
 
@@ -86,10 +87,11 @@ export async function loginAdmin(req, res) {
 }
 
 export async function logoutAdmin(_req, res) {
+  const isProd = env.nodeEnv === 'production';
   res.clearCookie(ADMIN_COOKIE_NAME, {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: env.nodeEnv === 'production',
+    sameSite: isProd ? 'none' : 'lax',
+    secure: isProd,
     path: '/',
   });
   return res.json({ message: 'Logged out successfully.' });
