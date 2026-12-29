@@ -1,4 +1,4 @@
-import { apiClient } from './client';
+import { API_BASE_URL, apiClient } from './client';
 import type { AdminUser, Category, Product, ProductVariant, SiteSettings } from '../types';
 
 export async function adminLogin(email: string, password: string): Promise<AdminUser> {
@@ -132,13 +132,12 @@ export async function adminFetchCustomers() {
 }
 
 export function getEnquiriesCsvUrl(params: { status?: string; from?: string; to?: string } = {}) {
-  const base = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
   const qs = new URLSearchParams();
   if (params.status) qs.set('status', params.status);
   if (params.from) qs.set('from', params.from);
   if (params.to) qs.set('to', params.to);
   const query = qs.toString();
-  return `${base}/admin/reports/enquiries.csv${query ? `?${query}` : ''}`;
+  return `${API_BASE_URL}/admin/reports/enquiries.csv${query ? `?${query}` : ''}`;
 }
 
 export async function adminCreateQuotation(enquiryId: number, payload: any) {
@@ -152,8 +151,7 @@ export async function adminFetchQuotation(quotationId: number) {
 }
 
 export function getQuotationPdfUrl(quotationId: number) {
-  const base = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
-  return `${base}/admin/quotations/${quotationId}/pdf`;
+  return `${API_BASE_URL}/admin/quotations/${quotationId}/pdf`;
 }
 
 export async function adminSendQuotationWhatsApp(quotationId: number) {

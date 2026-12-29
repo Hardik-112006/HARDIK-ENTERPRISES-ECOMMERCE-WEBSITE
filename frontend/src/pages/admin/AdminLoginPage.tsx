@@ -25,7 +25,11 @@ export const AdminLoginPage: React.FC = () => {
       await login(email.trim(), password);
       navigate('/admin/dashboard', { replace: true });
     } catch (err: any) {
-      setError(err?.response?.data?.message || 'Invalid administrator credentials.');
+      if (!err?.response) {
+        setError('Unable to reach the authentication server. Please verify the backend is running.');
+      } else {
+        setError(err.response.data?.message || 'Invalid administrator credentials.');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -64,7 +68,7 @@ export const AdminLoginPage: React.FC = () => {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@hardikenterprises.com"
+              placeholder="Enter administrator email"
               className="medical-input"
             />
           </div>
